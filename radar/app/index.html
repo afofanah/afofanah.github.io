@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Salone Health Radar</title>
+<title>Salone Health Watch Radar</title>
 <meta name="description" content="Disease risk in your district, health tips, a symptom guide and reporting for Sierra Leone.">
 <meta name="author" content="Dr. Abdul Joseph Fofanah (Dr Aajay)">
 <meta name="theme-color" content="#0f2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Health Radar">
+<meta name="apple-mobile-web-app-title" content="Health Watch Radar">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -112,13 +112,15 @@ body{background:var(--bg);-webkit-tap-highlight-color:transparent;overscroll-beh
 .top{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#123257,var(--nv));color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 12px;box-shadow:0 2px 12px rgba(6,20,40,.25)}
 .top .row{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto}
 .top .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-right:auto;letter-spacing:.01em;white-space:nowrap}
-.top .logo>span{overflow:hidden;text-overflow:ellipsis}.top .logo i{flex:none}
-.top .dist{max-width:42vw;white-space:nowrap}
-@media(max-width:400px){.top .lw{display:none}.top .row{gap:8px}.top button{padding:0 10px;font-size:13.5px}.top .dist{max-width:40vw}}.top .dist span{overflow:hidden;text-overflow:ellipsis}
+.top .lt{display:flex;flex-direction:column;line-height:1.15;overflow:hidden}.top .ln{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .lt small{font-size:11px;font-weight:600;color:var(--gold);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top .logo i{flex:none}
+.top .r2{margin-top:8px;gap:8px}.top .r2 button{min-height:34px;font-size:13.5px}
+.top .dist{max-width:70vw;white-space:nowrap;margin-right:auto;background:rgba(255,255,255,.08)!important}
+@media(max-width:400px){.top .ln{font-size:15px}.top .row{gap:8px}.top button{padding:0 10px;font-size:13.5px}}.top .dist span{overflow:hidden;text-overflow:ellipsis}
 .top .logo i{width:11px;height:11px;border-radius:50%;background:#e0362c;box-shadow:0 0 0 4px rgba(255,255,255,.16)}
 .top button{border:1.5px solid rgba(255,255,255,.35);background:none;color:#fff;border-radius:999px;min-height:36px;padding:0 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-.top .dist:after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 2px}
-.top .inst{background:var(--gold);border-color:var(--gold);color:#1c1400}
+.top .dist:before{content:"📍";font-size:13px}.top .dist:after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:-3px 0 0 2px}
+.top .inst{white-space:nowrap;flex:none;background:var(--gold);border-color:var(--gold);color:#1c1400}
 main{max-width:640px;margin:0 auto;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
 .scr{display:none}.scr.on{display:block;animation:fi .25s ease}
 @keyframes fi{from{opacity:0;transform:translateY(6px)}}
@@ -202,6 +204,7 @@ label.f{margin-top:14px}
 .sw{position:relative;width:50px;height:30px;flex:none}.sw input{opacity:0;width:0;height:0}
 .sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.2s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw input:checked+i{background:#1e7d45}.sw input:checked+i:after{transform:translateX(20px)}
+.credit{text-align:center;font-size:12px;color:var(--muted);margin:22px 0 0}.credit b{color:var(--ink)}
 /* bottom tabs */
 .tabs{display:block!important;margin:0!important;gap:0!important;flex-wrap:nowrap!important;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
 .tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:640px;margin:0 auto}
@@ -227,9 +230,10 @@ label.f{margin-top:14px}
 </head>
 <body>
 <header class="top"><div class="row">
- <div class="logo"><i></i><span><span class="lw">Health </span>Radar</span></div>
- <button type="button" class="inst" id="instBtn" hidden>Install</button>
+ <div class="logo"><i></i><span class="lt"><span class="ln">Salone Health Watch Radar</span><small>Powered by Dr Aajay · Aajay-Net</small></span></div>
+</div><div class="row r2">
  <button type="button" class="dist" id="distBtn" aria-haspopup="dialog">District</button>
+ <button type="button" class="inst" id="instBtn" hidden>Install app</button>
 </div></header>
 
 <main>
@@ -277,12 +281,13 @@ label.f{margin-top:14px}
    <button class="lk" type="button" id="howInstall"><span>Install the app on my phone<small>Android and iPhone</small></span></button>
    <a class="lk" href="../"><span>Open the full Radar website<small>Maps, reports and forecasts</small></span></a>
   </div>
-  <div class="card"><h2>About Health Radar</h2>
+  <div class="card"><h2>About Salone Health Watch Radar</h2>
    <p class="fine" style="font-size:14px">Risk levels come from <b>Aajay-Net</b>, an AI model by Dr. Abdul Joseph Fofanah (Dr Aajay) that forecasts cases in every district 2 weeks ahead. Forecasts currently use simulated data while real surveillance data is being arranged, so treat them as a demonstration.</p>
-   <p class="fine" style="font-size:14px">Health Radar is a research prototype, not an official Ministry of Health service. In an emergency, always call 117 or 112.</p>
+   <p class="fine" style="font-size:14px">Salone Health Watch Radar is a research prototype, not an official Ministry of Health service. In an emergency, always call 117 or 112.</p>
    <p class="fine" style="font-size:14px"><b>Privacy.</b> Your district and settings stay on this phone. Reports you send go to authorised surveillance staff. Location is attached only if you allow it.</p>
    <p class="fine">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). All rights reserved. <span id="ver"></span></p></div>
  </section>
+<p class="credit">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Powered by <b>Aajay-Net</b></p>
 </main>
 
 <nav class="tabs" aria-label="App sections"><div class="in">
@@ -454,7 +459,7 @@ function renderToday() {
   if (!D) return;
   if (dist == null) { pickDistrict(true); return; }
   const name = D.districts[dist].name, r = D.risk[dist], c = D.cases[dist];
-  $('distBtn').innerHTML = '<span>' + esc(name.replace('Western Area ', 'W. Area ')) + '</span>'; $('distNow').textContent = name;
+  $('distBtn').innerHTML = '<span>' + esc(name) + '</span>'; $('distNow').textContent = name;
   $('asof').innerHTML = `${esc(name)} · forecast for the week of <b>${dTxt(D.target)}</b>` + (D.simulated ? ' · <span class="tag sim">demo data</span>' : '');
   const order = D.diseases.map((d, k) => k).sort((a, b) => r[b] - r[a] || c[b][1] - c[a][1]);
   const top = Math.max(...r), hot = order.filter(k => r[k] >= 2);
@@ -485,7 +490,7 @@ $('dlist').addEventListener('click', e => {
   const t = e.target.closest('[data-tips]'), s = e.target.closest('[data-share]');
   if (t) { go('learn'); showLearn('tips'); setTipGroup(t.dataset.tips || 'All'); }
   if (s) { const k = +s.dataset.share, d = D.diseases[k];
-    const txt = `${d.label} risk in ${D.districts[dist].name}: ${LV[D.risk[dist][k]]}. ${ACTION[d.key]} (Salone Health Radar) ${location.origin + location.pathname}`;
+    const txt = `${d.label} risk in ${D.districts[dist].name}: ${LV[D.risk[dist][k]]}. ${ACTION[d.key]} (Salone Health Watch Radar) ${location.origin + location.pathname}`;
     share(txt); }
 });
 async function share(text) {
@@ -655,7 +660,7 @@ $('tipList').addEventListener('click', e => {
   const s = e.target.closest('[data-say]'), h = e.target.closest('[data-tshare]');
   if (s) { const t = TIPS[+s.dataset.say]; if (!('speechSynthesis' in window)) return toast('Listening is not available on this phone');
     speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(`${t.t}. ${t.b} ${t.a}`); u.lang = 'en-GB'; u.rate = .92; speechSynthesis.speak(u); toast('Reading aloud…'); }
-  if (h) { const t = TIPS[+h.dataset.tshare]; share(`${t.t}. ${t.b} ${t.a} (Salone Health Radar) ${location.origin + location.pathname}`); }
+  if (h) { const t = TIPS[+h.dataset.tshare]; share(`${t.t}. ${t.b} ${t.a} (Salone Health Watch Radar) ${location.origin + location.pathname}`); }
 });
 const SEASON = { malaria: [1,1,1,1,1,2,2,2,2,2,1,1], cholera: [0,0,0,0,0,1,2,2,2,1,0,0], diarrhoea: [1,1,1,1,1,2,2,2,2,1,1,1], pneumonia: [2,2,1,1,1,1,1,1,1,1,1,2],
   meningitis: [2,2,2,2,1,0,0,0,0,0,0,1], lassa: [2,2,2,1,0,0,0,0,0,0,1,2], measles: [2,2,2,2,1,1,0,0,0,0,1,1], tuberculosis: [1,1,1,1,1,1,1,1,1,1,1,1], mpox: [1,1,1,1,1,1,1,1,1,1,1,1], emerging: [1,1,1,1,1,1,1,1,1,1,1,1] };
@@ -687,14 +692,14 @@ $('clinicBtn').onclick = () => {
 };
 let deferred = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('instBtn').hidden = false; });
-addEventListener('appinstalled', () => { $('instBtn').hidden = true; toast('Health Radar installed'); });
+addEventListener('appinstalled', () => { $('instBtn').hidden = true; toast('Salone Health Watch Radar installed'); });
 function howInstall() {
   if (deferred) { deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; $('instBtn').hidden = true; }); return; }
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  sheet(`<h2 id="sheetT">Install Health Radar</h2>
+  sheet(`<h2 id="sheetT">Install Salone Health Watch Radar</h2>
    ${ios ? '<ol style="padding-left:20px;font-size:15.5px"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'
          : '<ol style="padding-left:20px;font-size:15.5px"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮ menu</b> at the top right.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>'}
-   <p class="fine">Once installed, Health Radar opens like a normal app and works without internet.</p>
+   <p class="fine">Once installed, the app opens like a normal app and works without internet.</p>
    <button class="big k" type="button" data-close>OK</button>`);
 }
 $('instBtn').onclick = howInstall; $('howInstall').onclick = howInstall;

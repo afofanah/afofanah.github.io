@@ -1,10 +1,10 @@
 {
- "name": "Salone Health Radar",
- "short_name": "Health Radar",
+ "name": "Salone Health Watch Radar",
+ "short_name": "Health Watch Radar",
  "id": "./",
  "start_url": "./",
  "scope": "./",
- "description": "Disease risk in your district, health tips, a symptom guide and reporting for Sierra Leone.",
+ "description": "Disease risk in your district, health tips, a symptom guide and reporting for Sierra Leone. Powered by Aajay-Net, by Dr. Abdul Joseph Fofanah (Dr Aajay).",
  "display": "standalone",
  "orientation": "portrait",
  "background_color": "#0f2a4a",
