@@ -210,9 +210,10 @@ dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
 .model{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
 .model .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.model .mh b{font-size:18px}.model .mh span{font-size:13px;color:var(--muted)}
-.model .gchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -2px 8px;padding:2px}
+.model .gchips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 10px;padding:0}
 .model .gchips::-webkit-scrollbar{display:none}
-.model .gchips button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 12px;min-height:34px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.model .gchips button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 10px;min-height:30px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.model .gchips button:hover{border-color:var(--ink)}
 .model .gchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .model .gsteps{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
 .model .gsteps button{width:100%;border:0;background:none;padding:6px 2px 0;font:inherit;font-size:12px;font-weight:600;color:var(--muted);text-align:left;cursor:pointer;border-top:3px solid var(--line);line-height:1.2}
@@ -612,7 +613,7 @@ const curve = (a, b) => { const [x1, y1] = XY[a], [x2, y2] = XY[b], mx = (x1 + x
 G.adaptive.forEach(([a, b]) => { const c = curve(a, b); el('path', { d: `M${c[0]},${c[1]} Q${c[2]},${c[3]} ${c[4]},${c[5]}` }, ad); });
 const halos = G.names.map(() => null);
 const nodes = G.names.map((n, i) => el('circle', { cx: XY[i][0], cy: XY[i][1], r: 7, class: 'nd', fill: COL[0], stroke: 'var(--card)', 'stroke-width': 2 }, ng));
-const OFF = { 'WA Urban': [-12, -2, 'end'], 'WA Rural': [-14, 20, 'end'], 'Port Loko': [12, 4, 'start'] };
+const OFF = { 'WA Urban': [-12, -2, 'end'], 'WA Rural': [-14, 20, 'end'], 'Port Loko': [12, 4, 'start'], 'Koinadugu': [12, 4, 'start'], 'Tonkolili': [12, 4, 'start'], 'Bombali': [0, -13, 'middle'] };
 const labels = G.names.map((n, i) => { const o = OFF[n] || [0, -13, 'middle'];
   const t = el('text', { x: XY[i][0] + o[0], y: XY[i][1] + o[1], 'text-anchor': o[2], style: 'text-anchor:' + o[2] }, lg); t.textContent = n; return t; });
 const vals = G.names.map((n, i) => el('text', { x: XY[i][0], y: XY[i][1] + 22, class: 'val' }, lg));
