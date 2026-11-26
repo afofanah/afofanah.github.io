@@ -30,6 +30,9 @@ h2{font-size:22px;margin:0 0 10px}h3{font-size:16px;margin:0 0 6px}
 .sitenav li{flex:none}
 .sitenav a.m,.sitenav summary{display:block;padding:0 11px;line-height:44px;border-radius:8px;color:var(--muted);text-decoration:none;white-space:nowrap;font-size:15px;cursor:pointer}
 .sitenav a.m:hover,.sitenav summary:hover{color:var(--ink);background:var(--line)}
+.sitenav a.m[data-nav=report]{background:#b8231f;color:#fff;font-weight:700;margin-left:4px}
+.sitenav a.m[data-nav=report]:hover{background:#951b18;color:#fff}
+.sitenav a.m[data-nav=report][aria-current=page]{color:#fff;box-shadow:inset 0 -3px 0 #f2c14e}
 .sitenav a.m[aria-current=page],.sitenav details.on>summary{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 #b8231f}
 .sitenav details{position:static}.sitenav summary{list-style:none}.sitenav summary::-webkit-details-marker{display:none}
 .sitenav summary:after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px}
@@ -81,7 +84,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 </style>
 </head>
 <body>
-<nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><details class="dis-menu"><summary>Diseases (10)</summary><div class="dd" role="menu"><a data-dis="malaria" href="../simulated/#malaria">Malaria</a><a data-dis="pneumonia" href="../simulated/#pneumonia">Pneumonia</a><a data-dis="diarrhoea" href="../simulated/#diarrhoea">Diarrhoeal Disease</a><a data-dis="tuberculosis" href="../simulated/#tuberculosis">Tuberculosis</a><a data-dis="cholera" href="../simulated/#cholera">Cholera</a><a data-dis="measles" href="../simulated/#measles">Measles</a><a data-dis="lassa" href="../simulated/#lassa">Lassa Fever</a><a data-dis="mpox" href="../simulated/#mpox">Mpox</a><a data-dis="meningitis" href="../simulated/#meningitis">Meningitis</a><a data-dis="emerging" href="../simulated/#emerging">Emerging Outbreaks</a><a class="all" href="../#diseases">All diseases and how to add one →</a></div></details><ul><li><a class="m" data-nav="home" href="../">Home</a></li><li><a class="m" data-nav="ebola" href="../ebola-2014/">Past Outbreaks: Ebola 2014–15</a></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><a class="m" data-nav="how" href="../#how">How It Works</a></li></ul></div></nav>
+<nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><details class="dis-menu"><summary>Diseases (10)</summary><div class="dd" role="menu"><a data-dis="malaria" href="../simulated/#malaria">Malaria</a><a data-dis="pneumonia" href="../simulated/#pneumonia">Pneumonia</a><a data-dis="diarrhoea" href="../simulated/#diarrhoea">Diarrhoeal Disease</a><a data-dis="tuberculosis" href="../simulated/#tuberculosis">Tuberculosis</a><a data-dis="cholera" href="../simulated/#cholera">Cholera</a><a data-dis="measles" href="../simulated/#measles">Measles</a><a data-dis="lassa" href="../simulated/#lassa">Lassa Fever</a><a data-dis="mpox" href="../simulated/#mpox">Mpox</a><a data-dis="meningitis" href="../simulated/#meningitis">Meningitis</a><a data-dis="emerging" href="../simulated/#emerging">Emerging Outbreaks</a><a class="all" href="../#diseases">All diseases and how to add one →</a></div></details><ul><li><a class="m" data-nav="home" href="../">Home</a></li><li><a class="m" data-nav="ebola" href="../ebola-2014/">Ebola 2014–15</a></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><a class="m" data-nav="hw" href="../report-case/">Health Workers</a></li><li><a class="m" data-nav="how" href="../#how">How It Works</a></li><li><a class="m" data-nav="report" href="../report/">Report a Concern</a></li></ul></div></nav>
 <header class="band" style="padding-bottom:0"><div class="wrap">
  <div style="margin-top:8px"><span class="sim" id="simtag">REAL DATA</span> <span class="muted small" id="gen"></span></div>
  <h1 id="headline">Loading forecast…</h1>
@@ -285,7 +288,7 @@ render();
 }
 </script>
 <script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
-if(p.includes('/reports'))k='reports';else if(p.includes('/ebola-2014'))k='ebola';
+if(/\/reports\//.test(p))k='reports';else if(/\/report-case\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(p.includes('/ebola-2014'))k='ebola';
 else if(p.includes('/simulated')){k='disease';dis=h||document.body.dataset.disease||null}else if(h==='how')k='how';
 document.querySelectorAll('.sitenav a.m').forEach(a=>a.dataset.nav===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 document.querySelectorAll('.sitenav .dd a[data-dis]').forEach(a=>a.dataset.dis===dis?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
