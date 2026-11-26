@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff Inbox · Salone Health Watch Radar</title>
+<meta name="author" content="Dr. Abdul Joseph Fofanah (Dr Aajay)">
+<style>
+/* VOICE: an operations inbox - dense, sortable, no decoration
+   IDEA: the surveillance officer's alert log
+   PICTURE: the report table itself, newest first, urgent rows marked
+   COLOUR and TYPE: paper, ink, red only for urgent signs and deaths; system fonts
+   LAYOUT: sign-in strip, filters, counts, table with expandable details */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#121314);--card:light-dark(#fff,#1b1c1e);--ink:light-dark(#16181b,#eceae6);
+ --muted:light-dark(#5d6067,#a3a6ab);--line:light-dark(#e2ddd3,#2e3033);--l0:light-dark(#ebe7df,#2a2c2f);--l1:#f2c14e;--l2:#e8743b;--l3:#b8231f;
+ --ok:light-dark(#1e7d45,#6fd39a);--oksoft:light-dark(#e3f3e9,#173326);--warn:light-dark(#fbe7ea,#3a1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+h1{font-size:clamp(30px,4.4vw,42px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:62ch}
+.urgent{display:flex;gap:14px;align-items:flex-start;background:var(--warn);border-left:5px solid var(--l3);border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 18px}
+.urgent b{font-size:18px}.urgent a{color:inherit;font-weight:800;white-space:nowrap}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:14px}
+.step .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;margin-right:8px;vertical-align:2px}
+.hint{color:var(--muted);font-size:15px;margin:2px 0 10px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
+label.f .opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=password],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+textarea{min-height:90px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.choice{position:relative;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg);min-height:56px;line-height:1.35}
+.choice input{margin-top:3px;width:20px;height:20px;accent-color:var(--l3);flex:none}
+.choice:has(input:checked){border-color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--ink)}
+.choice small{display:block;color:var(--muted);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px}.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--l3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--l3);border-color:var(--l3);color:#fff}.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+.err{color:var(--l3);font-size:14px;font-weight:600;margin-top:4px;display:none}
+.invalid+.err,.invalid~.err{display:block}
+.invalid{border-color:var(--l3)!important}
+.done{background:var(--oksoft);border:1px solid var(--ok);border-radius:16px;padding:20px;margin-top:16px}
+.done .ref{font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;margin:4px 0 10px}
+.status{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px}
+.status.sent{background:var(--oksoft);color:var(--ok)}.status.saved{background:var(--l1);color:#2a1d00}
+.mode{font-size:14px;color:var(--muted);margin:10px 0 0}
+table.mine{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+table.mine th,table.mine td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.mine th{font-size:13px;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 16px;min-height:46px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.privacy{font-size:14px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+table.wk{width:100%;border-collapse:collapse}table.wk td,table.wk th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.wk input{min-height:42px;max-width:110px}
+.notify{background:var(--warn);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px;display:none}
+footer.copy{max-width:820px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size:14px;color:var(--muted)}
+@media print{.sitenav,.actions,.tabs{display:none}}
+
+
+.sitenav{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
+.sitenav .in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap;min-height:56px;position:relative}
+.sitenav .logo{font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px;margin-right:auto}
+.sitenav .logo i{width:12px;height:12px;border-radius:50%;background:#b8231f;box-shadow:0 0 0 4px rgba(184,35,31,.18)}
+.sitenav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.sitenav ul::-webkit-scrollbar{display:none}
+.sitenav li{flex:none}
+.sitenav a.m,.sitenav summary{display:block;padding:0 11px;line-height:44px;border-radius:8px;color:var(--muted);text-decoration:none;white-space:nowrap;font-size:15px;cursor:pointer}
+.sitenav a.m:hover,.sitenav summary:hover{color:var(--ink);background:var(--line)}
+.sitenav a.m[data-nav=report]{background:#b8231f;color:#fff;font-weight:700;margin-left:4px}
+.sitenav a.m[data-nav=report]:hover{background:#951b18;color:#fff}
+.sitenav a.m[data-nav=report][aria-current=page]{color:#fff;box-shadow:inset 0 -3px 0 #f2c14e}
+.sitenav a.m[aria-current=page],.sitenav details.on>summary{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 #b8231f}
+.sitenav details{position:static}.sitenav summary{list-style:none}.sitenav summary::-webkit-details-marker{display:none}
+.sitenav summary:after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px}
+.sitenav details[open] summary:after{transform:rotate(-135deg);margin-bottom:-1px}
+.sitenav .dd{position:absolute;right:max(4vw,16px);top:100%;margin-top:6px;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.16);padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:min(460px,calc(100vw - 32px))}
+.sitenav .dd a{display:block;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.sitenav .dd a:hover,.sitenav .dd a[aria-current=page]{background:var(--line)}
+.sitenav .dd a[aria-current=page]{font-weight:700}
+.sitenav .dd .all{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;color:var(--muted)}
+.sitenav a:focus-visible,.sitenav summary:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+@media(max-width:760px){.sitenav .in{padding-bottom:4px}.sitenav ul{flex-basis:100%;margin:0 -6px;order:3}.sitenav .dd{left:16px;right:auto}}
+
+.wrap{max-width:1180px}
+.bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px 14px;align-items:end}
+.kpis{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 4px;font-size:14px;color:var(--muted)}.kpis b{display:block;font-size:24px;color:var(--ink)}
+table.inbox{width:100%;border-collapse:collapse;font-size:15px}
+table.inbox th,table.inbox td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+table.inbox th{font-size:13px;color:var(--muted);font-weight:600;position:sticky;top:56px;background:var(--bg)}
+tr.urg td:first-child{box-shadow:inset 4px 0 0 var(--l3)}tr.urg td{background:var(--warn)}
+details summary{cursor:pointer;color:var(--muted);font-size:14px}
+pre{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0}
+.k{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--l0)}
+.k.community{background:#fbe7ea;color:#8a0d23}.k.case{background:#e8eefc;color:#1d3f8a}.k.confirm{background:var(--oksoft);color:var(--ok)}.k.weekly{background:#fff2dc;color:#8a5200}
+.scroll{overflow-x:auto}
+</style>
+<script src="../config.js"></script>
+</head>
+<body>
+<nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><details class="dis-menu"><summary>Diseases (10)</summary><div class="dd" role="menu"><a data-dis="malaria" href="../simulated/#malaria">Malaria</a><a data-dis="pneumonia" href="../simulated/#pneumonia">Pneumonia</a><a data-dis="diarrhoea" href="../simulated/#diarrhoea">Diarrhoeal Disease</a><a data-dis="tuberculosis" href="../simulated/#tuberculosis">Tuberculosis</a><a data-dis="cholera" href="../simulated/#cholera">Cholera</a><a data-dis="measles" href="../simulated/#measles">Measles</a><a data-dis="lassa" href="../simulated/#lassa">Lassa Fever</a><a data-dis="mpox" href="../simulated/#mpox">Mpox</a><a data-dis="meningitis" href="../simulated/#meningitis">Meningitis</a><a data-dis="emerging" href="../simulated/#emerging">Emerging Outbreaks</a><a class="all" href="../#diseases">All diseases and how to add one →</a></div></details><ul><li><a class="m" data-nav="home" href="../">Home</a></li><li><a class="m" data-nav="ebola" href="../ebola-2014/">Ebola 2014–15</a></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><a class="m" data-nav="hw" href="../report-case/">Health Workers</a></li><li><a class="m" data-nav="how" href="../#how">How It Works</a></li><li><a class="m" data-nav="report" href="../report/">Report a Concern</a></li></ul></div></nav>
+<main class="wrap">
+ <h1>Staff Inbox</h1>
+ <p class="lead">For authorised surveillance staff. Reads reports sent through the Radar forms to the reporting API on Cloudflare. The staff password is kept only for this browser tab.</p>
+ <section class="step">
+  <div class="bar">
+   <div><label class="f" for="api">Reporting API address</label><input type="text" id="api" placeholder="https://…workers.dev"></div>
+   <div><label class="f" for="tok">Staff password</label><input type="password" id="tok" autocomplete="current-password"></div>
+   <div><label class="f" for="kind">Report type</label><select id="kind"><option value="">All</option><option value="community">Community concerns</option><option value="case">Case reports</option><option value="confirm">Verifications</option><option value="weekly">Weekly summaries</option></select></div>
+   <div><label class="f" for="since">Since</label><input type="date" id="since"></div>
+   <div><label class="f" for="dist">District</label><select id="dist"><option value="">All districts</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div>
+   <div><button class="btn dark" id="load" type="button" style="width:100%">Load reports</button></div>
+  </div>
+  <p class="mode" id="msg" role="status"></p>
+ </section>
+ <div class="kpis" id="kpis"></div>
+ <div class="scroll"><table class="inbox" id="tbl"></table></div>
+ <div class="actions"><button class="btn" id="csv" type="button" hidden>Download as CSV</button></div>
+</main>
+<footer class="copy">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). Salone Health Watch Radar.</footer>
+<script>/* Shared form logic: offline-first storage, optional API submission, export and sharing.
+   Reports are kept on this device until a Radar API is configured in ../config.js (window.RADAR_API). */
+const RADAR = (() => {
+  const KEY = 'radar.reports.v1';
+  const api = (window.RADAR_API || '').replace(/\/$/, '');
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return memory; } };
+  let memory = [];
+  const save = list => { memory = list; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  const ref = prefix => {
+    const d = new Date(), y = String(d.getFullYear()).slice(2), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+    return `${prefix}-${y}${m}${day}-${r}`;
+  };
+  async function submit(kind, data) {
+    const rec = { ref: ref(kind === 'community' ? 'CR' : kind === 'weekly' ? 'WK' : kind === 'confirm' ? 'VF' : 'HC'),
+                  kind, data, created: new Date().toISOString(), status: 'saved' };
+    if (api && navigator.onLine !== false) {
+      try {
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                     body: JSON.stringify({ ref: rec.ref, kind, data }) });
+        if (r.ok) rec.status = 'sent';
+      } catch (e) { /* stays saved, retried later */ }
+    }
+    save([rec, ...load()]);
+    return rec;
+  }
+  async function retry() {
+    if (!api) return 0;
+    const list = load(); let n = 0;
+    for (const rec of list.filter(r => r.status === 'saved')) {
+      try {
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                                     body: JSON.stringify({ ref: rec.ref, kind: rec.kind, data: rec.data }) });
+        if (r.ok) { rec.status = 'sent'; n++; }
+      } catch (e) { break; }
+    }
+    save(list); return n;
+  }
+  const flat = (o, p = '') => Object.entries(o).reduce((a, [k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.assign(a, flat(v, p + k + '.')) : (a[p + k] = Array.isArray(v) ? v.join('; ') : v), a), {});
+  function csv(list) {
+    const rows = list.map(r => ({ ref: r.ref, kind: r.kind, created: r.created, status: r.status, ...flat(r.data) }));
+    const cols = [...new Set(rows.flatMap(Object.keys))];
+    const q = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+  }
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return { api, load, save, submit, retry, csv, download, esc };
+})();
+</script>
+<script>
+{
+const $ = id => document.getElementById(id), esc = RADAR.esc;
+const DIS = Object.fromEntries([["malaria", "Malaria"], ["pneumonia", "Pneumonia"], ["diarrhoea", "Diarrhoeal Disease"], ["tuberculosis", "Tuberculosis"], ["cholera", "Cholera"], ["measles", "Measles"], ["lassa", "Lassa Fever"], ["mpox", "Mpox"], ["meningitis", "Meningitis"], ["emerging", "Emerging Outbreaks"]]);
+const SIGN = {fever_bleeding:'Fever with bleeding / sudden death', diarrhoea:'Watery diarrhoea', rash:'Fever with rash', neck:'Fever, stiff neck', breathing:'Breathing problems', fever:'Many fevers', animals:'Sick/dead animals', other:'Other'};
+$('api').value = RADAR.api || ''; try { $('tok').value = sessionStorage.getItem('radar.staff') || ''; } catch (e) {}
+const d = new Date(); d.setDate(d.getDate() - 30); $('since').value = d.toISOString().slice(0,10);
+if (!RADAR.api) $('msg').textContent = 'The reporting API is not connected yet. Run the "Deploy reporting API" GitHub Action, then reload this page.';
+let rows = [];
+function summary(r) {
+  const p = r.payload || {};
+  if (r.kind === 'community') return `<b>${esc(SIGN[p.sign] || p.sign)}</b> · ${esc(p.sick)} sick, ${esc(p.deaths)} died · ${esc(p.place)}${p.first_sick ? ' · since ' + esc(p.first_sick) : ''}${p.consent_contact && p.reporter_phone ? ' · contact ' + esc(p.reporter_phone) : ''}`;
+  if (r.kind === 'case') return `<b>${esc(DIS[p.disease] || p.disease_other || p.disease)}</b> (${esc(p.classification)}) · ${esc(p.age || '?')} ${esc(p.age_unit || '')} ${esc(p.sex || '')} · onset ${esc(p.onset_date)} · ${esc(p.test || 'no test')} ${esc(p.result || '')} · ${esc(p.outcome)} · ${esc(p.reporter?.facility)}`;
+  if (r.kind === 'confirm') return `<b>${esc(p.community_ref)}</b>: ${esc(p.verification)}${p.disease ? ' · ' + esc(DIS[p.disease] || p.disease) : ''} · ${esc(p.cases_found || 0)} cases, ${esc(p.deaths_found || 0)} deaths`;
+  if (r.kind === 'weekly') return `Week of <b>${esc(p.week_start)}</b> · ` + Object.entries(p.counts || {}).map(([k, v]) => `${esc(DIS[k] || k)} ${esc(v.cases)}/${esc(v.deaths)}`).join(', ') + ` · ${esc(p.reporter?.facility)}`;
+  return '';
+}
+const urgent = r => (r.kind === 'community' && (r.payload.sign === 'fever_bleeding' || +r.payload.deaths > 0)) ||
+  (r.kind === 'case' && ['emerging','lassa','cholera','measles','mpox','meningitis'].includes(r.payload.disease) && r.payload.classification !== 'discarded');
+function render() {
+  const dist = $('dist').value, list = rows.filter(r => !dist || r.district === dist);
+  const by = k => list.filter(r => r.kind === k).length;
+  $('kpis').innerHTML = `<div><b>${list.length}</b>reports</div><div><b>${list.filter(urgent).length}</b>urgent</div><div><b>${by('community')}</b>community</div><div><b>${by('case')}</b>cases</div><div><b>${by('confirm')}</b>verifications</div><div><b>${by('weekly')}</b>weekly</div>`;
+  $('tbl').innerHTML = list.length ? `<tr><th>Received</th><th>Reference</th><th>Type</th><th>District</th><th>Report</th></tr>` + list.map(r => `<tr class="${urgent(r) ? 'urg' : ''}">
+    <td style="white-space:nowrap">${esc(new Date(r.created_at).toLocaleString('en-GB', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}))}</td>
+    <td style="white-space:nowrap">${esc(r.ref)}</td><td><span class="k ${esc(r.kind)}">${esc(r.kind)}</span></td><td>${esc(r.district)}</td>
+    <td>${summary(r)}<details><summary>All details</summary><pre>${esc(JSON.stringify(r.payload, null, 2))}</pre></details></td></tr>`).join('') : '<tr><td>No reports match.</td></tr>';
+  $('csv').hidden = !list.length;
+}
+$('load').onclick = async () => {
+  const api = $('api').value.trim().replace(/\/$/, ''), tok = $('tok').value;
+  if (!api || !tok) { $('msg').textContent = 'Enter the API address and staff password.'; return; }
+  try { sessionStorage.setItem('radar.staff', tok); } catch (e) {}
+  $('msg').textContent = 'Loading…';
+  try {
+    const q = new URLSearchParams({ since: $('since').value || '1970-01-01', limit: 2000 }); if ($('kind').value) q.set('kind', $('kind').value);
+    const r = await fetch(`${api}/api/reports?${q}`, { headers: { Authorization: 'Bearer ' + tok } });
+    if (r.status === 401) { $('msg').textContent = 'Wrong staff password.'; return; }
+    if (!r.ok) { $('msg').textContent = 'The API returned an error (' + r.status + ').'; return; }
+    rows = (await r.json()).reports; $('msg').textContent = `Loaded ${rows.length} report${rows.length === 1 ? '' : 's'}.`; render();
+  } catch (e) { $('msg').textContent = 'Could not reach the API. Check the address and your connection.'; }
+};
+$('dist').onchange = render;
+$('csv').onclick = () => RADAR.download('radar-reports.csv', RADAR.csv(rows.filter(r => !$('dist').value || r.district === $('dist').value)
+  .map(r => ({ ref: r.ref, kind: r.kind, created: r.created_at, status: r.status, data: r.payload }))));
+if (RADAR.api && $('tok').value) $('load').click();
+}
+</script>
+<script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
+if(/\/reports\//.test(p))k='reports';else if(/\/(report-case|staff)\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(p.includes('/ebola-2014'))k='ebola';
+else if(p.includes('/simulated')){k='disease';dis=h||document.body.dataset.disease||null}else if(h==='how')k='how';
+document.querySelectorAll('.sitenav a.m').forEach(a=>a.dataset.nav===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+document.querySelectorAll('.sitenav .dd a[data-dis]').forEach(a=>a.dataset.dis===dis?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+const dm=document.querySelector('.sitenav details');if(dm)dm.classList.toggle('on',k==='disease')};
+here();addEventListener('hashchange',here);addEventListener('radar:disease',here);
+document.addEventListener('click',e=>{const d=document.querySelector('.sitenav details[open]');if(d&&(!d.contains(e.target)||e.target.closest('.dd a')))d.removeAttribute('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.sitenav details[open]')?.removeAttribute('open')})}</script>
+</body>
+</html>

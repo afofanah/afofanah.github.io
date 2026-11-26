@@ -193,7 +193,7 @@ footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
  Salone Health Watch Radar · Code released under the MIT License · Data: OCHA ROWCA sub-national Ebola time series and WHO patient database; simulated data is labelled. Built 2026-11-26.
 </div></footer>
 <script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
-if(/\/reports\//.test(p))k='reports';else if(/\/report-case\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(p.includes('/ebola-2014'))k='ebola';
+if(/\/reports\//.test(p))k='reports';else if(/\/(report-case|staff)\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(p.includes('/ebola-2014'))k='ebola';
 else if(p.includes('/simulated')){k='disease';dis=h||document.body.dataset.disease||null}else if(h==='how')k='how';
 document.querySelectorAll('.sitenav a.m').forEach(a=>a.dataset.nav===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 document.querySelectorAll('.sitenav .dd a[data-dis]').forEach(a=>a.dataset.dis===dis?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));

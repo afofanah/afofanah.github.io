@@ -28,7 +28,7 @@ h2{font-size:20px;margin:0 0 4px}
 .hint{color:var(--muted);font-size:15px;margin:2px 0 10px}
 label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
 label.f .opt{font-weight:400;color:var(--muted)}
-input[type=text],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+input[type=text],input[type=password],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
 textarea{min-height:90px;resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
@@ -197,7 +197,8 @@ footer.copy{max-width:820px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size
  <section class="step" id="minewrap" hidden><h2>Reports from this device</h2><div id="mine"></div>
   <div class="actions"><button class="btn" type="button" id="csv">Download all as CSV</button><button class="btn" type="button" id="radarcsv">Download weekly counts for Radar (cases.csv)</button></div></section>
 
- <p class="privacy"><b>Data protection.</b> Never enter patient names, phone numbers or exact addresses. Use register numbers. Reports stay on this device until the Radar reporting service is switched on; then they are sent over an encrypted connection. Salone Health Watch Radar is a research prototype and does not replace official IDSR/DHIS2 reporting: continue your normal reporting.</p>
+ <p class="privacy">Surveillance officers: read submitted reports in the <a href="../staff/">Staff Inbox</a>.</p>
+ <p class="privacy" style="border-top:0;margin-top:0"><b>Data protection.</b> Never enter patient names, phone numbers or exact addresses. Use register numbers. Reports stay on this device until the Radar reporting service is switched on; then they are sent over an encrypted connection. Salone Health Watch Radar is a research prototype and does not replace official IDSR/DHIS2 reporting: continue your normal reporting.</p>
 </main>
 <footer class="copy">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). Salone Health Watch Radar.</footer>
 <script>/* Shared form logic: offline-first storage, optional API submission, export and sharing.
@@ -343,7 +344,7 @@ RADAR.retry().then(mine); mine(); $('disease').onchange();
 }
 </script>
 <script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
-if(/\/reports\//.test(p))k='reports';else if(/\/report-case\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(p.includes('/ebola-2014'))k='ebola';
+if(/\/reports\//.test(p))k='reports';else if(/\/(report-case|staff)\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(p.includes('/ebola-2014'))k='ebola';
 else if(p.includes('/simulated')){k='disease';dis=h||document.body.dataset.disease||null}else if(h==='how')k='how';
 document.querySelectorAll('.sitenav a.m').forEach(a=>a.dataset.nav===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
 document.querySelectorAll('.sitenav .dd a[data-dis]').forEach(a=>a.dataset.dis===dis?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
