@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Salone Health Watch Radar</title>
+<meta name="description" content="Early warning and outbreak preparedness for every district of Sierra Leone.">
+<style>
+/* VOICE: public-health service, calm and exact
+   IDEA: the cover page of a weekly epidemiological bulletin
+   PICTURE: a 13-district tile map of the 2014 Ebola peak, the product's own output
+   COLOUR and TYPE: warm paper, ink, the dashboard's risk ramp; system fonts (works offline)
+   LAYOUT: title + map, two dashboard cards, method, honest limits */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#121314);--card:light-dark(#fff,#1b1c1e);--ink:light-dark(#16181b,#eceae6);
+ --muted:light-dark(#62656b,#a3a6ab);--line:light-dark(#e4e0d8,#2e3033);--l0:light-dark(#ebe7df,#2a2c2f);--l1:#f2c14e;--l2:#e8743b;--l3:#b8231f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4.5vw,64px) max(5vw,16px)}.wrap{max-width:1140px;margin:0 auto}
+.brand{font-size:15px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px}.brand b{color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center;margin-top:22px}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;text-wrap:balance;letter-spacing:-.015em}
+h2{font-size:24px;margin:0 0 10px}h3{font-size:19px;margin:0 0 6px}
+p{max-width:62ch}.muted{color:var(--muted)}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:440px;margin-left:auto;width:100%}
+.t{aspect-ratio:1;border-radius:14%;padding:7px;font-size:clamp(10px,1.4vw,13px);font-weight:600;display:flex;flex-direction:column;justify-content:space-between;line-height:1.15}
+.t span{font-variant-numeric:tabular-nums;font-weight:500}
+.cap{font-size:14px;color:var(--muted);max-width:440px;margin:10px 0 0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;transition:transform .2s,border-color .2s}
+a.card:hover{border-color:var(--ink)}a.card:focus-visible{outline:3px solid var(--l1);outline-offset:3px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px;margin-bottom:10px}
+.go{font-weight:700;margin-top:10px;display:inline-block}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:14px 0 0}
+.nums div{border-top:2px solid var(--ink);padding-top:6px;font-size:14px;color:var(--muted)}
+.nums b{display:block;font-size:clamp(22px,3vw,30px);color:var(--ink);line-height:1.15}
+ul{padding-left:20px;max-width:70ch}li{margin:4px 0}
+footer{font-size:14px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){a.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+ <div class="brand"><b>Salone Health Watch Radar</b> · Early warning and outbreak preparedness for every district</div>
+ <div class="hero">
+  <div>
+   <h1>See outbreaks coming, district by district, weeks ahead.</h1>
+   <p>Radar forecasts disease cases 1–4 weeks ahead for each district of Sierra Leone. It turns the forecasts into a risk map and a preparedness plan: the beds, tests, contact tracers and supplies to have ready. It works for malaria, cholera, Ebola or any other disease, and runs offline on an ordinary laptop.</p>
+   <p class="muted" style="font-size:15px">Research prototype. Not yet validated for operational use.</p>
+  </div>
+  <div>
+   <div class="map" id="map" role="img" aria-label="Tile map of Sierra Leone districts coloured by Ebola surge risk, forecast made 27 October 2014"></div>
+   <p class="cap">Real replay: Ebola surge risk 2 weeks ahead, as forecast in the week of 27 Oct 2014 using only data known then.</p>
+  </div>
+ </div>
+</div></header>
+
+<main class="band"><div class="wrap">
+ <h2>Open a dashboard</h2>
+ <div class="cards">
+  <a class="card" href="ebola-2014/">
+   <span class="tag" style="background:var(--ink);color:var(--bg)">REAL DATA</span>
+   <h3>Ebola 2014–15 replay</h3>
+   <p class="muted" style="margin:0">Step week by week through Sierra Leone's epidemic (7,589 confirmed cases in 13 districts). Every forecast uses only the data known at that time.</p>
+   <div class="nums"><div><b>34%</b>lower error 4 weeks ahead than "repeat last week"</div><div><b>85%</b>of surge weeks caught</div><div><b>22%</b>false alarms (vs 36–37%)</div></div>
+   <span class="go">Open the replay →</span>
+  </a>
+  <a class="card" href="simulated/">
+   <span class="tag" style="background:var(--l1);color:#2a1d00">SIMULATED DATA</span>
+   <h3>Multi-disease early warning</h3>
+   <p class="muted" style="margin:0">The full system for malaria, cholera and emerging outbreaks, with rainfall, temperature and travel between districts. It runs on synthetic data until real surveillance data is shared.</p>
+   <div class="nums"><div><b>16</b>districts</div><div><b>3</b>diseases</div><div><b>1–4</b>weeks ahead</div></div>
+   <span class="go">Open the dashboard →</span>
+  </a>
+ </div>
+
+ <h2 style="margin-top:40px">How it works</h2>
+ <ul>
+  <li><b>Inputs:</b> weekly case counts by district (IDSR/DHIS2), and optionally rainfall, temperature and travel between districts.</li>
+  <li><b>Model:</b> a spatio-temporal graph neural network learns how each district is trending and what is arriving from connected districts. It gives a likely range, not just one number.</li>
+  <li><b>Honest testing:</b> every model is scored on weeks it never saw, against simple methods it has to beat. The same network is also run without the travel graph, to show whether travel data actually helps.</li>
+  <li><b>Preparedness:</b> forecasts become supply and staffing estimates, using planning assumptions agreed with programme leads.</li>
+ </ul>
+
+ <h2 style="margin-top:32px">Known limits</h2>
+ <ul>
+  <li>Forecast ranges are currently too narrow (in the replay, 55% of real values fell inside the 80% range) and need calibration.</li>
+  <li>The 2014 test period mostly covers the peak and decline. Early detection needs testing on earlier data.</li>
+  <li>Preparedness figures are planning assumptions, not official norms.</li>
+ </ul>
+</div></main>
+
+<footer class="band" style="padding-top:0"><div class="wrap">
+ Data: OCHA ROWCA sub-national Ebola time series (compiled from Government of Sierra Leone situation reports) and the WHO patient database. Simulated data is clearly labelled.
+</div></footer>
+
+<script>
+{
+const L=['var(--l0)','var(--l1)','var(--l2)','var(--l3)'],INK=['var(--ink)','#2a1d00','#2a0f00','#fff'];
+// [name, col, row, level, expected cases] from the replay forecast made 27 Oct 2014, 2 weeks ahead
+const D=[["Kambia",1,0,2,9.7],["Bombali",2,0,3,70],["Koinadugu",3,0,2,9.4],["Port Loko",1,1,3,50],["Tonkolili",2,1,3,36],["Kono",4,1,1,4.7],
+["Western Area",0,2,3,243],["Bo",2,2,3,28],["Kenema",3,2,3,23],["Kailahun",4,2,2,9.3],["Moyamba",1,3,1,5.7],["Bonthe",2,3,1,2.3],["Pujehun",3,3,1,4.5]];
+const g=document.getElementById('map');const cells=[];
+for(let r=0;r<4;r++)for(let c=0;c<5;c++){const d=D.find(x=>x[1]===c&&x[2]===r);
+ cells.push(d?`<div class="t" style="background:${L[d[3]]};color:${INK[d[3]]}">${d[0]}<span>${d[4]}</span></div>`:'<div></div>')}
+g.innerHTML=cells.join('');
+}
+</script>
+</body>
+</html>
