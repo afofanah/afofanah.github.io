@@ -1,0 +1,43 @@
+{
+ "name": "Salone Health Radar",
+ "short_name": "Health Radar",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "description": "Disease risk in your district, health tips, a symptom guide and reporting for Sierra Leone.",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#0f2a4a",
+ "theme_color": "#0f2a4a",
+ "lang": "en",
+ "categories": [
+  "health",
+  "medical"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
