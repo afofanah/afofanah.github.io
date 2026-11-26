@@ -68,6 +68,13 @@ table.wk input{min-height:42px;max-width:110px}
 .notify{background:var(--warn);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px;display:none}
 footer.copy{max-width:820px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size:14px;color:var(--muted)}
 @media print{.sitenav,.actions,.tabs{display:none}}
+.gps{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--muted)}
+.gps i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--muted);position:relative}
+.gps i:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
+.gps.ok{background:var(--oksoft);border-color:var(--ok);color:var(--ink)}.gps.ok i{background:var(--ok)}.gps.ok i:after{background:var(--oksoft)}
+.gps.pending i{animation:gp 1s ease-in-out infinite alternate}@keyframes gp{to{opacity:.3}}
+.gps button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.gps.pending i{animation:none}}
 
 
 .sitenav{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:20}
@@ -453,7 +460,45 @@ const RADAR = (() => {
     const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
     return `${prefix}-${y}${m}${day}-${r}`;
   };
+  /* GPS: captured automatically (the browser asks once for permission); attached to health reports, never to partner enquiries */
+  const geo = { pos: null, state: 'idle', optOut: false, wait: null, ui: [] };
+  const geoText = () => geo.optOut ? '<span>Location removed from this report.</span> <button type="button" data-g="add">Add it back</button>'
+    : geo.state === 'ok' ? `<span><b>Location attached</b> (accurate to about ${geo.pos.acc} m) to help the response team find the area.</span> <button type="button" data-g="rm">Remove</button>`
+    : geo.state === 'pending' ? '<span>Finding your location…</span>'
+    : geo.state === 'denied' ? '<span>Location not shared. That is fine: describe the place in the form.</span> <button type="button" data-g="retry">Try again</button>'
+    : geo.state === 'none' ? '<span>Location is not available on this device. Describe the place in the form.</span>'
+    : '<span>Your location will be attached automatically when you start, to help the response team find the area. Your phone will ask permission once.</span>';
+  const geoPaint = () => geo.ui.forEach(u => { u.className = 'gps ' + (geo.optOut ? 'off' : geo.state); u.innerHTML = '<i aria-hidden="true"></i><div>' + geoText() + '</div>'; });
+  function locate() {
+    if (geo.state === 'ok' || geo.state === 'pending') return geo.wait;
+    if (!('geolocation' in navigator) || !window.isSecureContext) { geo.state = 'none'; geoPaint(); return Promise.resolve(); }
+    geo.state = 'pending'; geoPaint();
+    geo.wait = new Promise(res => navigator.geolocation.getCurrentPosition(p => {
+      geo.pos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy),
+                  at: new Date(p.timestamp).toISOString(), source: 'device' };
+      geo.state = 'ok'; geoPaint(); res();
+    }, err => { geo.state = err.code === 1 ? 'denied' : 'none'; geoPaint(); res(); },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 300000 }));
+    return geo.wait;
+  }
+  function gpsAttach(form) {
+    const u = document.createElement('div'); u.setAttribute('role', 'status'); geo.ui.push(u);
+    const act = form.querySelector('.actions'); act ? act.before(u) : form.append(u);
+    u.addEventListener('click', e => { const g = e.target.dataset && e.target.dataset.g; if (!g) return;
+      if (g === 'rm') geo.optOut = true; else if (g === 'add') geo.optOut = false; else { geo.state = 'idle'; locate(); } geoPaint(); });
+    const go = () => { locate(); form.removeEventListener('focusin', go); form.removeEventListener('pointerdown', go); };
+    form.addEventListener('focusin', go); form.addEventListener('pointerdown', go);
+    geoPaint();
+    // permission already given earlier: fetch straight away, nothing to tap
+    navigator.permissions?.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') locate(); }).catch(() => {});
+  }
+  async function withGps(kind, data) {
+    if (kind === 'partner' || geo.optOut || !geo.ui.length) return data;
+    if (geo.state === 'pending') await Promise.race([geo.wait, new Promise(r => setTimeout(r, 4000))]);
+    return geo.state === 'ok' && !geo.optOut ? { ...data, gps: { ...geo.pos } } : data;
+  }
   async function submit(kind, data) {
+    data = await withGps(kind, data);
     const rec = { ref: ref({ community: 'CR', weekly: 'WK', confirm: 'VF', partner: 'PT' }[kind] || 'HC'),
                   kind, data, created: new Date().toISOString(), status: 'saved' };
     if (api && navigator.onLine !== false) {
@@ -491,7 +536,7 @@ const RADAR = (() => {
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  return { api, load, save, submit, retry, csv, download, esc };
+  return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo };
 })();
 </script>
 <script>
