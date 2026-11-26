@@ -180,7 +180,7 @@ h1{font-size:26px;line-height:1.15;margin:4px 0 4px}h2{font-size:19px;margin:0 0
 .cnt output{min-width:64px;text-align:center;font-size:28px;font-weight:800}
 label.f{margin-top:14px}
 /* learn */
-.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--l0);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--l0);border-radius:12px;padding:4px;margin-bottom:14px}
 .seg button{border:0;background:none;border-radius:9px;min-height:40px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.chips::-webkit-scrollbar{display:none}
@@ -207,6 +207,21 @@ label.f{margin-top:14px}
 .loc i{flex:none;width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1e7d45;position:relative}.loc i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card)}
 .loc.wait i{background:var(--muted);animation:gp 1s infinite alternate}
 .loc span{flex:1}.loc b{font-variant-numeric:tabular-nums}.loc button{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
+.banner{position:sticky;top:0;z-index:25;font-size:13.5px;font-weight:600;padding:8px 16px;text-align:center;line-height:1.35}
+.banner.off{background:#3b3b3b;color:#fff}.banner.upd{background:var(--gold);color:#1c1400}
+.banner button{border:0;background:#1c1400;color:#fff;border-radius:8px;padding:4px 12px;margin-left:6px;font:inherit;font-weight:800;cursor:pointer}
+.vx{display:grid;grid-template-columns:92px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.vx:last-child{border-bottom:0}.vx .wh{font-weight:800}.vx .dt{color:var(--muted);font-size:12.5px}
+.vx .st{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.st.done{background:var(--oksoft);color:#1e6b3e}.st.due{background:#fbe7ea;color:#9b1c1c}.st.soon{background:#fff2dc;color:#7a4a00}.st.later{background:var(--l0);color:var(--muted)}
+.vx input{width:24px;height:24px;accent-color:#1e7d45}
+.kid{display:flex;align-items:center;gap:10px;margin-bottom:8px}.kid h2{margin:0;flex:1}
+.nextv{display:flex;gap:12px;align-items:center;background:#e8f1fb;border:1px solid #bcd3ee;border-radius:14px;padding:12px 14px;margin-bottom:12px;color:#0f2a4a;cursor:pointer}
+.nextv b{display:block}.nextv span{font-size:14px}.nextv .ic{font-size:26px}
+.rp{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.rp:last-child{border-bottom:0}
+.rp .r1{font-weight:800;font-variant-numeric:tabular-nums}.rp .r2{color:var(--muted);font-size:13px;grid-column:1}
+.rp .st{grid-row:1/3;grid-column:2;align-self:center}
+.st.sent{background:var(--oksoft);color:#1e6b3e}.st.saved{background:#fff2dc;color:#7a4a00}
 /* help */
 .lk{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .lk:last-child{border-bottom:0}.lk span{flex:1}.lk small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
@@ -245,6 +260,8 @@ label.f{margin-top:14px}
  <button type="button" class="dist" id="distBtn" aria-haspopup="dialog">District</button>
  <button type="button" class="inst" id="instBtn" hidden>Install app</button>
 </div></header>
+<div class="banner off" id="offBar" hidden>You are offline. Showing the forecast saved on this phone. Reports will send when you are back online.</div>
+<div class="banner upd" id="updBar" hidden>A new version of the app is ready. <button type="button" id="updGo">Refresh</button></div>
 
 <main>
  <!-- TODAY -->
@@ -254,6 +271,7 @@ label.f{margin-top:14px}
   <div class="loc" id="loc" hidden></div>
   <div id="status"></div>
   <div id="alertAsk"></div>
+  <div id="vaxNext"></div>
   <div id="dlist"></div>
   <div class="qa"><button class="r" type="button" data-go="report">Report a concern<small>Takes about 1 minute</small></button><a class="n" href="tel:117">Call 117<small>Free public health hotline</small></a></div>
   <p class="fine" id="todayNote"></p>
@@ -271,14 +289,16 @@ label.f{margin-top:14px}
   <h1 id="h-report">Report a Health Concern</h1>
   <p class="sub">Tell health workers about sickness or deaths in your community. Works without internet.</p>
   <form id="rf" novalidate><div id="rep"></div><div class="actions" hidden></div></form>
+  <div class="card" id="myReps" style="margin-top:18px"></div>
  </section>
 
  <!-- LEARN -->
  <section class="scr" id="s-learn" aria-labelledby="h-learn">
   <h1 id="h-learn">Stay Safe</h1>
-  <div class="seg" role="group"><button type="button" data-l="tips" aria-pressed="true">Health tips</button><button type="button" data-l="seasons" aria-pressed="false">Season calendar</button></div>
+  <div class="seg" role="group"><button type="button" data-l="tips" aria-pressed="true">Health tips</button><button type="button" data-l="seasons" aria-pressed="false">Seasons</button><button type="button" data-l="vax" aria-pressed="false">Vaccines</button></div>
   <div id="learnTips"><div class="lang"><span>Read tips in</span><div class="seg2" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="kri">Krio</button></div></div><p class="fine" id="kriNote" hidden>Krio text is a draft being checked by Krio speakers. Krio listening uses the closest voice on your phone until recordings are added.</p><div class="chips" id="tipChips"></div><div id="tipList"></div></div>
   <div id="learnSeasons" hidden></div>
+  <div id="learnVax" hidden></div>
  </section>
 
  <!-- HELP -->
@@ -289,6 +309,8 @@ label.f{margin-top:14px}
    <button class="lk" type="button" id="clinicBtn"><span>Find a health facility near me<small>Opens your map app at your location</small></span></button>
    <button class="lk" type="button" id="distBtn2"><span>Change my district<small id="distNow"></small></span></button>
    <label class="lk nochev" style="cursor:default"><span>Alert me when risk rises<small id="alertState">Notifications on this phone</small></span><span class="sw" style="flex:none"><input type="checkbox" id="alertSw"><i></i></span></label>
+   <div class="lk nochev" style="cursor:default"><span>Text size<small>Make the app easier to read</small></span><span class="seg2" role="group" aria-label="Text size" style="grid-template-columns:repeat(3,1fr);flex:none"><button type="button" data-fs="1">A</button><button type="button" data-fs="1.15" style="font-size:17px">A</button><button type="button" data-fs="1.3" style="font-size:20px">A</button></span></div>
+   <button class="lk" type="button" id="shareApp"><span>Share the app<small>Send it to family and friends by WhatsApp or SMS</small></span></button>
    <button class="lk" type="button" id="howInstall"><span>Install the app on my phone<small>Android and iPhone</small></span></button>
    <a class="lk" href="../"><span>Open the full Radar website<small>Maps, reports and forecasts</small></span></a>
   </div>
@@ -526,7 +548,7 @@ function renderToday() {
       <button class="mini" type="button" data-share="${k}">Share</button></div></div></details>`;
   }).join('');
   $('todayNote').textContent = 'Risk 2 weeks ahead from Aajay-Net. Low · Moderate · High · Very high compare forecast cases with the usual level for this district. ' + (D.simulated ? 'Demonstration data.' : '');
-  renderAlertAsk();
+  renderAlertAsk(); renderVaxNext();
 }
 $('dlist').addEventListener('click', e => {
   const t = e.target.closest('[data-tips]'), s = e.target.closest('[data-share]');
@@ -680,16 +702,17 @@ $('rep').addEventListener('click', async e => {
     const g = rec.data && rec.data.gps;
     const txt = `Health concern (${rec.ref}): ${SIGNS.find(s => s[0] === RP.sign)[2]}. ${RP.sick} sick, ${RP.deaths} died. ${RP.place}, ${d.district}.` + (g ? ` GPS ${g.lat.toFixed(5)},${g.lon.toFixed(5)} (±${g.acc} m) https://maps.google.com/?q=${g.lat},${g.lon}` : '');
     $('rep').innerHTML = `<div class="res ${rec.status === 'sent' ? 'hm' : 'cl'}"><h2>${rec.status === 'sent' ? 'Thank you. Report sent.' : 'Saved on your phone'}</h2>
-      <p>Reference <b style="font-size:20px;letter-spacing:.04em">${esc(rec.ref)}</b>${g ? `<br>📍 Exact location sent: ${g.lat.toFixed(5)}, ${g.lon.toFixed(5)} (±${g.acc} m)` : ''}</p>
-      <p>${rec.status === 'sent' ? 'Surveillance staff will review it. If you allowed contact, a health worker may call you.' : 'There is no internet now. It will be sent automatically when you are back online. You can also send it by SMS.'}</p></div>
+      <p>Reference <b style="font-size:20px;letter-spacing:.04em">${esc(rec.ref)}</b>${g ? `<br>📍 Exact location ${rec.status === 'sent' ? 'sent' : 'attached'}: ${g.lat.toFixed(5)}, ${g.lon.toFixed(5)} (±${g.acc} m)` : ''}</p>
+      <p>${rec.status === 'sent' ? 'Surveillance staff will review it. If you allowed contact, a health worker may call you.' : (navigator.onLine === false ? 'There is no internet now.' : 'We could not reach the server just now.') + ' It will be sent automatically later. You can also send it by SMS.'}</p></div>
       <div class="row2"><button class="mini dark" type="button" id="rpShare">Share by WhatsApp</button><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none" href="sms:?&body=${encodeURIComponent(txt)}">Send by SMS</a></div>
       <button class="big o" type="button" id="rpNew">Report something else</button>`;
     $('rpShare').onclick = () => share(txt);
+    myReps();
     Object.assign(RP, { step: 0, sign: null, sick: 1, deaths: 0, place: '', dist: null });
   }
   else if (t.id === 'rpNew') { rep(); }
 });
-addEventListener('online', () => RADAR.retry().then(n => n && toast(`${n} saved report${n > 1 ? 's' : ''} sent`)));
+addEventListener('online', () => RADAR.retry().then(n => { if (n) toast(`${n} saved report${n > 1 ? 's' : ''} sent`); myReps(); }));
 
 /* ---------- LEARN ---------- */
 const groups = ['All', ...new Set(TIPS.map(t => t.g))]; let tipG = 'All', lang = store.get('lang', 'en');
@@ -750,7 +773,7 @@ function seasons() {
     ${keys.filter(k => SEASON[k]).map(k => `<span class="d">${esc(lab(k).replace('Diarrhoeal Disease', 'Diarrhoea').replace('Emerging Outbreaks', 'New outbreaks'))}</span>${SEASON[k].map((v, i) => `<i class="m${v}${i === m ? ' now' : ''}"></i>`).join('')}`).join('')}</div>
     <p class="fine" style="margin-top:10px"><span style="display:inline-block;width:10px;height:10px;background:#e8743b;border-radius:2px"></span> Usual peak &nbsp; <span style="display:inline-block;width:10px;height:10px;background:#f6dc93;border-radius:2px"></span> Cases common &nbsp; Typical patterns in Sierra Leone. Outbreaks can happen at any time.</p></div>`;
 }
-function showLearn(w) { document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === w)); $('learnTips').hidden = w !== 'tips'; $('learnSeasons').hidden = w !== 'seasons'; if (w === 'seasons') seasons(); }
+function showLearn(w) { document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === w)); $('learnTips').hidden = w !== 'tips'; $('learnSeasons').hidden = w !== 'seasons'; $('learnVax').hidden = w !== 'vax'; if (w === 'seasons') seasons(); if (w === 'vax') renderVax(); }
 document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showLearn(b.dataset.l); });
 
 /* ---------- HELP ---------- */
@@ -777,6 +800,100 @@ $('instBtn').onclick = howInstall; $('howInstall').onclick = howInstall;
 if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('instBtn').hidden = true;
 else if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('instBtn').hidden = false;
 
+
+/* ---------- text size ---------- */
+function setFs(f) { store.set('fs', f);           // scales the content area; header and tab bar stay the same size
+  document.querySelectorAll('[data-fs]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.fs === f));
+  document.querySelector('main').style.zoom = f === 1 ? '' : f; }
+document.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => setFs(+b.dataset.fs));
+setFs(store.get('fs', 1));
+$('shareApp').onclick = () => share('Salone Health Watch Radar: disease risk in your district, health tips, a symptom guide and reporting that works offline. Free: ' + location.origin + location.pathname);
+
+/* ---------- offline / update ---------- */
+const net = () => { $('offBar').hidden = navigator.onLine !== false; };
+addEventListener('online', net); addEventListener('offline', net); net();
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) $('updBar').hidden = false; });
+}
+$('updGo').onclick = () => location.reload();
+
+/* ---------- my reports (this phone) ---------- */
+const SIGN_LABEL = k => (SIGNS.find(s => s[0] === k) || [0, 0, 'Report'])[2];
+function myReps() {
+  const list = RADAR.load().filter(r => r.kind === 'community'), waiting = list.filter(r => r.status !== 'sent').length;
+  $('myReps').hidden = !list.length;
+  if (!list.length) return;
+  $('myReps').innerHTML = `<h2 style="margin-bottom:4px">My Reports</h2><p class="fine" style="margin:0 0 6px">Sent from this phone. ${waiting ? `<b>${waiting} waiting</b> to send.` : 'All sent.'}</p>
+   ${list.slice(0, 8).map(r => `<div class="rp"><span class="r1">${esc(r.ref)}</span><span class="st ${r.status === 'sent' ? 'sent' : 'saved'}">${r.status === 'sent' ? 'Sent' : 'Waiting'}</span>
+    <span class="r2">${new Date(r.created).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${esc(SIGN_LABEL(r.data.sign))} · ${esc(r.data.place || '')}${r.data.gps ? ' · 📍' : ''}</span></div>`).join('')}
+   ${waiting ? '<button class="big o" type="button" id="sendNow">Send waiting reports now</button>' : ''}`;
+  const b = $('sendNow'); if (b) b.onclick = async () => { b.disabled = true; b.textContent = 'Sending…'; const n = await RADAR.retry(); toast(n ? `${n} report${n > 1 ? 's' : ''} sent` : 'Still no connection. We will try again later.'); myReps(); };
+}
+
+/* ---------- child vaccines (stored only on this phone) ----------
+   Sierra Leone routine schedule (EPI, following WHO): always check the child's vaccination card and ask the health worker. */
+const VAX = [
+  [0, 'At birth', 'BCG (TB) · Polio (birth dose)'],
+  [42, '6 weeks', 'Penta 1 · Pneumococcal (PCV) 1 · Polio 1 · Rotavirus 1'],
+  [70, '10 weeks', 'Penta 2 · PCV 2 · Polio 2 · Rotavirus 2'],
+  [98, '14 weeks', 'Penta 3 · PCV 3 · Polio 3 · IPV (polio injection)'],
+  [182, '6 months', 'Malaria vaccine (first dose; the health worker gives the next dates) · Vitamin A'],
+  [274, '9 months', 'Measles-Rubella 1 · Yellow fever'],
+  [365, '12 months', 'Vitamin A · Deworming'],
+  [456, '15 months', 'Measles-Rubella 2'],
+];
+const kids = () => store.get('kids', []);
+const DAY = 864e5, dfmt = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+function vaxPlan(k) {
+  const b = Date.parse(k.dob), now = Date.now();
+  return VAX.map(([d, when, what], i) => { const due = b + d * DAY, done = (k.done || []).includes(i);
+    const st = done ? 'done' : now >= due ? 'due' : due - now <= 14 * DAY ? 'soon' : 'later'; return { i, when, what, due, st }; });
+}
+function nextVax() {
+  let best = null;
+  kids().forEach((k, ki) => vaxPlan(k).filter(v => v.st !== 'done').slice(0, 1).forEach(v => { if (!best || v.due < best.v.due) best = { k, ki, v }; }));
+  return best;
+}
+function renderVaxNext() {
+  const n = nextVax(), el = $('vaxNext'); if (!el) return;
+  if (!n || n.v.due - Date.now() > 30 * DAY) { el.innerHTML = ''; return; }
+  const late = n.v.st === 'due';
+  el.innerHTML = `<div class="nextv" role="button" tabindex="0" id="nvGo"><span class="ic">💉</span><span><b>${late ? 'Vaccines due now' : 'Next vaccine visit'}: ${esc(n.k.name || 'your child')}</b>
+   <span>${esc(n.v.when)} · ${late ? 'was due ' : ''}${dfmt(n.v.due)} · ${esc(n.v.what.split(' · ')[0])}…</span></span></div>`;
+  $('nvGo').onclick = () => { go('learn'); showLearn('vax'); };
+}
+function renderVax() {
+  const ks = kids(), el = $('learnVax');
+  el.innerHTML = `<div class="card" style="background:var(--nv);color:#fff;border:0"><h2 style="color:#fff;margin-bottom:4px">Child Vaccine Reminders</h2>
+    <p style="margin:0;font-size:14.5px;opacity:.9">Add a child's birth date to see when each vaccine is due and get a reminder. Saved only on this phone.</p></div>
+   ${ks.map((k, ki) => `<div class="card"><div class="kid"><h2>👶 ${esc(k.name || 'Child ' + (ki + 1))}</h2><button class="mini" type="button" data-delkid="${ki}">Remove</button></div>
+     <p class="fine" style="margin:0 0 4px">Born ${dfmt(Date.parse(k.dob))}. Tick each visit when done.</p>
+     ${vaxPlan(k).map(v => `<label class="vx"><span><span class="wh">${v.when}</span><br><span class="dt">${dfmt(v.due)}</span></span><span>${esc(v.what)}</span>
+       <span style="display:flex;flex-direction:column;align-items:center;gap:4px"><input type="checkbox" data-kid="${ki}" data-v="${v.i}" ${v.st === 'done' ? 'checked' : ''} aria-label="Done: ${v.when}">
+       <span class="st ${v.st}">${{ done: 'Done', due: 'Due', soon: 'Soon', later: 'Later' }[v.st]}</span></span></label>`).join('')}</div>`).join('')}
+   <div class="card"><h2>Add a Child</h2>
+    <label class="f" for="kName">Name or nickname <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="text" id="kName" maxlength="30" placeholder="e.g. Aminata">
+    <label class="f" for="kDob">Date of birth</label><input type="date" id="kDob" max="${new Date().toISOString().slice(0, 10)}">
+    <button class="big k" type="button" id="kAdd">Add child</button></div>
+   <p class="fine">Based on Sierra Leone's routine immunisation schedule. Campaigns and catch-up doses may differ: always follow the child's vaccination card and your health worker. Vaccines in the routine programme are free.</p>`;
+  $('kAdd').onclick = () => { const dob = $('kDob').value; if (!dob) { $('kDob').classList.add('invalid'); return toast('Please enter the date of birth'); }
+    const ks2 = kids();
+    ks2.push({ name: $('kName').value.trim(), dob, done: [] }); store.set('kids', ks2); renderVax(); renderVaxNext(); toast('Child added. Tick the vaccines already given.'); };
+}
+$('learnVax').addEventListener('change', e => { const c = e.target.closest('[data-kid]'); if (!c) return;
+  const ks = kids(), k = ks[+c.dataset.kid], i = +c.dataset.v; k.done = (k.done || []).filter(x => x !== i); if (c.checked) k.done.push(i);
+  store.set('kids', ks); renderVax(); renderVaxNext(); });
+$('learnVax').addEventListener('click', e => { const d = e.target.closest('[data-delkid]'); if (!d) return;
+  if (!confirmDel(d)) return; const ks = kids(); ks.splice(+d.dataset.delkid, 1); store.set('kids', ks); renderVax(); renderVaxNext(); });
+function confirmDel(btn) { if (btn.dataset.sure) return true; btn.dataset.sure = 1; btn.textContent = 'Tap again to remove'; setTimeout(() => { if (btn.isConnected) { delete btn.dataset.sure; btn.textContent = 'Remove'; } }, 3000); return false; }
+async function vaxNotify() {   // once a day at most, if alerts are on
+  const n = nextVax(); if (!n || n.v.st !== 'due' || !alertsOn()) return;
+  const today = new Date().toISOString().slice(0, 10); if (store.get('vaxNotified', '') === today) return;
+  store.set('vaxNotified', today);
+  try { (await navigator.serviceWorker.ready).showNotification('Vaccines due: ' + (n.k.name || 'your child'), { body: `${n.v.when}: ${n.v.what}. Visit your health facility.`, icon: 'icons/icon-192.png', tag: 'radar-vax' }); } catch (e) {}
+}
+
 /* ---------- start ---------- */
 RADAR.gpsAttach($('rf'));
 findMe();                     // exact position on opening (the phone asks permission the first time)
@@ -784,9 +901,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then
 fetch('data.json').then(r => r.json()).then(async d => {
   D = d; $('ver').textContent = 'Forecast data ' + d.generated + '.';
   if (dist == null && RADAR.geo.state === 'pending') { $('asof').textContent = 'Finding your location…'; await Promise.race([RADAR.geo.wait, new Promise(r => setTimeout(r, 8000))]); }
-  setLang(lang); renderToday(); paintLoc(); chk(); rep(); setTipGroup('All');
+  setLang(lang); renderToday(); paintLoc(); chk(); rep(); setTipGroup('All'); myReps(); vaxNotify();
   go((location.hash.slice(1) || 'today'), false);
-  syncPrefs(); RADAR.retry();
+  syncPrefs(); RADAR.retry().then(myReps);
 }).catch(() => { $('asof').textContent = 'Could not load the forecast. Connect to the internet once to download it.'; chk(); rep(); setTipGroup('All'); });
 }
 </script>
