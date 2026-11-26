@@ -36,11 +36,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-ap
 .sitenav details{position:static}.sitenav summary{list-style:none}.sitenav summary::-webkit-details-marker{display:none}
 .sitenav summary:after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px}
 .sitenav details[open] summary:after{transform:rotate(-135deg);margin-bottom:-1px}
-.sitenav .dd{position:absolute;right:max(4vw,16px);top:100%;margin-top:6px;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.16);padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:min(460px,calc(100vw - 32px))}
-.sitenav .dd a{display:block;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
-.sitenav .dd a:hover,.sitenav .dd a[aria-current=page]{background:var(--line)}
+.sitenav .dd{position:absolute;right:max(4vw,16px);top:100%;margin-top:6px;background:linear-gradient(180deg,#123257,var(--nv));border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 18px 40px rgba(6,20,40,.35);padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:min(460px,calc(100vw - 32px))}
+.sitenav .dd a{display:block;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.88);text-decoration:none;font-size:15px;line-height:1.3}
+.sitenav .dd a:hover{background:rgba(255,255,255,.1);color:#fff}
+.sitenav .dd a[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
 .sitenav .dd a[aria-current=page]{font-weight:700}
-.sitenav .dd .all{grid-column:1/-1;border-top:1px solid var(--line);margin-top:4px;color:var(--muted)}
+.sitenav .dd .all{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);border-radius:0 0 8px 8px;margin-top:4px;color:var(--gold)}
 .sitenav a:focus-visible,.sitenav summary:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
 @media(max-width:760px){.sitenav .in{padding-bottom:4px}.sitenav ul{flex-basis:100%;margin:0 -6px;order:3}.sitenav .dd{left:16px;right:auto}}
 
