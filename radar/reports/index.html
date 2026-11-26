@@ -8,7 +8,7 @@
 <style>
 /* VOICE: a formal weekly epidemiological bulletin - exact, sober, printable
    IDEA: the report builder is a desk; the report itself is an A4 bulletin page on it
-   PICTURE: the national epidemic curve with the FOFANAH-Net forecast fan, then the district risk table
+   PICTURE: the national epidemic curve with Aajay-Net forecast fan, then the district risk table
    COLOUR and TYPE: white page on warm grey desk, ink text, the risk ramp only for risk; system fonts, tabular numbers
    LAYOUT: controls bar, then the bulletin: masthead, key figures, key messages, chart, tables, methods, sign-off */
 :root{color-scheme:light dark;--bg:light-dark(#efece6,#0e0f10);--card:light-dark(#fff,#1b1c1e);--ink:light-dark(#16181b,#eceae6);
@@ -82,7 +82,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><ul><li><a class="m" data-nav="home" href="../">Home</a></li><li><a class="m" data-nav="malaria" href="../simulated/#malaria">Malaria</a></li><li><a class="m" data-nav="cholera" href="../simulated/#cholera">Cholera</a></li><li><a class="m" data-nav="emerging" href="../simulated/#emerging">Emerging Outbreaks</a></li><li class="sep" aria-hidden="true"></li><li><a class="m" data-nav="ebola" href="../ebola-2014/">Past Outbreaks: Ebola 2014–15</a></li><li class="sep" aria-hidden="true"></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><a class="m" data-nav="how" href="../#how">How It Works</a></li></ul></div></nav>
 <div class="desk">
  <h1 class="noprint" style="margin:0 0 4px">Reports</h1>
- <p class="noprint sub" style="margin:0 0 14px">Build a professional report from FOFANAH-Net forecasts: a <b>Current Situation Report</b> (what is expected in the coming weeks) or a <b>Past Performance Report</b> (how well the forecasts matched what happened). Choose the data, disease and reporting period, then print or save as PDF.</p>
+ <p class="noprint sub" style="margin:0 0 14px">Build a professional report from Aajay-Net forecasts: a <b>Current Situation Report</b> (what is expected in the coming weeks) or a <b>Past Performance Report</b> (how well the forecasts matched what happened). Choose the data, disease and reporting period, then print or save as PDF.</p>
  <div class="controls" role="group" aria-label="Report settings">
   <div><label>Report type</label><div class="seg" id="type"><button type="button" data-t="current">Current</button><button type="button" data-t="past">Past</button></div></div>
   <div><label for="ds">Data</label><select id="ds"></select></div>
@@ -102,7 +102,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 <script>
 {
 const COPY='© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay)';
-const MODEL={stgnn:'FOFANAH-Net',stgnn_no_graph:'FOFANAH-Net (no graph)',nb_regression:'NB regression',trend:'Recent trend',seasonal:'Seasonal',persistence:'Persistence'};
+const MODEL={stgnn:'Aajay-Net',stgnn_no_graph:'Aajay-Net (no graph)',nb_regression:'NB regression',trend:'Recent trend',seasonal:'Seasonal',persistence:'Persistence'};
 const LV=['Low','Moderate','High','Very high'],COL=['var(--l0)','var(--l1)','var(--l2)','var(--l3)'],INK=['var(--ink)','#2a1d00','#2a0f00','#fff'];
 const load=id=>JSON.parse(document.getElementById(id).textContent);
 const DS={sim:{name:'Multi-disease (simulated data)',d:load('data-sim')},ebola:{name:'Ebola 2014–15, Sierra Leone (real data)',d:load('data-ebola')}};
@@ -163,12 +163,12 @@ function curveSVG(svg,series,opts){ // series: [{t,label,obs,md,lo,hi,thr}]
 }
 
 function masthead(c,title,sub){const D=c.D,real=!D.simulated;
- return `<div class="mast"><div class="org">Salone Health Watch Radar<br><span style="font-weight:500;color:var(--muted)">FOFANAH-Net outbreak forecasting · Sierra Leone</span></div>
+ return `<div class="mast"><div class="org">Salone Health Watch Radar<br><span style="font-weight:500;color:var(--muted)">Aajay-Net outbreak forecasting · Sierra Leone</span></div>
  <div class="meta"><span class="kind ${real?'real':'sim'}">${real?'REAL DATA':'SIMULATED DATA'}</span>${esc(DS[S.ds].name)}<br>Report generated ${dt(new Date().toISOString().slice(0,10))}</div></div>
  <h1>${esc(title)}</h1><p class="sub">${sub}</p>`}
 
 function signoff(c){return `<div class="disclaimer"><b>Prototype.</b> This report is produced by a research prototype for planning discussion. It is not an official Ministry of Health and Sanitation report, and forecasts must be checked against field surveillance before action.</div>
- <div class="sign"><span>Prepared with FOFANAH-Net v1.0 (Forecasting Outbreaks From Adaptive Networks And Health data) · Salone Health Watch Radar</span><span>${COPY}</span></div>`}
+ <div class="sign"><span>Prepared with Aajay-Net v1.0, the outbreak forecasting model by Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar</span><span>${COPY}</span></div>`}
 
 function perfRows(c,h){const D=c.D,order=['stgnn','stgnn_no_graph','nb_regression','trend','seasonal','persistence'];
  return order.map(m=>{const a=D.accuracy.find(r=>r.model===m&&r.disease===c.dis&&r.horizon===h),al=D.alerts.find(r=>r.model===m&&r.disease===c.dis&&r.horizon===h);
@@ -202,13 +202,13 @@ function current(){const c=ctx(),{D,N,H}=c,t=S.to,W=D.weeks,hz=1;
  `<div class="kpis"><div class="kpi"><b>${fmt(natObs)}</b>cases reported this week</div><div class="kpi"><b>${chg==null?'–':(chg>=0?'+':'−')+pct(Math.abs(chg))}</b>change on last week</div><div class="kpi"><b>${fmt(natF[1][1])}</b>cases expected in 2 weeks</div><div class="kpi"><b>${alertN[1]} of ${N}</b>districts on alert in 2 weeks</div></div>
  <h2><span class="n">1</span>Key Messages</h2><ul class="msgs">${msgs.map(m=>`<li>${m}</li>`).join('')}</ul>
  <h2><span class="n">2</span>National Trend and Forecast</h2><div class="fig"><svg id="curve" role="img" aria-label="National weekly cases and forecast"></svg></div>
- <div class="legend"><span><span class="sw" style="background:var(--ink)"></span>Reported cases</span><span><span class="sw" style="background:var(--l2)"></span>FOFANAH-Net forecast (median)</span><span><span class="sw" style="background:var(--band)"></span>Range (sum of district 10–90% ranges)</span></div>
+ <div class="legend"><span><span class="sw" style="background:var(--ink)"></span>Reported cases</span><span><span class="sw" style="background:var(--l2)"></span>Aajay-Net forecast (median)</span><span><span class="sw" style="background:var(--band)"></span>Range (sum of district 10–90% ranges)</span></div>
  <h2><span class="n">3</span>District Risk and Forecasts</h2><p class="note" style="margin:0 0 6px">Sorted by risk 2 weeks ahead. Arrows compare this week with the previous 4-week average.</p>
  <div class="scroll"><table><tr><th>District</th><th class="n">This week</th><th class="n">+1 wk</th><th class="n">+2 wk</th><th class="n">+3 wk</th><th class="n">+4 wk</th><th class="n">+2 wk range</th><th>Risk (+2 wk)</th><th class="n">Threshold</th></tr>${rows}</table></div>
  ${plan.length?`<h2><span class="n">4</span>Preparedness Requirements, Next ${H} Weeks (National)</h2><div class="scroll"><table><tr><th>Prepare</th><th class="n">Expected</th><th class="n">Bad scenario</th></tr>${planRows}</table></div><p class="note">Planning assumptions, editable in planning.csv; agree them with programme leads.</p>`:''}
  <h2><span class="n">${plan.length?5:4}</span>How Reliable Are These Forecasts?</h2><p class="note" style="margin:0 0 6px">Back-tested on weeks the models never saw (2 weeks ahead, full test period). Skill is improvement over ${D.accuracy.some(r=>r.model==='seasonal')?'a typical-season forecast':'repeating last week\'s count'}.</p>
  <div class="scroll"><table><tr><th>Model</th><th class="n">Avg error</th><th class="n">Skill</th><th class="n">80% range hit</th><th class="n">Events caught</th><th class="n">False alarms</th></tr>${perfRows(c,2)}</table></div>
- <h2><span class="n">${plan.length?6:5}</span>Data and Methods</h2><p class="note">${esc(D.data_note||'Simulated weekly surveillance data for all districts; replace with IDSR/DHIS2 data for real reports.')} Forecasts: FOFANAH-Net, a spatio-temporal graph neural network (GRU per district, graph layers over travel links and a learned network), 10/50/90% quantiles 1–4 weeks ahead. Alert rule: ${c.spec.alert_type==='endemic'?'above the district seasonal threshold (mean + 2 SD of the same weeks in past years)':`${c.spec.threshold} or more cases per week`}; "High" means the upper forecast crosses the threshold, "Very high" the median.</p>`+signoff(c);
+ <h2><span class="n">${plan.length?6:5}</span>Data and Methods</h2><p class="note">${esc(D.data_note||'Simulated weekly surveillance data for all districts; replace with IDSR/DHIS2 data for real reports.')} Forecasts: Aajay-Net, a spatio-temporal graph neural network (GRU per district, graph layers over travel links and a learned network), 10/50/90% quantiles 1–4 weeks ahead. Alert rule: ${c.spec.alert_type==='endemic'?'above the district seasonal threshold (mean + 2 SD of the same weeks in past years)':`${c.spec.threshold} or more cases per week`}; "High" means the upper forecast crosses the threshold, "Very high" the median.</p>`+signoff(c);
  drawCurve(series,S.to-S.from);
 }
 
@@ -232,8 +232,8 @@ function past(){const c=ctx(),{D,N,T}=c,h=S.h,hi=h-1,W=D.weeks;
  const better=maeF<maeP;
  const msgs=[
   `Between ${dt(W[weeks[0]])} and ${dt(W[weeks[weeks.length-1]])}, ${fmt(tot)} cases were reported nationally${peak[1]!=null?`, peaking at ${fmt(peak[0])} in the week of ${dt(W[peak[1]])}`:''}.`,
-  `FOFANAH-Net forecasts made ${h} week${h>1?'s':''} ahead were off by ${fmt(maeF)} cases per district-week on average, ${better?`${pct(1-maeF/maeP)} better`:`${pct(maeF/maeP-1)} worse`} than simply repeating the last reported count (${fmt(maeP)}).`,
-  ev?`${ev} district-weeks crossed the alert threshold. FOFANAH-Net raised an alert ${h} week${h>1?'s':''} ahead for ${pct(sens)} of them; ${pct(prec)} of its alerts were correct and ${pct(far)} of quiet district-weeks got a false alarm.`:`No district-week crossed the alert threshold in this period.`,
+  `Aajay-Net forecasts made ${h} week${h>1?'s':''} ahead were off by ${fmt(maeF)} cases per district-week on average, ${better?`${pct(1-maeF/maeP)} better`:`${pct(maeF/maeP-1)} worse`} than simply repeating the last reported count (${fmt(maeP)}).`,
+  ev?`${ev} district-weeks crossed the alert threshold. Aajay-Net raised an alert ${h} week${h>1?'s':''} ahead for ${pct(sens)} of them; ${pct(prec)} of its alerts were correct and ${pct(far)} of quiet district-weeks got a false alarm.`:`No district-week crossed the alert threshold in this period.`,
   `The 80% forecast range contained the reported count ${pct(cov/nF)} of the time${cov/nF<0.7?' — ranges were too narrow and need calibration':cov/nF>0.9?' — ranges were cautious (wider than needed)':''}.`];
  const hcols=weeks.length,CL={hit:'var(--l3)',miss:'transparent',fa:'var(--l1)',quiet:'var(--l0)'};
  const heat=`<div class="heat" style="grid-template-columns:minmax(90px,150px) repeat(${hcols},minmax(4px,1fr))">${per.map((p,n)=>`<div class="lab">${esc(D.districts[n].district)}</div>`+cell[n].map((v,i)=>`<div class="c" title="${esc(D.districts[n].district)}, ${dt(W[weeks[i]])}: ${v||'no data'}" style="background:${v?CL[v]:'transparent'};${v==='miss'?'box-shadow:inset 0 0 0 2px var(--l3)':''}"></div>`).join('')).join('')}</div>`;
@@ -243,20 +243,20 @@ function past(){const c=ctx(),{D,N,T}=c,h=S.h,hi=h-1,W=D.weeks;
  <h2><span class="n">1</span>Summary of Findings</h2><ul class="msgs">${msgs.map(m=>`<li>${m}</li>`).join('')}</ul>
  <h2><span class="n">2</span>Forecast Versus Reported Cases (National)</h2><div class="fig"><svg id="curve" role="img" aria-label="National reported cases versus forecasts"></svg></div>
  <div class="legend"><span><span class="sw" style="background:var(--ink)"></span>Reported cases</span><span><span class="sw" style="background:var(--l2)"></span>Forecast made ${h} week${h>1?'s':''} earlier (median)</span><span><span class="sw" style="background:var(--band)"></span>Range (sum of district 10–90% ranges)</span></div>
- <h2><span class="n">3</span>Accuracy in This Period</h2><div class="scroll"><table><tr><th>Measure</th><th class="n">FOFANAH-Net</th><th class="n">Persistence (last week's count)</th></tr>
+ <h2><span class="n">3</span>Accuracy in This Period</h2><div class="scroll"><table><tr><th>Measure</th><th class="n">Aajay-Net</th><th class="n">Persistence (last week's count)</th></tr>
   <tr><td>Average error (cases per district-week)</td><td class="n"><b>${fmt(maeF)}</b></td><td class="n">${fmt(maeP)}</td></tr>
   <tr><td>Alert-level weeks caught</td><td class="n"><b>${pct(sens)}</b></td><td class="n">${pct(sensP)}</td></tr>
   <tr><td>Alerts that were correct</td><td class="n"><b>${pct(prec)}</b></td><td class="n">${pct((tpP+fpP)?tpP/(tpP+fpP):null)}</td></tr>
   <tr><td>Quiet weeks with a false alarm</td><td class="n"><b>${pct(far)}</b></td><td class="n">${pct(nF-ev?fpP/(nF-ev):null)}</td></tr>
   <tr><td>Reported count inside the 80% range</td><td class="n"><b>${pct(cov/nF)}</b></td><td class="n">–</td></tr>
   <tr><td>District-weeks evaluated</td><td class="n">${nF}</td><td class="n">${nF}</td></tr></table></div>
- <p class="note">Persistence here forecasts last week's reported count and raises an alert when that count was already at or above the threshold. A simple method can do well on alerts once an outbreak is under way; FOFANAH-Net's value is in the forecast numbers and in warning before counts cross the threshold. In section 6, persistence alerts use its upper 90% range instead, which is more cautious and gives more false alarms.</p>
+ <p class="note">Persistence here forecasts last week's reported count and raises an alert when that count was already at or above the threshold. A simple method can do well on alerts once an outbreak is under way; Aajay-Net's value is in the forecast numbers and in warning before counts cross the threshold. In section 6, persistence alerts use its upper 90% range instead, which is more cautious and gives more false alarms.</p>
  <h2><span class="n">4</span>Alert Timeline by District</h2><p class="note" style="margin:0 0 8px">Each square is one district-week. Hover for details.</p>${heat}
  <div class="legend"><span><span class="sw" style="background:var(--l3)"></span>Alert-level week, warned in time</span><span><span class="sw" style="box-shadow:inset 0 0 0 2px var(--l3)"></span>Alert-level week, missed</span><span><span class="sw" style="background:var(--l1)"></span>False alarm</span><span><span class="sw" style="background:var(--l0)"></span>Quiet, no alert</span></div>
  <h2><span class="n">5</span>Results by District</h2><div class="scroll"><table><tr><th>District</th><th class="n">Cases</th><th class="n">Avg error</th><th class="n">Alert weeks</th><th class="n">Warned</th><th class="n">False alarms</th></tr>${dRows}</table></div>
  <h2><span class="n">6</span>All Models, Full Test Period</h2><p class="note" style="margin:0 0 6px">${h} week${h>1?'s':''} ahead, every test week (not only this period).</p>
  <div class="scroll"><table><tr><th>Model</th><th class="n">Avg error</th><th class="n">Skill</th><th class="n">80% range hit</th><th class="n">Events caught</th><th class="n">False alarms</th></tr>${perfRows(c,h)}</table></div>
- <h2><span class="n">7</span>Data and Methods</h2><p class="note">${esc(D.data_note||'Simulated weekly surveillance data; replace with IDSR/DHIS2 data for real reports.')} ${D.method_note?esc(D.method_note):'Models were trained on earlier years and tested on weeks they never saw.'} Persistence = the last reported count, used as the simplest benchmark. An alert-level week is one at or above the threshold (${c.spec.alert_type==='endemic'?'district seasonal threshold':`${c.spec.threshold} cases per week`}); a FOFANAH-Net alert is risk High or Very high.</p>`+signoff(c);
+ <h2><span class="n">7</span>Data and Methods</h2><p class="note">${esc(D.data_note||'Simulated weekly surveillance data; replace with IDSR/DHIS2 data for real reports.')} ${D.method_note?esc(D.method_note):'Models were trained on earlier years and tested on weeks they never saw.'} Persistence = the last reported count, used as the simplest benchmark. An alert-level week is one at or above the threshold (${c.spec.alert_type==='endemic'?'district seasonal threshold':`${c.spec.threshold} cases per week`}); a Aajay-Net alert is risk High or Very high.</p>`+signoff(c);
  drawCurve(series,null);
 }
 
