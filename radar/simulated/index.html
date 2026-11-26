@@ -68,7 +68,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 </style>
 </head>
 <body>
-<nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><ul><li><a class="m" data-nav="home" href="../">Home</a></li><li><a class="m" data-nav="malaria" href="../simulated/#malaria">Malaria</a></li><li><a class="m" data-nav="cholera" href="../simulated/#cholera">Cholera</a></li><li><a class="m" data-nav="emerging" href="../simulated/#emerging">Emerging Outbreaks</a></li><li class="sep" aria-hidden="true"></li><li><a class="m" data-nav="ebola" href="../ebola-2014/">Past Outbreaks: Ebola 2014–15</a></li><li><a class="m" data-nav="how" href="../#how">How It Works</a></li></ul></div></nav>
+<nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><ul><li><a class="m" data-nav="home" href="../">Home</a></li><li><a class="m" data-nav="malaria" href="../simulated/#malaria">Malaria</a></li><li><a class="m" data-nav="cholera" href="../simulated/#cholera">Cholera</a></li><li><a class="m" data-nav="emerging" href="../simulated/#emerging">Emerging Outbreaks</a></li><li class="sep" aria-hidden="true"></li><li><a class="m" data-nav="ebola" href="../ebola-2014/">Past Outbreaks: Ebola 2014–15</a></li><li class="sep" aria-hidden="true"></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><a class="m" data-nav="how" href="../#how">How It Works</a></li></ul></div></nav>
 <header class="band" style="padding-bottom:0"><div class="wrap">
  <div style="margin-top:8px"><span class="sim" id="simtag">SIMULATED DATA · prototype</span> <span class="muted small" id="gen"></span></div>
  <h1 id="headline">Loading forecast…</h1>
@@ -114,7 +114,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
  </div>
  <details class="card" style="margin-top:14px"><summary>How the risk levels and models work</summary>
   <p><b>Risk levels.</b> <span id="rulesTxt"></span> <b>Very high</b>: the median forecast is above the threshold. <b>High</b>: the upper 90% forecast is above it (an alert). <b>Moderate</b>: an early warning sign. <b>Low</b>: otherwise.</p>
-  <p><b>Models.</b> <i>Seasonal</i>: average of the same weeks in past years (only when several years of data exist). <i>Persistence</i>: last week's count. <i>Recent trend</i>: extends the growth or decline of the last 3 weeks, the quick method used during the 2014–16 Ebola response. <i>NB regression</i>: a negative binomial regression on recent cases, cases in connected districts, rainfall, temperature and season. <i>ST-GNN</i>: a recurrent network per district plus two graph layers over the travel network and a learned network, giving 10/50/90% forecasts 1-4 weeks ahead (average of 3 training runs). <i>ST-GNN without graph</i>: the same network with the graph layers switched off. Comparing the two shows whether the travel network actually helps.</p>
+  <p><b>Models.</b> <i>Seasonal</i>: average of the same weeks in past years (only when several years of data exist). <i>Persistence</i>: last week's count. <i>Recent trend</i>: extends the growth or decline of the last 3 weeks, the quick method used during the 2014–16 Ebola response. <i>NB regression</i>: a negative binomial regression on recent cases, cases in connected districts, rainfall, temperature and season. <i>FOFANAH-Net</i> (Forecasting Outbreaks From Adaptive Networks And Health data, by Dr. Abdul Joseph Fofanah): a recurrent network per district plus two graph layers over the travel network and a learned network, giving 10/50/90% forecasts 1-4 weeks ahead (average of 3 training runs). <i>FOFANAH-Net (no graph)</i>: the same network with the graph layers switched off. Comparing the two shows whether the travel network actually helps.</p>
   <p><b>Data.</b> <span id="datanote"></span></p>
  </details>
 </section>
@@ -126,7 +126,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 const D=JSON.parse(document.getElementById('payload').textContent);
 const LV=['Low','Moderate','High','Very high'],COL=['var(--l0)','var(--l1)','var(--l2)','var(--l3)'],INK=['var(--ink)','#2a1d00','#2a0f00','#fff'];
 const NAMES={},PHRASE={};for(const [d,s] of Object.entries(D.specs)){NAMES[d]=s.label.split(' ').map(w=>w.length===2&&/^[a-z]+$/i.test(w)?w.toLowerCase():w[0].toUpperCase()+w.slice(1)).join(' ');PHRASE[d]=s.phrase||d}
-const MODEL={trend:'Recent trend',stgnn:'ST-GNN',stgnn_no_graph:'ST-GNN without graph',nb_regression:'NB regression',seasonal:'Seasonal',persistence:'Persistence'};
+const MODEL={trend:'Recent trend',stgnn:'FOFANAH-Net',stgnn_no_graph:'FOFANAH-Net (no graph)',nb_regression:'NB regression',seasonal:'Seasonal',persistence:'Persistence'};
 const N=D.districts.length,T=D.weeks.length,H=D.horizons,O=D.forecast.length;
 const S={k:0,h:2,o:O-1,sel:null,picked:false};
 {const hk=location.hash.slice(1);if(D.diseases.includes(hk))S.k=D.diseases.indexOf(hk);else{let best=-1;D.diseases.forEach((d,k)=>{let c=0;for(let n=0;n<D.districts.length;n++)c+=D.levels[O-1][k][n*H+1]>=2;if(c>best){best=c;S.k=k}})}}
@@ -239,7 +239,7 @@ function renderEval(){
  $('alerts').innerHTML=`<tr><th>Model</th><th class="n">Events caught</th><th class="n">Alerts correct</th><th class="n">False alarms</th><th class="n">New starts warned</th></tr>`+al.map(r=>`<tr><td>${MODEL[r.model]}</td><td class="n">${pct(r.sensitivity)}</td><td class="n">${pct(r.precision)}</td><td class="n">${pct(r.false_alarm_rate)}</td><td class="n">${pct(r.onsets_warned)}</td></tr>`).join('');
  const g=acc.find(r=>r.model==='stgnn'),ng=acc.find(r=>r.model==='stgnn_no_graph'),nb=acc.find(r=>r.model==='nb_regression');
  if(g&&ng){const gain=(1-g.mae_cases/ng.mae_cases)*100,vsnb=nb?(1-g.mae_cases/nb.mae_cases)*100:null;
-  $('ablation').innerHTML=`<b>Does the travel network help?</b> For ${(PHRASE[dis]||dis)} ${h} week${h>1?'s':''} ahead, adding the graph layers changes the average error by <b>${gain>=0?'−':'+'}${Math.abs(gain).toFixed(1)}%</b> compared with the same network without them${vsnb!=null?`, and the ST-GNN is ${vsnb>=0?Math.abs(vsnb).toFixed(1)+'% better':Math.abs(vsnb).toFixed(1)+'% worse'} than the regression baseline`:''}. ${Math.abs(gain)<3?'That is a small difference: report it honestly rather than assuming the graph helps.':''}`}
+  $('ablation').innerHTML=`<b>Does the travel network help?</b> For ${(PHRASE[dis]||dis)} ${h} week${h>1?'s':''} ahead, adding the graph layers changes the average error by <b>${gain>=0?'−':'+'}${Math.abs(gain).toFixed(1)}%</b> compared with the same network without them${vsnb!=null?`, and the FOFANAH-Net is ${vsnb>=0?Math.abs(vsnb).toFixed(1)+'% better':Math.abs(vsnb).toFixed(1)+'% worse'} than the regression baseline`:''}. ${Math.abs(gain)<3?'That is a small difference: report it honestly rather than assuming the graph helps.':''}`}
 }
 $('dis').onclick=e=>{const b=e.target.closest('button');if(b){S.k=+b.dataset.k;S.picked=false;if(D.diseases.length>1)history.replaceState(null,'','#'+D.diseases[S.k]);render()}};
 addEventListener('hashchange',()=>{const hk=location.hash.slice(1);if(D.diseases.includes(hk)&&D.diseases.indexOf(hk)!==S.k){S.k=D.diseases.indexOf(hk);S.picked=false;render()}});
@@ -258,7 +258,7 @@ render();
 }
 </script>
 <script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home';
-if(p.includes('/ebola-2014'))k='ebola';else if(p.includes('/simulated'))k=h||document.body.dataset.disease||'malaria';else if(h==='how')k='how';
+if(p.includes('/reports'))k='reports';else if(p.includes('/ebola-2014'))k='ebola';else if(p.includes('/simulated'))k=h||document.body.dataset.disease||'malaria';else if(h==='how')k='how';
 document.querySelectorAll('.sitenav a.m').forEach(a=>a.dataset.nav===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 here();addEventListener('hashchange',here);addEventListener('radar:disease',here)}</script>
 </body>
