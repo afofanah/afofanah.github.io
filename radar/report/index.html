@@ -354,13 +354,16 @@ const RADAR = (() => {
     if (geo.state === 'pending') await Promise.race([geo.wait, new Promise(r => setTimeout(r, 4000))]);
     return geo.state === 'ok' && !geo.optOut ? { ...data, gps: { ...geo.pos } } : data;
   }
+  // logged in to the app on this phone: reports are linked to the account
+  const authToken = () => { try { return (JSON.parse(localStorage.getItem('radar.app.auth') || 'null') || {}).token || ''; } catch (e) { return ''; } };
+  const hdrs = () => { const t = authToken(); return t ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t } : { 'Content-Type': 'application/json' }; };
   async function submit(kind, data) {
     data = await withGps(kind, data);
     const rec = { ref: ref({ community: 'CR', weekly: 'WK', confirm: 'VF', partner: 'PT' }[kind] || 'HC'),
                   kind, data, created: new Date().toISOString(), status: 'saved' };
     if (api && navigator.onLine !== false) {
       try {
-        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
                                                      body: JSON.stringify({ ref: rec.ref, kind, data }) });
         if (r.ok) rec.status = 'sent';
       } catch (e) { /* stays saved, retried later */ }
@@ -373,7 +376,7 @@ const RADAR = (() => {
     const list = load(); let n = 0;
     for (const rec of list.filter(r => r.status === 'saved')) {
       try {
-        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
                                                      body: JSON.stringify({ ref: rec.ref, kind: rec.kind, data: rec.data }) });
         if (r.ok) { rec.status = 'sent'; n++; }
       } catch (e) { break; }

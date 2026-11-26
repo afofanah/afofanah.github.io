@@ -222,6 +222,19 @@ label.f{margin-top:14px}
 .rp .r1{font-weight:800;font-variant-numeric:tabular-nums}.rp .r2{color:var(--muted);font-size:13px;grid-column:1}
 .rp .st{grid-row:1/3;grid-column:2;align-self:center}
 .st.sent{background:var(--oksoft);color:#1e6b3e}.st.saved{background:#fff2dc;color:#7a4a00}
+.auth{position:fixed;inset:0;z-index:45;background:var(--bg);overflow:auto;animation:fi .25s ease}
+.auth .ahd{background:linear-gradient(180deg,#123257,var(--nv));color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 20px 22px}
+.auth .ahd .logo{display:flex;align-items:center;gap:8px;font-weight:800}.auth .ahd .logo i{width:11px;height:11px;border-radius:50%;background:#e0362c;box-shadow:0 0 0 4px rgba(255,255,255,.16);flex:none}
+.auth .ahd .lt{display:flex;flex-direction:column;line-height:1.15}.auth .ahd .ln{font-size:17px}.auth .ahd small{font-size:11px;color:var(--gold);font-weight:600}
+.auth h1{color:#fff;font-size:28px;margin:18px 0 6px}.auth .ahd p{margin:0;font-size:15px;opacity:.9;max-width:52ch}
+.auth .abody{max-width:520px;margin:0 auto;padding:18px 20px calc(30px + env(safe-area-inset-bottom))}
+.atabs{display:grid!important;width:100%;margin-bottom:6px}.atabs button{min-height:42px;font-size:15px}
+.amsg{margin:10px 0 0;padding:10px 12px;border-radius:10px;font-size:14px;font-weight:600;background:#fbe7ea;color:#9b1c1c}.amsg.ok{background:var(--oksoft);color:#1e6b3e}
+.pw{position:relative}.pw input{padding-right:70px}.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font:inherit;font-weight:700;font-size:14px;color:var(--muted);padding:8px;cursor:pointer}
+.skip{display:block;margin:16px auto 6px;border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:15px;min-height:44px}
+.acc{display:flex;gap:14px;align-items:center}.acc .av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--nv);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
+.acc b{display:block;font-size:17px}.acc span{font-size:13.5px;color:var(--muted)}
+.hello{font-size:14.5px;color:var(--muted);margin:0;font-weight:600}
 /* help */
 .lk{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .lk:last-child{border-bottom:0}.lk span{flex:1}.lk small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
@@ -266,6 +279,7 @@ label.f{margin-top:14px}
 <main>
  <!-- TODAY -->
  <section class="scr on" id="s-today" aria-labelledby="h-today">
+  <p class="hello" id="hello" hidden></p>
   <h1 id="h-today">Your District This Week</h1>
   <p class="sub" id="asof">Loading forecast…</p>
   <div class="loc" id="loc" hidden></div>
@@ -304,6 +318,7 @@ label.f{margin-top:14px}
  <!-- HELP -->
  <section class="scr" id="s-help" aria-labelledby="h-help">
   <h1 id="h-help">Help and Settings</h1>
+  <div class="card" id="accCard"></div>
   <div class="callrow d" style="margin:6px 0 14px"><a href="tel:117">117<small>Public health hotline</small></a><a href="tel:112">112<small>Emergency services</small></a></div>
   <div class="card" style="padding:4px 16px">
    <button class="lk" type="button" id="clinicBtn"><span>Find a health facility near me<small>Opens your map app at your location</small></span></button>
@@ -331,6 +346,34 @@ label.f{margin-top:14px}
  <button type="button" data-go="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>Help</button>
 </div></nav>
 
+
+<section class="auth" id="auth" hidden aria-labelledby="authT">
+ <div class="ahd"><div class="logo"><i></i><span class="lt"><span class="ln">Salone Health Watch Radar</span><small>Powered by Dr Aajay · Aajay-Net</small></span></div>
+  <h1 id="authT">Welcome</h1><p>Create your free account to get alerts for your district, keep your reports and vaccine reminders, and help health workers reach you.</p></div>
+ <div class="abody">
+  <div class="seg2 atabs" role="tablist"><button type="button" role="tab" data-at="reg" aria-pressed="true">Register</button><button type="button" role="tab" data-at="log" aria-pressed="false">Log in</button></div>
+  <div class="amsg" id="aMsg" role="alert" hidden></div>
+  <form id="regF" novalidate autocomplete="on">
+   <label class="f" for="rgName">Full name</label><input type="text" id="rgName" autocomplete="name" maxlength="80" required>
+   <label class="f" for="rgPhone">Phone number</label><input type="tel" id="rgPhone" autocomplete="tel" inputmode="tel" placeholder="e.g. 076 123456" maxlength="20" required>
+   <label class="f" for="rgPw">Create a password <span style="font-weight:400;color:var(--muted)">(at least 6 characters)</span></label>
+   <div class="pw"><input type="password" id="rgPw" autocomplete="new-password" minlength="6" maxlength="128" required><button type="button" class="eye" data-eye="rgPw" aria-label="Show password">Show</button></div>
+   <label class="f" for="rgDist">District</label><select id="rgDist"></select>
+   <label class="f" for="rgRole">I am</label><select id="rgRole"><option value="public">A community member</option><option value="chw">A community health worker</option><option value="health_worker">A health worker</option><option value="other">Other</option></select>
+   <label class="check" style="margin-top:14px"><input type="checkbox" id="rgOk" required> I agree that my name and phone number are stored securely and may be used by health staff to follow up my reports.</label>
+   <button class="big r" type="submit" id="rgGo">Create account</button>
+  </form>
+  <form id="logF" novalidate hidden autocomplete="on">
+   <label class="f" for="lgPhone">Phone number</label><input type="tel" id="lgPhone" autocomplete="username" inputmode="tel" placeholder="e.g. 076 123456" maxlength="20" required>
+   <label class="f" for="lgPw">Password</label>
+   <div class="pw"><input type="password" id="lgPw" autocomplete="current-password" maxlength="128" required><button type="button" class="eye" data-eye="lgPw" aria-label="Show password">Show</button></div>
+   <button class="big k" type="submit" id="lgGo">Log in</button>
+   <button class="back" type="button" id="forgot" style="margin-top:10px">Forgot password?</button>
+  </form>
+  <button class="skip" type="button" id="aSkip">Continue without an account</button>
+  <p class="fine" style="text-align:center">In an emergency you can always report and call <a href="tel:117"><b>117</b></a>, with or without an account.</p>
+ </div>
+</section>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="pan" id="sheetP"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -392,13 +435,16 @@ const RADAR = (() => {
     if (geo.state === 'pending') await Promise.race([geo.wait, new Promise(r => setTimeout(r, 4000))]);
     return geo.state === 'ok' && !geo.optOut ? { ...data, gps: { ...geo.pos } } : data;
   }
+  // logged in to the app on this phone: reports are linked to the account
+  const authToken = () => { try { return (JSON.parse(localStorage.getItem('radar.app.auth') || 'null') || {}).token || ''; } catch (e) { return ''; } };
+  const hdrs = () => { const t = authToken(); return t ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t } : { 'Content-Type': 'application/json' }; };
   async function submit(kind, data) {
     data = await withGps(kind, data);
     const rec = { ref: ref({ community: 'CR', weekly: 'WK', confirm: 'VF', partner: 'PT' }[kind] || 'HC'),
                   kind, data, created: new Date().toISOString(), status: 'saved' };
     if (api && navigator.onLine !== false) {
       try {
-        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
                                                      body: JSON.stringify({ ref: rec.ref, kind, data }) });
         if (r.ok) rec.status = 'sent';
       } catch (e) { /* stays saved, retried later */ }
@@ -411,7 +457,7 @@ const RADAR = (() => {
     const list = load(); let n = 0;
     for (const rec of list.filter(r => r.status === 'saved')) {
       try {
-        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
                                                      body: JSON.stringify({ ref: rec.ref, kind: rec.kind, data: rec.data }) });
         if (r.ok) { rec.status = 'sent'; n++; }
       } catch (e) { break; }
@@ -681,7 +727,8 @@ function rep() {
      <label class="f" for="rPlace">Village, town or area</label><input type="text" id="rPlace" maxlength="120" value="${esc(RP.place)}" placeholder="e.g. Hangha Road, Kenema">
      <button class="big k" type="button" id="rpNext">Next</button>`;
   else if (RP.step === 2) el.innerHTML = back + st(2) + `<h2>3. Can a health worker call you?</h2><p class="sub">Optional. Leave blank to stay anonymous.</p>
-     <label class="f" for="rPhone">Phone number <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="tel" id="rPhone" maxlength="20" inputmode="tel" value="${esc(RP.phone)}" placeholder="e.g. 076 000000">
+     ${auth() ? `<p class="card" style="font-size:14.5px;margin:0 0 6px">👤 Reporting as <b>${esc(auth().user.name)}</b> (${esc(fphone(auth().user.phone))}). Health staff can see your account with this report.</p>` : ''}
+     <label class="f" for="rPhone">Phone number <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="tel" id="rPhone" maxlength="20" inputmode="tel" value="${esc(RP.phone || (auth() ? auth().user.phone : ''))}" placeholder="e.g. 076 000000">
      <label class="check"><input type="checkbox" id="rConsent" ${RP.consent ? 'checked' : ''}> A health worker may contact me about this report.</label>
      <div class="card" style="margin-top:14px;font-size:14.5px"><b>${esc(SIGNS.find(s => s[0] === RP.sign)[2])}</b><br>${RP.sick} sick, ${RP.deaths} died · ${esc(RP.place || 'place not given')}, ${esc(D.districts[RP.dist ?? dist].name)}${RADAR.geo.pos && !RADAR.geo.optOut ? `<br>📍 GPS ${RADAR.geo.pos.lat.toFixed(5)}, ${RADAR.geo.pos.lon.toFixed(5)} (±${RADAR.geo.pos.acc} m)` : ''}</div>
      <button class="big r" type="button" id="rpSend">Send report</button>
@@ -894,6 +941,83 @@ async function vaxNotify() {   // once a day at most, if alerts are on
   try { (await navigator.serviceWorker.ready).showNotification('Vaccines due: ' + (n.k.name || 'your child'), { body: `${n.v.when}: ${n.v.what}. Visit your health facility.`, icon: 'icons/icon-192.png', tag: 'radar-vax' }); } catch (e) {}
 }
 
+
+/* ---------- account: register / log in (phone number + password) ---------- */
+const auth = () => store.get('auth', null);
+const ROLES = { public: 'Community member', chw: 'Community health worker', health_worker: 'Health worker', other: 'Other' };
+const fphone = p => String(p || '').replace(/^\+232(\d{2})(\d{6})$/, '+232 $1 $2');
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+function aMsg(t, ok) { const m = $('aMsg'); m.hidden = !t; m.textContent = t || ''; m.className = 'amsg' + (ok ? ' ok' : ''); }
+function aTab(w) { document.querySelectorAll('[data-at]').forEach(b => b.setAttribute('aria-pressed', b.dataset.at === w)); $('regF').hidden = w !== 'reg'; $('logF').hidden = w !== 'log'; aMsg(''); }
+function showAuth(tab, msg) {
+  if (D) $('rgDist').innerHTML = D.districts.map((d, i) => `<option value="${esc(d.name)}" ${i === dist ? 'selected' : ''}>${esc(d.name)}</option>`).join('');
+  $('auth').hidden = false; aTab(tab || 'reg'); if (msg) aMsg(msg);
+}
+const hideAuth = () => { $('auth').hidden = true; };
+document.querySelector('.atabs').addEventListener('click', e => { const b = e.target.closest('[data-at]'); if (b) aTab(b.dataset.at); });
+document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = $(b.dataset.eye), show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; });
+$('aSkip').onclick = () => { store.set('authSkip', true); hideAuth(); toast('You can register any time from Help'); };
+$('forgot').onclick = () => aMsg('Password reset by SMS is coming soon. Until then, please contact your district health office, or continue without an account.');
+async function authCall(path, body) {
+  if (!RADAR.api) throw new Error('Accounts are not available right now. You can continue without an account.');
+  if (navigator.onLine === false) throw new Error('You need internet to register or log in. You can continue without an account and log in later.');
+  let r; try { r = await fetch(RADAR.api + '/api/auth/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('Could not reach the server. Check your internet and try again.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const er = new Error(d.error || 'Something went wrong. Please try again.'); er.field = d.field; er.exists = d.exists; throw er; }
+  return d;
+}
+function signedIn(d, verb) {
+  store.set('auth', { token: d.token, user: d.user }); store.set('authSkip', false); hideAuth();
+  if (D && d.user.district && !store.get('distManual', false) && !RADAR.geo.pos) { const i = D.districts.findIndex(x => x.name === d.user.district); if (i >= 0) { dist = i; store.set('district', i); } }
+  renderAccount(); renderToday(); toast(`${verb}, ${d.user.name.split(' ')[0]}!`);
+}
+$('regF').addEventListener('submit', async e => {
+  e.preventDefault(); aMsg('');
+  const name = $('rgName').value.trim(), phone = $('rgPhone').value.trim(), pw = $('rgPw').value;
+  const bad = (id, t) => { $(id).classList.add('invalid'); $(id).focus(); aMsg(t); };
+  document.querySelectorAll('#regF .invalid').forEach(x => x.classList.remove('invalid'));
+  if (name.length < 2) return bad('rgName', 'Please enter your name.');
+  if (phone.replace(/\D/g, '').length < 8) return bad('rgPhone', 'Please enter your phone number.');
+  if (pw.length < 6) return bad('rgPw', 'Your password needs at least 6 characters.');
+  if (!$('rgOk').checked) return aMsg('Please tick the box to agree.');
+  const b = $('rgGo'); b.disabled = true; b.textContent = 'Creating account…';
+  try { signedIn(await authCall('register', { name, phone, password: pw, district: $('rgDist').value, role: $('rgRole').value }), 'Welcome'); }
+  catch (er) { if (er.exists) { aTab('log'); $('lgPhone').value = phone; } aMsg(er.message); if (er.field === 'phone') $(er.exists ? 'lgPw' : 'rgPhone').focus(); }
+  finally { b.disabled = false; b.textContent = 'Create account'; }
+});
+$('logF').addEventListener('submit', async e => {
+  e.preventDefault(); aMsg('');
+  const phone = $('lgPhone').value.trim(), pw = $('lgPw').value;
+  if (!phone || !pw) return aMsg('Enter your phone number and password.');
+  const b = $('lgGo'); b.disabled = true; b.textContent = 'Logging in…';
+  try { signedIn(await authCall('login', { phone, password: pw }), 'Welcome back'); }
+  catch (er) { aMsg(er.message); }
+  finally { b.disabled = false; b.textContent = 'Log in'; }
+});
+function renderAccount() {
+  const a = auth(), el = $('accCard');
+  if (!a) {
+    el.innerHTML = `<div class="acc"><div class="av" style="background:var(--l0);color:var(--muted)">?</div><div style="flex:1"><b>Not logged in</b><span>Register to keep your reports and get alerts.</span></div></div>
+      <div class="row2"><button class="mini dark" type="button" id="accReg">Register</button><button class="mini" type="button" id="accLog">Log in</button></div>`;
+    $('accReg').onclick = () => showAuth('reg'); $('accLog').onclick = () => showAuth('log');
+    $('hello').hidden = true; return;
+  }
+  const u = a.user;
+  el.innerHTML = `<div class="acc"><div class="av">${esc(initials(u.name))}</div><div style="flex:1"><b>${esc(u.name)}</b><span>${esc(fphone(u.phone))} · ${esc(ROLES[u.role] || '')}${u.district ? ' · ' + esc(u.district) : ''}</span></div></div>
+    <div class="row2"><button class="mini" type="button" id="accOut">Log out</button></div>`;
+  $('accOut').onclick = async () => { const t = a.token; store.set('auth', null);
+    if (RADAR.api) fetch(RADAR.api + '/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + t } }).catch(() => {});
+    renderAccount(); toast('Logged out'); };
+  $('hello').hidden = false; $('hello').textContent = `Hello, ${u.name.split(' ')[0]} 👋`;
+}
+async function checkSession() {   // a session can expire or be ended; ask the server when online
+  const a = auth(); if (!a || !RADAR.api || navigator.onLine === false) return;
+  try { const r = await fetch(RADAR.api + '/api/auth/me', { headers: { 'Authorization': 'Bearer ' + a.token } });
+    if (r.status === 401) { store.set('auth', null); renderAccount(); showAuth('log', 'Your session has ended. Please log in again.'); }
+    else if (r.ok) { const d = await r.json(); store.set('auth', { token: a.token, user: d.user }); renderAccount(); } } catch (e) {}
+}
+
 /* ---------- start ---------- */
 RADAR.gpsAttach($('rf'));
 findMe();                     // exact position on opening (the phone asks permission the first time)
@@ -902,6 +1026,7 @@ fetch('data.json').then(r => r.json()).then(async d => {
   D = d; $('ver').textContent = 'Forecast data ' + d.generated + '.';
   if (dist == null && RADAR.geo.state === 'pending') { $('asof').textContent = 'Finding your location…'; await Promise.race([RADAR.geo.wait, new Promise(r => setTimeout(r, 8000))]); }
   setLang(lang); renderToday(); paintLoc(); chk(); rep(); setTipGroup('All'); myReps(); vaxNotify();
+  renderAccount(); if (!auth() && !store.get('authSkip', false)) showAuth('reg'); else checkSession();
   go((location.hash.slice(1) || 'today'), false);
   syncPrefs(); RADAR.retry().then(myReps);
 }).catch(() => { $('asof').textContent = 'Could not load the forecast. Connect to the internet once to download it.'; chk(); rep(); setTipGroup('All'); });

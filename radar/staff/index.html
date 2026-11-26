@@ -218,6 +218,7 @@ pre{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid va
 .k.community{background:#fbe7ea;color:#8a0d23}.k.case{background:#e8eefc;color:#1d3f8a}.k.confirm{background:var(--oksoft);color:var(--ok)}.k.weekly{background:#fff2dc;color:#8a5200}
 .k.partner{background:#efe6fb;color:#5b2a9a}
 a.map{color:var(--ok);font-weight:700;white-space:nowrap}
+.acct{color:#0f2a4a;font-weight:700}
 .scroll{overflow-x:auto}
 </style>
 <script src="../config.js"></script>
@@ -301,13 +302,16 @@ const RADAR = (() => {
     if (geo.state === 'pending') await Promise.race([geo.wait, new Promise(r => setTimeout(r, 4000))]);
     return geo.state === 'ok' && !geo.optOut ? { ...data, gps: { ...geo.pos } } : data;
   }
+  // logged in to the app on this phone: reports are linked to the account
+  const authToken = () => { try { return (JSON.parse(localStorage.getItem('radar.app.auth') || 'null') || {}).token || ''; } catch (e) { return ''; } };
+  const hdrs = () => { const t = authToken(); return t ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t } : { 'Content-Type': 'application/json' }; };
   async function submit(kind, data) {
     data = await withGps(kind, data);
     const rec = { ref: ref({ community: 'CR', weekly: 'WK', confirm: 'VF', partner: 'PT' }[kind] || 'HC'),
                   kind, data, created: new Date().toISOString(), status: 'saved' };
     if (api && navigator.onLine !== false) {
       try {
-        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
                                                      body: JSON.stringify({ ref: rec.ref, kind, data }) });
         if (r.ok) rec.status = 'sent';
       } catch (e) { /* stays saved, retried later */ }
@@ -320,7 +324,7 @@ const RADAR = (() => {
     const list = load(); let n = 0;
     for (const rec of list.filter(r => r.status === 'saved')) {
       try {
-        const r = await fetch(api + '/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
                                                      body: JSON.stringify({ ref: rec.ref, kind: rec.kind, data: rec.data }) });
         if (r.ok) { rec.status = 'sent'; n++; }
       } catch (e) { break; }
@@ -354,7 +358,9 @@ if (!RADAR.api) $('msg').textContent = 'The reporting API is not connected yet. 
 let rows = [];
 const mapLink = p => p && p.gps && isFinite(p.gps.lat) && isFinite(p.gps.lon)
   ? ` · <a class="map" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${+p.gps.lat}&mlon=${+p.gps.lon}#map=16/${+p.gps.lat}/${+p.gps.lon}">📍 ${(+p.gps.lat).toFixed(4)}, ${(+p.gps.lon).toFixed(4)} (±${+p.gps.acc || '?'} m)</a>` : '';
-function summary(r) { return summaryText(r) + mapLink(r.payload); }
+const ROLE = { public: 'community member', chw: 'community health worker', health_worker: 'health worker', other: 'registered user' };
+const acct = r => r.account_name ? ` · <span class="acct">👤 ${esc(r.account_name)} (${esc(r.account_phone)}, ${esc(ROLE[r.account_role] || 'app user')})</span>` : '';
+function summary(r) { return summaryText(r) + mapLink(r.payload) + acct(r); }
 function summaryText(r) {
   const p = r.payload || {};
   if (r.kind === 'community') return `<b>${esc(SIGN[p.sign] || p.sign)}</b> · ${esc(p.sick)} sick, ${esc(p.deaths)} died · ${esc(p.place)}${p.first_sick ? ' · since ' + esc(p.first_sick) : ''}${p.consent_contact && p.reporter_phone ? ' · contact ' + esc(p.reporter_phone) : ''}`;
