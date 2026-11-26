@@ -216,7 +216,8 @@ section.blk>p.sub{color:var(--muted);margin:0 0 18px;max-width:66ch}
 .past{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .past b{font-size:clamp(26px,3.4vw,36px);display:block;line-height:1.1}
 .past small{display:block;color:var(--muted);font-size:14px;margin-top:6px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.tiles{grid-template-columns:minmax(0,1fr)}}
 .tile{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:inherit;text-decoration:none}
 a.tile:hover{border-color:var(--ink)}
 .tile .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;margin-bottom:8px}
@@ -261,7 +262,7 @@ table.ev td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:no
 @media print{
  .sitenav,.tipfab,.tipteaser,#enquire,.noprint,footer.copy{display:none!important}
  body{background:#fff;font-size:11px;padding:0}.wrap{padding:0;max-width:none}
- .tile .go,.tile .n,section.blk>p.sub,.fine{display:none}.tiles,.ways{grid-template-columns:repeat(4,1fr);gap:8px}.big{grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+ .tile .go,.tile .n,section.blk>p.sub,.fine{display:none}.tiles{grid-template-columns:repeat(3,1fr);gap:8px}.ways{grid-template-columns:repeat(4,1fr);gap:8px}.big{grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
  table.ev th,table.ev td{padding:4px 8px;font-size:11px}.road{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr}.t717{grid-template-columns:repeat(3,1fr)}
  .past b{font-size:20px}section.blk>h2{font-size:19px}.tile p,.ways span,.road ul,.t717 p,.t717 .rr{font-size:11px}
  section.blk{margin-top:18px;break-inside:avoid}h1{font-size:30px}.lead{font-size:14px}
@@ -337,6 +338,8 @@ table.ev td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:no
    <a class="tile" href="../reports/"><span class="n">2</span><h3>Alerts and Reports</h3><p>Districts ranked by risk, with professional situation reports for any period, ready to print.</p><span class="go">Open reports →</span></a>
    <a class="tile" href="../simulated/"><span class="n">3</span><h3>Preparedness Plans</h3><p>Forecasts converted into beds, tests, ORS, vaccines and contact tracers to have ready.</p><span class="go">See a plan →</span></a>
    <a class="tile" href="../report/"><span class="n">4</span><h3>Community and Clinic Reporting</h3><p>Offline-first forms for the public and health workers, sent straight to a secure staff inbox.</p><span class="go">Try the forms →</span></a>
+   <a class="tile" href="../ebola-2014/"><span class="n">5</span><h3>Past Outbreak Replays</h3><p>The real 2014–15 Ebola epidemic replayed week by week, showing what Aajay-Net would have forecast at the time.</p><span class="go">Watch the replay →</span></a>
+   <a class="tile" href="#" id="tipsTile"><span class="n">6</span><h3>Health Tips for the Public</h3><p>Animated prevention advice for all 10 diseases on every page, with danger signs, the 117 hotline and WhatsApp sharing.</p><span class="go">Open health tips →</span></a>
   </div>
  </section>
 
@@ -501,6 +504,7 @@ f.addEventListener('submit', async e => {
   d.focus();
 });
 RADAR.retry && RADAR.retry();
+$('tipsTile').addEventListener('click', e => { e.preventDefault(); document.getElementById('tipfab')?.click(); });
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.model svg').forEach(v => v.pauseAnimations && v.pauseAnimations());
 if (RADAR.api) fetch(RADAR.api + '/api/stats').then(r => r.ok ? r.json() : null).then(s => {
   if (!s || s.reports < 20) return;   // shown once there is meaningful activity
