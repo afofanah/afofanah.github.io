@@ -180,22 +180,34 @@ dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
 .model{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px 14px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
 .model .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.model .mh b{font-size:18px}.model .mh span{font-size:13px;color:var(--muted)}
-.model .ins{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
-.model .ins span{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg)}
-.model svg{width:100%;height:auto;display:block}
-.model .eg line{stroke:var(--line);stroke-width:2.2}
-.model .adp{fill:none;stroke:#7a5cc7;stroke-width:1.8;stroke-dasharray:5 5;opacity:.75}
-.model .nd circle{fill:var(--l0);stroke:var(--card);stroke-width:2.5}
-.model .nd.r1 circle{fill:var(--l1)}.model .nd.r2 circle{fill:var(--l2)}.model .nd.r3>circle:last-child{fill:var(--l3)}
-.model .ring{fill:none!important;stroke:var(--l3)!important;stroke-width:2!important;animation:rg 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes rg{from{transform:scale(.7);opacity:1}to{transform:scale(2.1);opacity:0}}
-.model .pl{fill:var(--l3)}.model .pl2{fill:#7a5cc7}
-.model text{font-size:10.5px;font-weight:600;fill:var(--muted);text-anchor:middle;font-family:inherit}
-.model .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:4px}
+.model .gchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px -2px 8px;padding:2px}
+.model .gchips::-webkit-scrollbar{display:none}
+.model .gchips button{flex:none;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 12px;min-height:34px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.model .gchips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.model .gsteps{list-style:none;margin:0 0 4px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.model .gsteps button{width:100%;border:0;background:none;padding:6px 2px 0;font:inherit;font-size:12px;font-weight:600;color:var(--muted);text-align:left;cursor:pointer;border-top:3px solid var(--line);line-height:1.2}
+.model .gsteps button[aria-current=step]{color:var(--ink);border-top-color:var(--l3)}
+.model .gsteps b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.model .eg line{stroke:var(--line);stroke-linecap:round;transition:stroke .4s,opacity .4s}
+.model .eg.on line{stroke:#c9bfae}
+.model .ad path{fill:none;stroke:#7a5cc7;stroke-width:2;stroke-dasharray:5 5;opacity:0;transition:opacity .5s}
+.model .ad.on path{opacity:.8}
+.model .nd{transition:r .5s,fill .5s}
+.model .halo{fill:none;stroke-width:2;animation:rg 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes rg{from{transform:scale(.8);opacity:.9}to{transform:scale(2.2);opacity:0}}
+.model .pl{fill:var(--l3)}.model .pl.adp{fill:#7a5cc7}
+.model text{font-size:10px;font-weight:600;fill:var(--muted);text-anchor:middle;font-family:inherit;paint-order:stroke;stroke:var(--card);stroke-width:3px}
+.model text.val{font-size:10.5px;font-weight:800;fill:var(--ink)}
+.model .gcap{margin:4px 0 6px;font-size:14px;min-height:42px;line-height:1.45}
+.model .ghot{display:flex;flex-wrap:wrap;gap:5px;min-height:62px;align-content:flex-start}
+.model .ghot span{font-size:12px;border-radius:8px;padding:3px 8px;background:var(--bg);border:1px solid var(--line)}
+.model .ghot b{margin-right:4px}
+.model .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin-top:8px}
 .model .s{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}.s.r3{background:var(--l3)}.s.r2{background:var(--l2)}.s.r1{background:var(--l1)}
+.model .ln{display:inline-block;width:16px;border-top:3px solid #c9bfae;margin-right:5px;vertical-align:3px}
 .model .dl{display:inline-block;width:16px;border-top:2px dashed #7a5cc7;margin-right:5px;vertical-align:3px}
-.model .out{margin-top:10px;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px}.model .out b{color:var(--l3);margin-right:4px}
-@media(prefers-reduced-motion:reduce){.model .ring{animation:none}.model .pl,.model .pl2{display:none}}
+.model .gnote{font-size:12px;color:var(--muted);margin:6px 0 0}
+@media(prefers-reduced-motion:reduce){.model .halo{animation:none}}
 .nov{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .nov>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .nov .ni{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--l3);color:#fff;font-weight:800;font-size:14px;margin-bottom:8px}
@@ -266,7 +278,7 @@ table.ev td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:no
  table.ev th,table.ev td{padding:4px 8px;font-size:11px}.road{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr}.t717{grid-template-columns:repeat(3,1fr)}
  .past b{font-size:20px}section.blk>h2{font-size:19px}.tile p,.ways span,.road ul,.t717 p,.t717 .rr{font-size:11px}
  section.blk{margin-top:18px;break-inside:avoid}h1{font-size:30px}.lead{font-size:14px}
- .big b{font-size:26px}.hero{grid-template-columns:1.1fr .9fr;gap:14px}.model{box-shadow:none;padding:8px 10px}.model .ins,.model .lg{font-size:10px}.nov{grid-template-columns:repeat(3,1fr);gap:8px}.nov>div{padding:8px 10px}.nov p{font-size:10.5px}.nov h3{font-size:13px}.t717 .d{font-size:28px}
+ .big b{font-size:26px}.hero{grid-template-columns:1.1fr .9fr;gap:14px}.model{box-shadow:none;padding:8px 10px}.model .lg,.model .gcap,.model .ghot span{font-size:10px}.model .gchips{display:none}.nov{grid-template-columns:repeat(3,1fr);gap:8px}.nov>div{padding:8px 10px}.nov p{font-size:10.5px}.nov h3{font-size:13px}.t717 .d{font-size:28px}
  .big div,.past,.tile,.road>div,.ways div,.t717>div,.who{padding:10px 12px}
  a{color:inherit;text-decoration:none}
  .printnote{display:block!important}
@@ -289,12 +301,15 @@ table.ev td.num{font-variant-numeric:tabular-nums;font-weight:700;white-space:no
   <a class="btn" href="../">See the Live Tool</a>
  </div>
  </div>
-  <aside class="model" aria-label="How Aajay-Net works">
-   <div class="mh"><b>Inside Aajay-Net</b><span>Districts as a connected network</span></div>
-   <div class="ins"><span>Weekly cases</span><span>Seasons</span><span>Travel between districts</span></div>
-   <svg viewBox="0 0 370 290" role="img" aria-label="Diagram: an outbreak in Kailahun spreads risk to neighbouring districts along travel links; Aajay-Net learns these links and forecasts which districts are at risk next."><g class="eg"><line x1="70" y1="52" x2="100" y2="105"/><line x1="100" y1="105" x2="40" y2="150"/><line x1="100" y1="105" x2="160" y2="62"/><line x1="100" y1="105" x2="175" y2="130"/><line x1="160" y1="62" x2="255" y2="50"/><line x1="160" y1="62" x2="175" y2="130"/><line x1="255" y1="50" x2="285" y2="125"/><line x1="175" y1="130" x2="285" y2="125"/><line x1="175" y1="130" x2="185" y2="205"/><line x1="40" y1="150" x2="105" y2="200"/><line x1="105" y1="200" x2="185" y2="205"/><line x1="185" y1="205" x2="260" y2="195"/><line x1="185" y1="205" x2="210" y2="265"/><line x1="260" y1="195" x2="330" y2="175"/><line x1="260" y1="195" x2="285" y2="125"/><line x1="285" y1="125" x2="330" y2="175"/><line x1="260" y1="195" x2="210" y2="265"/><line x1="100" y1="105" x2="105" y2="200"/></g><path class="adp" d="M330,175 Q 220,120 40,150"/><circle r="4" class="pl"><animateMotion dur="2.4s" begin="-0.01s" repeatCount="indefinite" path="M330,175 L260,195"/></circle><circle r="4" class="pl"><animateMotion dur="2.4s" begin="-0.61s" repeatCount="indefinite" path="M330,175 L285,125"/></circle><circle r="4" class="pl"><animateMotion dur="2.4s" begin="-1.21s" repeatCount="indefinite" path="M260,195 L185,205"/></circle><circle r="4" class="pl"><animateMotion dur="2.4s" begin="-1.81s" repeatCount="indefinite" path="M260,195 L210,265"/></circle><circle r="3.5" class="pl2"><animateMotion dur="4s" begin="-0.41s" repeatCount="indefinite" path="M330,175 Q 220,120 40,150"/></circle><g transform="translate(70,52)" class="nd r0"><circle r="9"/></g><text x="62" y="36">Kambia</text><g transform="translate(100,105)" class="nd r0"><circle r="9"/></g><text x="100" y="89">Port Loko</text><g transform="translate(40,150)" class="nd r0"><circle r="9"/></g><text x="40" y="134">W. Area</text><g transform="translate(160,62)" class="nd r0"><circle r="9"/></g><text x="160" y="46">Bombali</text><g transform="translate(255,50)" class="nd r0"><circle r="9"/></g><text x="255" y="76">Koinadugu</text><g transform="translate(175,130)" class="nd r0"><circle r="9"/></g><text x="175" y="114">Tonkolili</text><g transform="translate(285,125)" class="nd r1"><circle r="9"/></g><text x="285" y="109">Kono</text><g transform="translate(105,200)" class="nd r0"><circle r="9"/></g><text x="105" y="184">Moyamba</text><g transform="translate(185,205)" class="nd r1"><circle r="9"/></g><text x="185" y="189">Bo</text><g transform="translate(260,195)" class="nd r2"><circle r="9"/></g><text x="260" y="179">Kenema</text><g transform="translate(330,175)" class="nd r3"><circle r="13" class="ring"/><circle r="9"/></g><text x="334" y="203">Kailahun</text><g transform="translate(210,265)" class="nd r0"><circle r="9"/></g><text x="210" y="249">Pujehun</text></svg>
-   <div class="lg"><span><i class="s r3"></i>Outbreak</span><span><i class="s r2"></i>High risk next</span><span><i class="s r1"></i>Watch</span><span><i class="dl"></i>Link the model learned</span></div>
-   <div class="out"><b>Output</b> Cases 1–4 weeks ahead, a likely range, and a risk level for every district</div>
+  <aside class="model" id="gx" aria-label="How Aajay-Net predicts hotspots">
+   <div class="mh"><b>How Aajay-Net Predicts</b><span>Districts as a connected network</span></div>
+   <div class="gchips" role="group" aria-label="Choose a disease"></div>
+   <ol class="gsteps" aria-label="Steps"></ol>
+   <svg viewBox="0 0 370 300" id="gsvg" role="img" aria-labelledby="gcap"></svg>
+   <p class="gcap" id="gcap" aria-live="polite"></p>
+   <div class="ghot" id="ghot"></div>
+   <div class="lg"><span><i class="s r3"></i>Very high</span><span><i class="s r2"></i>High</span><span><i class="s r1"></i>Moderate</span><span><i class="ln"></i>Travel link</span><span><i class="dl"></i>Link the model learned</span></div>
+   <p class="gnote" id="gnote"></p>
   </aside>
  </div>
 
@@ -504,8 +519,81 @@ f.addEventListener('submit', async e => {
   d.focus();
 });
 RADAR.retry && RADAR.retry();
+/* How Aajay-Net predicts: replay of the model's own forecast for one disease */
+{
+const G = {"names":["Kambia","Karene","Falaba","Port Loko","Bombali","Koinadugu","Kono","WA Urban","WA Rural","Tonkolili","Kenema","Kailahun","Moyamba","Bo","Bonthe","Pujehun"],"xy":[[105.8,93.7],[153.1,78.1],[263.6,26.0],[121.6,130.2],[190.0,104.1],[242.6,67.7],[311.0,135.4],[70.0,159.3],[84.7,173.9],[216.3,130.2],[284.7,213.5],[332.0,197.9],[158.4,203.1],[226.8,223.9],[158.4,260.4],[232.0,276.0]],"links":[[7,8,1.0],[4,9,0.487],[10,11,0.483],[13,15,0.362],[0,3,0.361],[10,13,0.323],[6,11,0.294],[2,5,0.273],[1,4,0.254],[3,7,0.253],[0,1,0.19],[6,10,0.189],[12,14,0.174],[12,13,0.163],[0,7,0.16],[10,15,0.157],[5,9,0.156],[13,14,0.152]],"adaptive":[[1,4,1.0],[1,2,0.841],[1,5,0.72],[1,7,0.662],[9,13,0.493],[6,14,0.449]],"diseases":[{"key":"malaria","label":"Malaria","rows":[[2209.8,1218.1,1716.2,2405.4,0],[1656.0,921.3,1346.2,1881.1,0],[936.7,517.9,741.7,1046.5,0],[2292.8,1566.2,2235.8,3090.3,2],[2299.2,1230.8,1769.9,2494.3,2],[853.0,714.0,993.3,1414.8,2],[1672.8,1234.8,1747.3,2419.7,2],[2114.5,1607.6,2254.3,3138.7,0],[1527.0,1079.2,1540.2,2186.4,0],[2870.8,1749.2,2454.4,3373.8,2],[2360.0,1605.7,2334.9,3199.6,0],[1759.8,967.3,1379.1,1879.9,2],[1250.2,772.6,1110.9,1556.2,2],[2200.5,1311.1,1873.4,2566.2,0],[989.0,617.0,904.6,1267.1,2],[1732.3,1138.4,1617.3,2251.8,2]],"asof":"19 Oct 2026","target":"2 Nov 2026"},{"key":"pneumonia","label":"Pneumonia","rows":[[408.2,273.8,361.6,469.0,0],[258.7,192.7,253.9,329.2,0],[181.5,143.0,188.0,243.1,0],[565.0,406.5,531.2,698.1,0],[409.0,324.0,425.3,552.3,0],[148.2,95.8,125.9,162.9,2],[494.5,309.3,410.0,511.6,0],[1655.8,973.2,1242.5,1610.5,0],[524.2,389.8,510.9,663.1,0],[477.2,339.7,439.2,575.0,2],[564.0,488.4,631.3,834.1,0],[739.0,459.5,607.9,771.8,0],[300.8,204.1,267.0,345.5,0],[531.0,368.9,475.7,618.4,0],[210.8,154.8,203.4,262.1,0],[476.0,275.9,355.7,458.8,0]],"asof":"2 Mar 2026","target":"16 Mar 2026"},{"key":"diarrhoea","label":"Diarrhoeal Disease","rows":[[202.8,99.9,142.2,195.8,2],[137.2,93.9,134.5,187.0,0],[114.2,71.6,103.4,145.5,0],[448.5,282.0,397.1,539.2,0],[248.8,160.5,228.2,317.3,0],[199.2,95.4,137.2,190.6,0],[367.0,253.0,353.6,479.9,0],[903.5,649.3,903.9,1208.9,2],[290.2,169.3,238.3,325.8,2],[300.3,229.5,326.9,452.2,0],[485.8,328.6,450.5,620.6,2],[264.8,192.7,270.4,371.4,0],[180.2,118.7,170.7,238.8,0],[478.8,333.0,466.2,631.6,2],[98.5,63.9,93.1,132.1,2],[279.8,154.5,221.3,301.6,2]],"asof":"21 Sep 2026","target":"5 Oct 2026"},{"key":"tuberculosis","label":"Tuberculosis","rows":[[23.5,16.1,24.4,34.4,2],[16.7,7.8,12.3,17.8,0],[7.2,3.8,7.2,11.4,2],[38.3,22.3,30.4,41.0,0],[30.0,18.9,25.8,39.4,2],[17.8,8.3,13.0,22.1,0],[26.5,14.5,20.3,28.5,0],[114.7,65.8,84.5,109.5,0],[21.5,14.2,20.9,28.8,0],[32.7,17.5,23.3,29.8,0],[33.2,19.2,27.6,36.6,0],[40.0,24.2,30.6,41.0,0],[21.3,11.2,17.5,24.6,0],[31.2,18.7,25.3,32.7,0],[7.2,2.3,5.1,8.7,0],[16.3,10.8,16.2,23.2,0]],"asof":"3 Nov 2025","target":"17 Nov 2025"},{"key":"cholera","label":"Cholera","rows":[[2.2,1.3,3.0,11.0,2],[0.8,0.3,1.4,5.1,2],[0.0,0.0,0.0,0.9,0],[11.7,7.5,13.9,34.6,3],[0.2,0.0,0.0,2.6,1],[0.5,0.1,1.3,3.2,1],[0.8,0.2,0.7,3.2,1],[177.8,74.8,125.0,271.2,3],[44.8,25.5,39.5,88.0,3],[1.2,0.0,0.1,5.4,2],[1.3,0.6,2.2,10.0,2],[0.5,0.0,0.0,2.7,1],[1.7,0.1,0.7,5.2,2],[2.0,1.6,3.0,10.1,2],[0.0,0.0,0.0,1.5,1],[0.5,0.2,0.7,3.6,1]],"asof":"14 Sep 2026","target":"28 Sep 2026"},{"key":"measles","label":"Measles","rows":[[1.2,0.5,1.9,8.6,2],[0.2,0.0,0.0,1.3,1],[15.2,0.9,8.3,11.8,3],[0.2,0.1,0.6,5.5,2],[0.2,0.1,0.6,4.0,1],[0.3,0.0,0.0,0.8,0],[0.0,0.0,0.0,0.8,0],[0.8,0.7,1.5,11.4,2],[0.5,0.2,0.7,5.8,2],[0.7,0.1,0.6,5.4,2],[0.0,0.0,0.0,0.5,0],[0.5,0.0,0.0,0.5,0],[0.0,0.0,0.0,1.0,1],[0.2,0.1,0.6,4.4,1],[0.0,0.0,0.0,0.2,0],[0.0,0.0,0.0,0.6,0]],"asof":"27 Apr 2026","target":"11 May 2026"},{"key":"lassa","label":"Lassa Fever","rows":[[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.2,0.2,0.2,0],[0.0,0.0,0.0,0.2,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.2,0.0,0.0,1.2,2],[0.5,0.0,0.0,1.5,2],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0]],"asof":"3 Nov 2025","target":"17 Nov 2025"},{"key":"mpox","label":"Mpox","rows":[[38.0,28.7,33.2,36.7,3],[36.0,41.5,46.3,51.0,3],[3.2,5.8,5.9,6.1,3],[60.7,56.3,64.2,70.4,3],[18.2,21.2,24.6,27.6,3],[4.2,6.0,6.3,6.7,3],[4.8,7.1,7.2,7.4,3],[65.2,44.6,49.2,53.9,3],[28.0,14.9,16.5,18.4,3],[41.0,40.3,45.0,49.0,3],[3.5,6.0,6.4,6.8,3],[11.2,7.5,8.1,9.0,3],[11.5,14.3,15.3,16.5,3],[20.0,24.3,24.9,25.6,3],[1.0,0.7,0.7,0.8,0],[2.0,0.8,0.8,0.9,0]],"asof":"9 Jun 2025","target":"23 Jun 2025"},{"key":"meningitis","label":"Meningitis","rows":[[2.8,0.9,2.7,7.0,2],[1.7,1.0,2.6,6.9,2],[1.0,0.4,0.9,3.0,1],[6.0,1.9,5.2,13.5,3],[3.0,1.1,3.2,8.5,2],[1.0,0.1,0.5,2.0,1],[2.8,0.3,1.2,3.3,1],[3.0,1.4,3.1,7.8,2],[2.8,0.1,1.0,3.4,1],[2.0,1.0,3.2,9.0,2],[2.3,0.8,2.2,5.5,2],[5.0,1.0,3.3,8.0,2],[1.0,0.0,0.6,2.5,1],[1.8,0.2,1.0,3.3,1],[0.0,0.0,0.1,1.1,1],[1.0,0.0,0.0,1.2,1]],"asof":"2 Mar 2026","target":"16 Mar 2026"},{"key":"emerging","label":"Emerging Outbreaks","rows":[[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.3,0.0,0.0,0.0,0],[4.5,0.0,0.7,1.3,2],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0],[0.2,0.0,0.0,0.0,0],[0.0,0.0,0.0,0.0,0]],"asof":"10 Nov 2025","target":"24 Nov 2025"}]}, svg = $('gsvg'), NS = 'http://www.w3.org/2000/svg', box = $('gx');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LV = ['Low', 'Moderate', 'High', 'Very high'], COL = ['var(--l0)', 'var(--l1)', 'var(--l2)', 'var(--l3)'];
+const STEPS = [
+ ['Memory', 'Read history', d => `Each district reads its own recent weeks of ${d.label.toLowerCase()} cases. Bigger circles mean more cases now.`],
+ ['Graph', 'Share signals', d => `Districts pass signals to their neighbours along travel links, weighted by how many people move between them.`],
+ ['Learned', 'Hidden links', d => `Aajay-Net adds links it learned from the data (dashed), such as long-distance routes that a travel map misses.`],
+ ['Forecast', 'Hotspots', d => `Forecast made in the week of ${d.asof}: hotspots for the week of ${d.target}, with a likely range for each district.`]];
+let k = Math.max(0, G.diseases.findIndex(d => d.key === 'cholera')), step = 0, timer = null, raf = null, pulses = [];
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const x in a) e.setAttribute(x, a[x]); (p || svg).appendChild(e); return e; };
+const chips = box.querySelector('.gchips'), steps = box.querySelector('.gsteps');
+chips.innerHTML = G.diseases.map((d, i) => `<button type="button" aria-pressed="${i === k}">${esc(d.label)}</button>`).join('');
+steps.innerHTML = STEPS.map((s, i) => `<li><button type="button"><b>${i + 1}</b>${s[1]}</button></li>`).join('');
+const fmt = v => v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(0) : v.toFixed(1);
+// static layers
+const eg = el('g', { class: 'eg' }), ad = el('g', { class: 'ad' }), pg = el('g'), ng = el('g'), lg = el('g');
+const XY = G.xy, maxW = Math.max(...G.links.map(l => l[2]));
+G.links.forEach(([a, b, w]) => el('line', { x1: XY[a][0], y1: XY[a][1], x2: XY[b][0], y2: XY[b][1], 'stroke-width': 1.5 + 4 * w / maxW }, eg));
+const curve = (a, b) => { const [x1, y1] = XY[a], [x2, y2] = XY[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
+  return [x1, y1, mx - dy * .25, my + dx * .25, x2, y2]; };
+G.adaptive.forEach(([a, b]) => { const c = curve(a, b); el('path', { d: `M${c[0]},${c[1]} Q${c[2]},${c[3]} ${c[4]},${c[5]}` }, ad); });
+const halos = G.names.map(() => null);
+const nodes = G.names.map((n, i) => el('circle', { cx: XY[i][0], cy: XY[i][1], r: 7, class: 'nd', fill: COL[0], stroke: 'var(--card)', 'stroke-width': 2 }, ng));
+const OFF = { 'WA Urban': [-12, -2, 'end'], 'WA Rural': [-14, 20, 'end'], 'Port Loko': [12, 4, 'start'] };
+const labels = G.names.map((n, i) => { const o = OFF[n] || [0, -13, 'middle'];
+  const t = el('text', { x: XY[i][0] + o[0], y: XY[i][1] + o[1], 'text-anchor': o[2], style: 'text-anchor:' + o[2] }, lg); t.textContent = n; return t; });
+const vals = G.names.map((n, i) => el('text', { x: XY[i][0], y: XY[i][1] + 22, class: 'val' }, lg));
+// pulses
+function makePulses(d, withAdaptive) {
+  const now = d.rows.map(r => r[0]), mx = Math.max(1e-9, ...now); pulses = [];
+  const add = (a, b, adp, c) => { const [src, dst] = now[a] >= now[b] ? [a, b] : [b, a]; const s = now[src] / mx;
+    if (s < 0.12) return; const n = s > .6 ? 3 : s > .3 ? 2 : 1;
+    for (let j = 0; j < n; j++) pulses.push({ src, dst, adp, c: c && (src === a ? c : [c[4], c[5], c[2], c[3], c[0], c[1]]), off: j / n, dot: el('circle', { r: adp ? 3 : 3.5, class: 'pl' + (adp ? ' adp' : '') }, pg) }); };
+  G.links.forEach(([a, b]) => add(a, b, false));
+  if (withAdaptive) G.adaptive.forEach(([a, b]) => add(a, b, true, curve(a, b)));
+}
+function tick(ts) {
+  for (const p of pulses) { const u = ((ts / 1600) + p.off) % 1; let x, y;
+    if (p.c) { const [x0, y0, cx, cy, x1, y1] = p.c; x = (1 - u) ** 2 * x0 + 2 * (1 - u) * u * cx + u * u * x1; y = (1 - u) ** 2 * y0 + 2 * (1 - u) * u * cy + u * u * y1; }
+    else { x = XY[p.src][0] + (XY[p.dst][0] - XY[p.src][0]) * u; y = XY[p.src][1] + (XY[p.dst][1] - XY[p.src][1]) * u; }
+    p.dot.setAttribute('cx', x.toFixed(1)); p.dot.setAttribute('cy', y.toFixed(1)); p.dot.setAttribute('opacity', (Math.sin(u * Math.PI)).toFixed(2)); }
+  raf = requestAnimationFrame(tick);
+}
+function render() {
+  const d = G.diseases[k], rows = d.rows, now = rows.map(r => r[0]), mx = Math.max(1e-9, ...now), fmx = Math.max(1e-9, ...rows.map(r => r[2]));
+  cancelAnimationFrame(raf); pg.innerHTML = ''; pulses = [];
+  halos.forEach((h, i) => { if (h) { h.remove(); halos[i] = null; } });
+  eg.classList.toggle('on', step >= 1); ad.classList.toggle('on', step >= 2);
+  rows.forEach((r, i) => {
+    const size = step < 3 ? 5 + 11 * Math.sqrt(now[i] / mx) : 6 + 10 * Math.sqrt(r[2] / fmx);
+    nodes[i].setAttribute('r', size.toFixed(1));
+    nodes[i].setAttribute('fill', step < 3 ? (now[i] > 0 ? '#9aa0a6' : 'var(--l0)') : COL[r[4]]);
+    vals[i].textContent = step === 3 && r[4] >= 2 ? fmt(r[2]) : step === 0 && now[i] / mx > .5 ? fmt(now[i]) : '';
+    vals[i].setAttribute('y', XY[i][1] + size + 11);
+    if (step === 3 && r[4] >= 2) { halos[i] = el('circle', { cx: XY[i][0], cy: XY[i][1], r: size, class: 'halo', stroke: COL[r[4]] }, ng); ng.insertBefore(halos[i], ng.firstChild); }
+  });
+  if (step === 1 || step === 2) { makePulses(d, step === 2); if (!calm) raf = requestAnimationFrame(tick); else tick(800); }
+  steps.querySelectorAll('button').forEach((b, i) => i === step ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  $('gcap').textContent = STEPS[step][2](d);
+  const hot = rows.map((r, i) => [i, r]).filter(([, r]) => r[4] >= 2).sort((a, b) => b[1][4] - a[1][4] || b[1][2] - a[1][2]).slice(0, 3);
+  $('ghot').innerHTML = step < 3 ? '' : hot.length ? hot.map(([i, r]) => `<span><b style="color:${r[4] === 3 ? 'var(--l3)' : '#b5541f'}">${esc(G.names[i])}</b>${fmt(r[2])} (${fmt(r[1])}–${fmt(r[3])})</span>`).join('')
+    : '<span>No district above the alert level this week.</span>';
+  $('gnote').textContent = `Aajay-Net's own forecast, 2 weeks ahead, on simulated ${d.label.toLowerCase()} data. Links shown: strongest travel links and the model's top learned links.`;
+}
+const play = () => { clearTimeout(timer); if (!calm) timer = setTimeout(() => { step = (step + 1) % 4; render(); play(); }, step === 3 ? 7000 : 4500); };
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; k = [...chips.children].indexOf(b);
+  chips.querySelectorAll('button').forEach((x, i) => x.setAttribute('aria-pressed', i === k)); step = 0; render(); play(); });
+steps.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; step = [...steps.querySelectorAll('button')].indexOf(b); render(); clearTimeout(timer); });
+box.addEventListener('mouseenter', () => clearTimeout(timer)); box.addEventListener('mouseleave', play);
+if (calm) step = 3;
+render(); play();
+}
 $('tipsTile').addEventListener('click', e => { e.preventDefault(); document.getElementById('tipfab')?.click(); });
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.model svg').forEach(v => v.pauseAnimations && v.pauseAnimations());
 if (RADAR.api) fetch(RADAR.api + '/api/stats').then(r => r.ok ? r.json() : null).then(s => {
   if (!s || s.reports < 20) return;   // shown once there is meaningful activity
   const last = s.last ? new Date(s.last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '–';
