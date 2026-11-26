@@ -121,6 +121,7 @@ const N=D.districts.length,T=D.weeks.length,H=D.horizons,O=D.forecast.length;
 const S={k:0,h:2,o:O-1,sel:null,picked:false};
 {let best=-1;D.diseases.forEach((d,k)=>{let c=0;for(let n=0;n<D.districts.length;n++)c+=D.levels[O-1][k][n*H+1]>=2;if(c>best){best=c;S.k=k}})}
 const $=id=>document.getElementById(id);
+const titleCase=t=>t.split(' ').map(w=>w.length===2&&/^[a-z]+$/i.test(w)?w.toLowerCase():w.split('-').map(p=>p?p[0].toUpperCase()+p.slice(1):p).join('-')).join(' ');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=v=>v==null?'–':v>=1000?Math.round(v).toLocaleString('en'):v>=10?Math.round(v):(+v).toFixed(1);
 const short=n=>n.replace('Western Area ','W. Area ');
@@ -187,9 +188,10 @@ function render(){
  const wkDate=D.weeks[D.start+o],tgt=new Date(Date.parse(wkDate+'T00:00:00Z')+S.h*7*864e5).toISOString().slice(0,10);
  $('wklabel').textContent='Forecast made '+dateTxt(wkDate);
  const ls=Array.from({length:N},(_,n)=>lvl(o,k,n,h)),alertN=ls.filter(v=>v>=2).length,names=D.districts.filter((d,n)=>ls[n]>=2).map(d=>d.district);
- $('headline').textContent=alertN?`${alertN} district${alertN>1?'s':''} on ${(PHRASE[dis]||dis)} alert ${S.h} week${S.h>1?'s':''} ahead`:`No district on ${(PHRASE[dis]||dis)} alert ${S.h} week${S.h>1?'s':''} ahead`;
- $('sub').textContent=(alertN?names.slice(0,5).join(', ')+(names.length>5?` and ${names.length-5} more`:'')+'. ':'')+`Forecast made in the week of ${dateTxt(wkDate)} for the week of ${dateTxt(tgt)}.`;
- $('maptitle').textContent=`${NAMES[dis]} risk, ${S.h} week${S.h>1?'s':''} ahead`;
+ const nat=[0,0,0];for(let i=0;i<N;i++)for(let q=0;q<3;q++)nat[q]+=fq(o,k,i,h,q)||0;
+ $('headline').textContent=titleCase(`${D.country||'Sierra Leone'}: ${alertN} of ${N} districts on ${(PHRASE[dis]||dis)} alert ${S.h} week${S.h>1?'s':''} ahead`);
+ $('sub').textContent=`Nationwide: about ${fmt(Math.round(nat[1]))} new cases expected in the week of ${dateTxt(tgt)} (district ranges add up to ${fmt(Math.round(nat[0]))}–${fmt(Math.round(nat[2]))}). `+(alertN?'On alert: '+names.slice(0,6).join(', ')+(names.length>6?` and ${names.length-6} more`:'')+'. ':'')+`Forecast made in the week of ${dateTxt(wkDate)}.`;
+ $('maptitle').textContent=titleCase(`${NAMES[dis]} risk by district, ${S.h} week${S.h>1?'s':''} ahead`);
  drawMap();
  const n=S.sel,d=D.districts[n];
  $('dname').textContent=`${d.district}: ${NAMES[dis]}`;
