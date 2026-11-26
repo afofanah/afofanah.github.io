@@ -513,12 +513,20 @@ const RADAR = (() => {
     if (geo.state === 'ok' || geo.state === 'pending') return geo.wait;
     if (!('geolocation' in navigator) || !window.isSecureContext) { geo.state = 'none'; geoPaint(); return Promise.resolve(); }
     geo.state = 'pending'; geoPaint();
-    geo.wait = new Promise(res => navigator.geolocation.getCurrentPosition(p => {
-      geo.pos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy),
-                  at: new Date(p.timestamp).toISOString(), source: 'device' };
-      geo.state = 'ok'; geoPaint(); res();
-    }, err => { geo.state = err.code === 1 ? 'denied' : 'none'; geoPaint(); res(); },
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 300000 }));
+    // precise fix: keep listening (GPS improves over a few seconds) until accurate to ~30 m, or 15 s, then keep the best
+    geo.wait = new Promise(res => {
+      let best = null, done = false, id = null;
+      const finish = () => { if (done) return; done = true; if (id != null) navigator.geolocation.clearWatch(id);
+        if (best) { geo.pos = best; geo.state = 'ok'; } geoPaint(); res(); document.dispatchEvent(new CustomEvent('radar:gps')); };
+      id = navigator.geolocation.watchPosition(p => {
+        const fix = { lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy),
+                      at: new Date(p.timestamp).toISOString(), source: 'device' };
+        if (!best || fix.acc < best.acc) { best = fix; geo.pos = fix; geo.state = 'ok'; geoPaint(); document.dispatchEvent(new CustomEvent('radar:gps')); }
+        if (fix.acc <= 30) finish();
+      }, err => { if (!best) geo.state = err.code === 1 ? 'denied' : 'none'; finish(); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+      setTimeout(finish, 15000);
+    });
     return geo.wait;
   }
   function gpsAttach(form) {
@@ -576,7 +584,7 @@ const RADAR = (() => {
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo };
+  return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo, locate: () => { if (geo.state === 'ok' && geo.pos && Date.now() - Date.parse(geo.pos.at) > 600000) geo.state = 'idle'; return locate(); } };
 })();
 </script>
 <script>

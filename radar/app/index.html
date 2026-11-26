@@ -203,6 +203,10 @@ label.f{margin-top:14px}
 .seg2 button[aria-pressed=true]{background:var(--nv);color:#fff}
 .tip .row2{gap:6px}.tip .row2 .mini{padding:0 11px;min-height:38px;font-size:13.5px}
 .mini.on{background:#1e7d45;border-color:#1e7d45;color:#fff}
+.loc{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin:0 0 12px;font-size:13.5px;line-height:1.35}
+.loc i{flex:none;width:16px;height:16px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1e7d45;position:relative}.loc i:after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--card)}
+.loc.wait i{background:var(--muted);animation:gp 1s infinite alternate}
+.loc span{flex:1}.loc b{font-variant-numeric:tabular-nums}.loc button{border:0;background:none;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0}
 /* help */
 .lk{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .lk:last-child{border-bottom:0}.lk span{flex:1}.lk small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
@@ -247,6 +251,7 @@ label.f{margin-top:14px}
  <section class="scr on" id="s-today" aria-labelledby="h-today">
   <h1 id="h-today">Your District This Week</h1>
   <p class="sub" id="asof">Loading forecast…</p>
+  <div class="loc" id="loc" hidden></div>
   <div id="status"></div>
   <div id="alertAsk"></div>
   <div id="dlist"></div>
@@ -333,12 +338,20 @@ const RADAR = (() => {
     if (geo.state === 'ok' || geo.state === 'pending') return geo.wait;
     if (!('geolocation' in navigator) || !window.isSecureContext) { geo.state = 'none'; geoPaint(); return Promise.resolve(); }
     geo.state = 'pending'; geoPaint();
-    geo.wait = new Promise(res => navigator.geolocation.getCurrentPosition(p => {
-      geo.pos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy),
-                  at: new Date(p.timestamp).toISOString(), source: 'device' };
-      geo.state = 'ok'; geoPaint(); res();
-    }, err => { geo.state = err.code === 1 ? 'denied' : 'none'; geoPaint(); res(); },
-    { enableHighAccuracy: true, timeout: 20000, maximumAge: 300000 }));
+    // precise fix: keep listening (GPS improves over a few seconds) until accurate to ~30 m, or 15 s, then keep the best
+    geo.wait = new Promise(res => {
+      let best = null, done = false, id = null;
+      const finish = () => { if (done) return; done = true; if (id != null) navigator.geolocation.clearWatch(id);
+        if (best) { geo.pos = best; geo.state = 'ok'; } geoPaint(); res(); document.dispatchEvent(new CustomEvent('radar:gps')); };
+      id = navigator.geolocation.watchPosition(p => {
+        const fix = { lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy),
+                      at: new Date(p.timestamp).toISOString(), source: 'device' };
+        if (!best || fix.acc < best.acc) { best = fix; geo.pos = fix; geo.state = 'ok'; geoPaint(); document.dispatchEvent(new CustomEvent('radar:gps')); }
+        if (fix.acc <= 30) finish();
+      }, err => { if (!best) geo.state = err.code === 1 ? 'denied' : 'none'; finish(); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+      setTimeout(finish, 15000);
+    });
     return geo.wait;
   }
   function gpsAttach(form) {
@@ -396,7 +409,7 @@ const RADAR = (() => {
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo };
+  return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo, locate: () => { if (geo.state === 'ok' && geo.pos && Date.now() - Date.parse(geo.pos.at) > 600000) geo.state = 'idle'; return locate(); } };
 })();
 </script>
 <script>
@@ -451,19 +464,42 @@ function pickDistrict(first) {
   $('sheetP').querySelectorAll('.dlist button').forEach(b => b.onclick = () => setDistrict(+b.dataset.i));
   $('useLoc').onclick = () => {
     if (!navigator.geolocation) return toast('Location is not available on this phone');
-    $('useLoc').textContent = 'Finding your location…';
-    navigator.geolocation.getCurrentPosition(p => setDistrict(nearestDistrict(p.coords.latitude, p.coords.longitude)),
-      () => { $('useLoc').textContent = '📍 Use my location'; toast('Could not get your location. Choose from the list.'); }, { timeout: 15000, maximumAge: 600000 });
+    $('useLoc').textContent = 'Finding your exact location…'; store.set('distManual', false);
+    findMe(true).then(() => { const g = RADAR.geo; if (g.pos) setDistrict(nearestDistrict(g.pos.lat, g.pos.lon), true);
+      else { $('useLoc').textContent = '📍 Use my location'; toast('Could not get your location. Choose from the list.'); } });
   };
 }
-function setDistrict(i) { dist = i; store.set('district', i); closeSheet(); renderToday(); syncPrefs(); toast('District set: ' + D.districts[i].name); }
+function setDistrict(i, auto) { const changed = dist !== i; dist = i; store.set('district', i); if (!auto) store.set('distManual', true); closeSheet(); renderToday(); syncPrefs();
+  if (changed) toast((auto ? 'Your district from GPS: ' : 'District set: ') + D.districts[i].name); }
+/* exact GPS: captured automatically on opening (and when coming back to the app); the district follows it
+   unless the person chose one by hand. Reports carry the exact coordinates. */
+function paintLoc() {
+  const g = RADAR.geo, el = $('loc'); if (!el) return;
+  if (g.state === 'pending' && !g.pos) { el.hidden = false; el.className = 'loc wait'; el.innerHTML = '<i></i><span>Finding your exact location…</span>'; return; }
+  if (!g.pos) { el.hidden = g.state === 'idle'; el.className = 'loc'; el.innerHTML = g.state === 'denied' ? '<i style="background:var(--muted)"></i><span>Location is off. Allow location for this app to get your exact position.</span><button type="button" id="locGo">Try again</button>' : ''; bindLoc(); return; }
+  el.hidden = false; el.className = 'loc' + (g.state === 'pending' ? ' wait' : '');
+  el.innerHTML = `<i></i><span>You are at <b>${g.pos.lat.toFixed(5)}, ${g.pos.lon.toFixed(5)}</b> (±${g.pos.acc} m)${D ? ' · ' + esc(D.districts[nearestDistrict(g.pos.lat, g.pos.lon)].name) : ''}</span><button type="button" id="locGo">Update</button>`;
+  bindLoc();
+}
+function bindLoc() { const b = $('locGo'); if (b) b.onclick = () => { RADAR.geo.state = 'idle'; findMe(true); }; }
+function findMe(force) {
+  if (!navigator.geolocation) return Promise.resolve();
+  if (force) RADAR.geo.state = 'idle';
+  const p = RADAR.locate(); paintLoc(); return p;
+}
+document.addEventListener('radar:gps', () => {
+  paintLoc();
+  const g = RADAR.geo; if (!g.pos || !D) return;
+  if (!store.get('distManual', false) || dist == null) { const i = nearestDistrict(g.pos.lat, g.pos.lon); if (i !== dist) setDistrict(i, true); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && RADAR.geo.state !== 'pending') findMe(); });
 $('distBtn').onclick = () => D && pickDistrict(false); $('distBtn2').onclick = () => D && pickDistrict(false);
 
 /* ---------- TODAY ---------- */
 function tipsFor(key) { return TIPS.filter(t => t.d.includes(key)); }
 function renderToday() {
   if (!D) return;
-  if (dist == null) { pickDistrict(true); return; }
+  if (dist == null) { if (RADAR.geo.pos) { dist = nearestDistrict(RADAR.geo.pos.lat, RADAR.geo.pos.lon); store.set('district', dist); } else { pickDistrict(true); return; } }
   const name = D.districts[dist].name, r = D.risk[dist], c = D.cases[dist];
   $('distBtn').innerHTML = '<span>' + esc(name) + '</span>'; $('distNow').textContent = name;
   $('asof').innerHTML = `${esc(name)} · forecast for the week of <b>${dTxt(D.target)}</b>` + (D.simulated ? ' · <span class="tag sim">demo data</span>' : '');
@@ -625,7 +661,7 @@ function rep() {
   else if (RP.step === 2) el.innerHTML = back + st(2) + `<h2>3. Can a health worker call you?</h2><p class="sub">Optional. Leave blank to stay anonymous.</p>
      <label class="f" for="rPhone">Phone number <span style="font-weight:400;color:var(--muted)">(optional)</span></label><input type="tel" id="rPhone" maxlength="20" inputmode="tel" value="${esc(RP.phone)}" placeholder="e.g. 076 000000">
      <label class="check"><input type="checkbox" id="rConsent" ${RP.consent ? 'checked' : ''}> A health worker may contact me about this report.</label>
-     <div class="card" style="margin-top:14px;font-size:14.5px"><b>${esc(SIGNS.find(s => s[0] === RP.sign)[2])}</b><br>${RP.sick} sick, ${RP.deaths} died · ${esc(RP.place || 'place not given')}, ${esc(D.districts[RP.dist ?? dist].name)}</div>
+     <div class="card" style="margin-top:14px;font-size:14.5px"><b>${esc(SIGNS.find(s => s[0] === RP.sign)[2])}</b><br>${RP.sick} sick, ${RP.deaths} died · ${esc(RP.place || 'place not given')}, ${esc(D.districts[RP.dist ?? dist].name)}${RADAR.geo.pos && !RADAR.geo.optOut ? `<br>📍 GPS ${RADAR.geo.pos.lat.toFixed(5)}, ${RADAR.geo.pos.lon.toFixed(5)} (±${RADAR.geo.pos.acc} m)` : ''}</div>
      <button class="big r" type="button" id="rpSend">Send report</button>
      <p class="fine">Do not include names of sick people. Your report goes to authorised surveillance staff.</p>`;
   const bk = $('rpBack'); if (bk) bk.onclick = () => { saveRp(); RP.step--; rep(); };
@@ -641,9 +677,10 @@ $('rep').addEventListener('click', async e => {
     const d = { sign: RP.sign, sick: RP.sick, deaths: RP.deaths, district: D.districts[RP.dist ?? dist].name, place: RP.place,
                 consent_contact: RP.consent, reporter_phone: RP.consent ? RP.phone : '', source: 'app' };
     const rec = await RADAR.submit('community', d);
-    const txt = `Health concern (${rec.ref}): ${SIGNS.find(s => s[0] === RP.sign)[2]}. ${RP.sick} sick, ${RP.deaths} died. ${RP.place}, ${d.district}.`;
+    const g = rec.data && rec.data.gps;
+    const txt = `Health concern (${rec.ref}): ${SIGNS.find(s => s[0] === RP.sign)[2]}. ${RP.sick} sick, ${RP.deaths} died. ${RP.place}, ${d.district}.` + (g ? ` GPS ${g.lat.toFixed(5)},${g.lon.toFixed(5)} (±${g.acc} m) https://maps.google.com/?q=${g.lat},${g.lon}` : '');
     $('rep').innerHTML = `<div class="res ${rec.status === 'sent' ? 'hm' : 'cl'}"><h2>${rec.status === 'sent' ? 'Thank you. Report sent.' : 'Saved on your phone'}</h2>
-      <p>Reference <b style="font-size:20px;letter-spacing:.04em">${esc(rec.ref)}</b></p>
+      <p>Reference <b style="font-size:20px;letter-spacing:.04em">${esc(rec.ref)}</b>${g ? `<br>📍 Exact location sent: ${g.lat.toFixed(5)}, ${g.lon.toFixed(5)} (±${g.acc} m)` : ''}</p>
       <p>${rec.status === 'sent' ? 'Surveillance staff will review it. If you allowed contact, a health worker may call you.' : 'There is no internet now. It will be sent automatically when you are back online. You can also send it by SMS.'}</p></div>
       <div class="row2"><button class="mini dark" type="button" id="rpShare">Share by WhatsApp</button><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none" href="sms:?&body=${encodeURIComponent(txt)}">Send by SMS</a></div>
       <button class="big o" type="button" id="rpNew">Report something else</button>`;
@@ -742,10 +779,12 @@ else if (/iPhone|iPad|iPod/.test(navigator.userAgent)) $('instBtn').hidden = fal
 
 /* ---------- start ---------- */
 RADAR.gpsAttach($('rf'));
+findMe();                     // exact position on opening (the phone asks permission the first time)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { if (store.get('alerts', false)) r.active?.postMessage('check-risk'); }).catch(() => {});
-fetch('data.json').then(r => r.json()).then(d => {
+fetch('data.json').then(r => r.json()).then(async d => {
   D = d; $('ver').textContent = 'Forecast data ' + d.generated + '.';
-  setLang(lang); renderToday(); chk(); rep(); setTipGroup('All');
+  if (dist == null && RADAR.geo.state === 'pending') { $('asof').textContent = 'Finding your location…'; await Promise.race([RADAR.geo.wait, new Promise(r => setTimeout(r, 8000))]); }
+  setLang(lang); renderToday(); paintLoc(); chk(); rep(); setTipGroup('All');
   go((location.hash.slice(1) || 'today'), false);
   syncPrefs(); RADAR.retry();
 }).catch(() => { $('asof').textContent = 'Could not load the forecast. Connect to the internet once to download it.'; chk(); rep(); setTipGroup('All'); });
