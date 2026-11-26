@@ -27,6 +27,7 @@ h2{font-size:22px;margin:0 0 10px}h3{font-size:16px;margin:0 0 6px}
 .sitenav .logo i{width:12px;height:12px;border-radius:50%;background:#b8231f;box-shadow:0 0 0 4px rgba(184,35,31,.18)}
 .sitenav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;justify-content:flex-end}
 .sitenav ul::-webkit-scrollbar{display:none}
+.sitenav li{flex:none}
 .sitenav a.m{display:block;padding:0 11px;line-height:44px;border-radius:8px;color:var(--muted);text-decoration:none;white-space:nowrap;font-size:15px}
 .sitenav a.m:hover{color:var(--ink);background:var(--line)}
 .sitenav a.m[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 #b8231f}
@@ -46,7 +47,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--l1);outline-off
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-#map{min-height:clamp(330px,44vw,500px)}#chart{min-height:260px}
+#map{min-height:clamp(380px,52vw,620px)}
+.tg{cursor:pointer}.tg:hover rect{filter:brightness(.94)}.tg:focus{outline:none}.tg:focus-visible rect{stroke:var(--l1);stroke-width:3}#chart{min-height:260px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
@@ -91,7 +93,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
   </div>
   <div class="fig" id="map"><svg id="mapsvg" role="img" aria-label="Tile map of Sierra Leone districts coloured by forecast risk"></svg></div>
   <div class="legend" id="legend"></div>
-  <p class="small muted" style="margin:6px 0 0">Tiles are placed roughly where each district lies (north at top). Click a district for its forecast.</p>
+  <p class="small muted" style="margin:6px 0 0">Tiles are placed roughly where each district lies (north at top). Click a district for its forecast. On small screens tiles show district codes (e.g. WAU = Western Area Urban); full names are in the list below.</p>
   <h3 style="margin-top:14px">Districts ranked by risk</h3>
   <div class="scroll"><table class="rank" id="rank"></table></div>
  </section>
@@ -156,20 +158,34 @@ const wk=$('wk');wk.min=0;wk.max=O-1;wk.value=S.o;
 function pickDefault(){ // start on the district with highest risk
  let best=0,bv=-1;for(let n=0;n<N;n++){const v=lvl(S.o,S.k,n,S.h-1)*1e6+(fq(S.o,S.k,n,S.h-1,1)||0)/(thr(S.o,S.k,n,S.h-1)||1);if(v>bv){bv=v;best=n}}return best}
 
+const _cv=document.createElement('canvas').getContext('2d');
+const tw=(t,f,wt)=>{_cv.font=`${wt||600} ${f}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;return _cv.measureText(t).width};
+const code=n=>{const w=n.split(' ');return w.length>1?w.map(x=>x[0]).join('').toUpperCase():n.slice(0,3).toUpperCase()};
+function fitName(name,maxW,f0,forceCode){ // largest font (>=12px) that fits in up to 2 lines; tiny tiles fall back to a district code
+ const words=name.split(' '),opts=[[name]];
+ if(!forceCode)for(let i=1;i<words.length;i++)opts.push([words.slice(0,i).join(' '),words.slice(i).join(' ')]);
+ for(let f=f0;f>=12&&!forceCode;f-=0.5){let best=null;
+  for(const o of opts){const w=Math.max(...o.map(l=>tw(l,f)));if(w<=maxW&&(!best||o.length<best.length||(o.length===best.length&&w<best.w)))best={lines:o,w,f}}
+  if(best)return best}
+ const c=code(name);let f=Math.min(f0+2,20);while(f>10&&tw(c,f,750)>maxW)f-=0.5;
+ return {lines:[c],f,code:true}}
 function drawMap(){
  const svg=$('mapsvg'),W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
- const cols=Math.max(...D.districts.map(d=>d.tile_x))+1,rows=Math.max(...D.districts.map(d=>d.tile_y))+1,gap=8,s=Math.min((W-gap*(cols+1))/cols,(Hh-gap*(rows+1))/rows),ox=(W-(s*cols+gap*(cols-1)))/2,oy=(Hh-(s*rows+gap*(rows-1)))/2;
+ const cols=Math.max(...D.districts.map(d=>d.tile_x))+1,rows=Math.max(...D.districts.map(d=>d.tile_y))+1;
+ const gap=Math.max(6,Math.min(12,W/70)),s=Math.min((W-gap*(cols-1))/cols,(Hh-gap*(rows-1))/rows),ox=(W-(s*cols+gap*(cols-1)))/2,oy=(Hh-(s*rows+gap*(rows-1)))/2;
  const pos=D.districts.map(d=>[ox+d.tile_x*(s+gap),oy+d.tile_y*(s+gap)]);
- const h=S.h-1,o=S.o,k=S.k;let out='';
+ const h=S.h-1,o=S.o,k=S.k;
+ let out=`<defs><filter id="lift" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-opacity=".28"/></filter></defs>`;
  if($('showlinks').checked)for(const [a,b,w] of D.links){const [x1,y1]=pos[a],[x2,y2]=pos[b];
-  out+=`<line x1="${x1+s/2}" y1="${y1+s/2}" x2="${x2+s/2}" y2="${y2+s/2}" stroke="var(--muted)" stroke-opacity="${.18+.5*w}" stroke-width="${1+4*w}" stroke-linecap="round"/>`}
- const fs=Math.max(10,Math.min(14,s/7.5));
- D.districts.forEach((d,n)=>{const [x,y]=pos[n],L=lvl(o,k,n,h),sel=n===S.sel,med=fq(o,k,n,h,1);
-  const words=short(d.district).split(' ');const lines=words.length>2?[words.slice(0,2).join(' '),words.slice(2).join(' ')]:words.length===2&&d.district.length>9?words:[words.join(' ')];
-  out+=`<g data-n="${n}" style="cursor:pointer" tabindex="0" role="button" aria-label="${esc(d.district)}: ${LV[L]}">
-  <rect class="tile" x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.14}" fill="${COL[L]}" stroke="${sel?'var(--ink)':'var(--card)'}" stroke-width="${sel?3:1.5}"/>
-  ${lines.map((ln,i)=>{const f=Math.min(fs,(s-12)/(Math.max(...lines.map(q=>q.length))*.6));return `<text x="${x+6}" y="${y+8+fs*(i+1)}" font-size="${f.toFixed(1)}" font-weight="600" fill="${INK[L]}">${esc(ln)}</text>`}).join('')}
-  ${s>70?`<text x="${x+8}" y="${y+s-10}" font-size="${Math.max(11,fs*1.15)}" fill="${INK[L]}" style="font-variant-numeric:tabular-nums">${fmt(med)}</text>`:''}</g>`});
+  out+=`<line x1="${x1+s/2}" y1="${y1+s/2}" x2="${x2+s/2}" y2="${y2+s/2}" stroke="var(--muted)" stroke-opacity="${.15+.45*w}" stroke-width="${1.5+5*w}" stroke-linecap="round"/>`}
+ const pad=Math.max(6,s*.09),f0=Math.max(12,Math.min(18,s*.165)),fn=Math.max(12,Math.min(26,s*.22));
+ const tiles=D.districts.map((d,n)=>[d,n]).sort((a,b)=>(a[1]===S.sel)-(b[1]===S.sel)); // selected drawn last (on top)
+ for(const [d,n] of tiles){const [x,y]=pos[n],L=lvl(o,k,n,h),sel=n===S.sel,med=fq(o,k,n,h,1),nm=fitName(d.district,s-2*pad,f0,s<84);
+  const unit=s>=112?`<text x="${x+pad}" y="${y+s-pad-fn-2}" font-size="12" fill="${INK[L]}" fill-opacity=".8">expected</text>`:'';
+  out+=`<g class="tg" data-n="${n}" tabindex="0" role="button" aria-label="${esc(d.district)}: ${LV[L]} risk, about ${fmt(med)} cases expected">
+  <rect class="tile" x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.16}" fill="${COL[L]}" stroke="${sel?'var(--ink)':'none'}" stroke-width="${sel?3:0}" ${sel?'filter="url(#lift)"':''}/>
+  ${nm.lines.map((ln,i)=>`<text x="${x+pad}" y="${y+pad+nm.f*(i+.85)+i*2}" font-size="${nm.f}" font-weight="${nm.code?750:650}" fill="${INK[L]}" ${nm.code?'letter-spacing=".04em"':''}>${esc(ln)}</text>`).join('')}
+  ${unit}<text x="${x+pad}" y="${y+s-pad}" font-size="${fn}" font-weight="750" fill="${INK[L]}" style="font-variant-numeric:tabular-nums">${fmt(med)}</text></g>`}
  svg.innerHTML=out;
 }
 function drawChart(){

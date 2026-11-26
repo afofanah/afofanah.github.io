@@ -24,6 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-ap
 .sitenav .logo i{width:12px;height:12px;border-radius:50%;background:#b8231f;box-shadow:0 0 0 4px rgba(184,35,31,.18)}
 .sitenav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;justify-content:flex-end}
 .sitenav ul::-webkit-scrollbar{display:none}
+.sitenav li{flex:none}
 .sitenav a.m{display:block;padding:0 11px;line-height:44px;border-radius:8px;color:var(--muted);text-decoration:none;white-space:nowrap;font-size:15px}
 .sitenav a.m:hover{color:var(--ink);background:var(--line)}
 .sitenav a.m[aria-current=page]{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 #b8231f}
@@ -63,7 +64,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pill{display:inline-block;padding:0 8px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .scroll{overflow-x:auto}
 .heat{display:grid;gap:2px;font-size:11px;align-items:center}
-.heat .c{height:16px;border-radius:3px}.heat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px;font-size:12.5px}
+.heat .c{height:20px;border-radius:4px}.heat .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:8px;font-size:14.5px;font-weight:600}
 .note{font-size:14px;color:var(--muted)}
 .sign{margin-top:30px;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
 .disclaimer{background:var(--bg);border-left:4px solid var(--l1);padding:8px 12px;font-size:14px;margin-top:14px}
@@ -236,7 +237,7 @@ function past(){const c=ctx(),{D,N,T}=c,h=S.h,hi=h-1,W=D.weeks;
   ev?`${ev} district-weeks crossed the alert threshold. Aajay-Net raised an alert ${h} week${h>1?'s':''} ahead for ${pct(sens)} of them; ${pct(prec)} of its alerts were correct and ${pct(far)} of quiet district-weeks got a false alarm.`:`No district-week crossed the alert threshold in this period.`,
   `The 80% forecast range contained the reported count ${pct(cov/nF)} of the time${cov/nF<0.7?' — ranges were too narrow and need calibration':cov/nF>0.9?' — ranges were cautious (wider than needed)':''}.`];
  const hcols=weeks.length,CL={hit:'var(--l3)',miss:'transparent',fa:'var(--l1)',quiet:'var(--l0)'};
- const heat=`<div class="heat" style="grid-template-columns:minmax(90px,150px) repeat(${hcols},minmax(4px,1fr))">${per.map((p,n)=>`<div class="lab">${esc(D.districts[n].district)}</div>`+cell[n].map((v,i)=>`<div class="c" title="${esc(D.districts[n].district)}, ${dt(W[weeks[i]])}: ${v||'no data'}" style="background:${v?CL[v]:'transparent'};${v==='miss'?'box-shadow:inset 0 0 0 2px var(--l3)':''}"></div>`).join('')).join('')}</div>`;
+ const heat=`<div class="heat" style="grid-template-columns:minmax(110px,170px) repeat(${hcols},minmax(4px,1fr))">${per.map((p,n)=>`<div class="lab">${esc(D.districts[n].district)}</div>`+cell[n].map((v,i)=>`<div class="c" title="${esc(D.districts[n].district)}, ${dt(W[weeks[i]])}: ${v||'no data'}" style="background:${v?CL[v]:'transparent'};${v==='miss'?'box-shadow:inset 0 0 0 2px var(--l3)':''}"></div>`).join('')).join('')}</div>`;
  const dRows=per.map((p,n)=>[p,n]).sort((a,b)=>b[0].o-a[0].o).map(([p,n])=>`<tr><td>${esc(D.districts[n].district)}</td><td class="n">${fmt(p.o)}</td><td class="n">${p.n?fmt(p.ae/p.n):'–'}</td><td class="n">${p.ev}</td><td class="n">${p.tp}</td><td class="n">${p.fp}</td></tr>`).join('');
  $('report').innerHTML=masthead(c,`${c.label}: Past Performance Report`,`Weeks of ${dt(W[weeks[0]])} to ${dt(W[weeks[weeks.length-1]])} · Forecasts made ${h} week${h>1?'s':''} ahead, using only data known at the time`)+
  `<div class="kpis"><div class="kpi"><b>${fmt(tot)}</b>cases reported in period</div><div class="kpi"><b>${fmt(maeF)}</b>avg error per district-week</div><div class="kpi"><b>${better?'':'−'}${pct(Math.abs(1-maeF/maeP))}</b>${better?'better':'worse'} than "repeat last week"</div><div class="kpi"><b>${pct(sens)}</b>of alert-level weeks caught</div></div>
