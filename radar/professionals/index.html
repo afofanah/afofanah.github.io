@@ -291,8 +291,9 @@ dialog.pd::backdrop{background:rgba(10,20,35,.55)}
 .contact{display:flex;flex-wrap:wrap;gap:8px}
 .contact a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:10px;background:var(--nv);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
 /* account */
-.acc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:16px;align-items:start}
-@media(max-width:1000px){.acc{grid-template-columns:1fr}}
+.acc{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start;max-width:1080px;margin:0 auto}
+.acc .stack{display:grid;gap:20px}
+@media(max-width:860px){.acc{grid-template-columns:1fr}.acc .stack{order:-1}}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
 .box h2{margin:0 0 4px;font-size:22px}.box form{display:grid;gap:12px;margin-top:12px}
 .why{background:light-dark(#fdf8ea,#2a2618);border-color:light-dark(#efdfae,#4a4128)}.why h2{color:light-dark(#0f2a4a,#fff)}.why ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;color:var(--ink)}.why b{color:light-dark(#0f2a4a,#fff)}
@@ -329,8 +330,8 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
 .phrow .b{display:flex;gap:8px;flex-wrap:wrap}
 .sbtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .sbtn:hover{border-color:var(--ink)}.sbtn.dk{background:var(--nv);border-color:var(--nv);color:#fff}.sbtn.rd{color:#9b1c1c}
-.regph{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:12px}
-.regph .av{width:72px;height:72px;font-size:13px;background:var(--l0);color:var(--muted);text-align:center;line-height:1.2}
+.regph{display:flex;gap:16px;align-items:center;border:1px dashed var(--line);border-radius:12px;padding:12px}
+.regph>div{flex:1;min-width:0}.regph .av{flex:none;width:72px;height:72px;font-size:13px;background:var(--l0);color:var(--muted);text-align:center;line-height:1.2}
 .regph .b,.phrow .b{display:flex;gap:8px;flex-wrap:wrap}
 dialog.cam{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 20px));background:#0c1726;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 dialog.cam::backdrop{background:rgba(5,10,20,.75)}
@@ -414,15 +415,6 @@ dialog.cam::backdrop{background:rgba(5,10,20,.75)}
  <!-- ================= MY PROFILE ================= -->
  <section id="t-me" hidden>
   <div id="signedOut" class="acc">
-   <div class="box" id="boxLogin">
-    <h2>Sign in</h2><p class="small muted" style="margin:0">Welcome back. Sign in to update your profile.</p>
-    <form id="fLogin" autocomplete="on">
-     <div><label class="f" for="lEmail">Email</label><input type="email" id="lEmail" autocomplete="username" required></div>
-     <div><label class="f" for="lPw">Password</label><input type="password" id="lPw" autocomplete="current-password" required></div>
-     <button class="btn dark" type="submit">Sign in</button>
-     <p class="msg" id="lMsg" role="status"></p>
-    </form>
-   </div>
    <div class="box" id="boxReg">
     <h2>Create your account</h2><p class="small muted" style="margin:0">Takes a minute. You can complete your profile after.</p>
     <form id="fReg">
@@ -439,6 +431,16 @@ dialog.cam::backdrop{background:rgba(5,10,20,.75)}
      <p class="msg" id="rMsg" role="status"></p>
     </form>
    </div>
+   <div class="stack">
+   <div class="box" id="boxLogin">
+    <h2>Sign in</h2><p class="small muted" style="margin:0">Welcome back. Sign in to update your profile.</p>
+    <form id="fLogin" autocomplete="on">
+     <div><label class="f" for="lEmail">Email</label><input type="email" id="lEmail" autocomplete="username" required></div>
+     <div><label class="f" for="lPw">Password</label><input type="password" id="lPw" autocomplete="current-password" required></div>
+     <button class="btn dark" type="submit">Sign in</button>
+     <p class="msg" id="lMsg" role="status"></p>
+    </form>
+   </div>
    <div class="box why">
     <h2>Why join?</h2>
     <ul>
@@ -447,6 +449,7 @@ dialog.cam::backdrop{background:rgba(5,10,20,.75)}
      <li><b>Your choice.</b> You decide whether to appear publicly and whether to show your phone or email. Your home address is never shown.</li>
      <li><b>Always current.</b> Update your workplace, skills and experience at any time.</li>
     </ul>
+   </div>
    </div>
   </div>
 
