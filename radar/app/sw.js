@@ -1,9 +1,9 @@
 /* Salone Health Watch Radar service worker: works offline, refreshes forecasts, and alerts when district risk rises.
    (c) 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). All rights reserved. */
-const VERSION = '0eaeb7c9e0';
+const VERSION = 'a886d39a02';
 const SHELL = 'radar-shell-' + VERSION, DATA = 'radar-data', PREFS = 'radar-prefs';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
-               './icons/maskable-192.png', './icons/apple-touch-icon.png', './data.json', '../config.js'];
+               './icons/maskable-192.png', './icons/apple-touch-icon.png', './data.json', '../config.js', '../facilities.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
