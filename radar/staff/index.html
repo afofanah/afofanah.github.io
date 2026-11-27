@@ -443,12 +443,14 @@ function render() {
 $('load').onclick = async () => {
   const api = $('api').value.trim().replace(/\/$/, ''), tok = $('tok').value;
   if (!api || !tok) { $('msg').textContent = 'Enter the API address and staff password.'; return; }
+  if (tok.length < 16) { $('msg').textContent = 'Staff passwords are at least 16 characters long. Check you are using the current ADMIN_TOKEN secret set in Cloudflare (Settings › Variables and secrets).'; return; }
   try { sessionStorage.setItem('radar.staff', tok); } catch (e) {}
   $('msg').textContent = 'Loading…';
   try {
     const q = new URLSearchParams({ since: $('since').value || '1970-01-01', limit: 2000 }); if ($('kind').value) q.set('kind', $('kind').value);
     const r = await fetch(`${api}/api/reports?${q}`, { headers: { Authorization: 'Bearer ' + tok } });
-    if (r.status === 401) { $('msg').textContent = 'Wrong staff password.'; return; }
+    if (r.status === 401) { $('msg').textContent = 'Wrong staff password. Use the exact value of the ADMIN_TOKEN secret in Cloudflare (it is case-sensitive). If you changed it, use the new one.'; return; }
+    if (r.status === 503) { $('msg').textContent = 'The staff password is not set up on the server: in Cloudflare, add a Secret named ADMIN_TOKEN of at least 16 characters (Workers & Pages › your app › Settings › Variables and secrets), then try again.'; return; }
     if (!r.ok) { $('msg').textContent = 'The API returned an error (' + r.status + ').'; return; }
     rows = (await r.json()).reports; $('msg').textContent = `Loaded ${rows.length} report${rows.length === 1 ? '' : 's'}.`;
     FAC = await RADAR.facilities('../'); addDistances(); render(); renderHot();
