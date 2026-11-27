@@ -235,6 +235,11 @@ label.f{margin-top:14px}
 .acc{display:flex;gap:14px;align-items:center}.acc .av{flex:none;width:52px;height:52px;border-radius:50%;background:var(--nv);color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px}
 .acc b{display:block;font-size:17px}.acc span{font-size:13.5px;color:var(--muted)}
 .hello{font-size:14.5px;color:var(--muted);margin:0;font-weight:600}
+.ftype{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.4}.ftype:last-of-type{border-bottom:0}
+.ftype b{display:block;font-size:15px}.fi{width:34px;height:34px;border-radius:10px;color:#fff;font-weight:900;display:grid;place-items:center}
+.fac2{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}.fac2:last-child{border-bottom:0}
+.fac2 i{width:12px;height:12px;border-radius:50%;margin-top:5px}.fac2 b{display:block;font-size:15px}.fac2 span{font-size:13px;color:var(--muted)}
+.fac2 .km{text-align:right;font-weight:800;font-size:15px;white-space:nowrap}.fac2 .km a{display:block;font-size:13px;font-weight:700;margin-top:2px}
 /* help */
 .lk{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700;background:none;border-left:0;border-right:0;border-top:0;width:100%;font:inherit;font-size:16px;text-align:left;cursor:pointer}
 .lk:last-child{border-bottom:0}.lk span{flex:1}.lk small{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
@@ -245,8 +250,8 @@ label.f{margin-top:14px}
 .credit{text-align:center;font-size:12px;color:var(--muted);margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);line-height:1.6}.credit b{color:var(--ink)}.credit .pw1{font-size:14px;color:var(--ink)}
 /* bottom tabs */
 .tabs{display:block!important;margin:0!important;gap:0!important;flex-wrap:nowrap!important;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
-.tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:640px;margin:0 auto}
-.tabs button{border:0!important;background:none!important;min-height:0;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font:inherit;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:10px}
+.tabs .in{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%;max-width:640px;margin:0 auto}
+.tabs button{letter-spacing:-.01em;border:0!important;background:none!important;min-height:0;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font:inherit;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer;border-radius:10px}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=page]{color:var(--nv)}
 .tabs button[aria-current=page] svg{stroke:var(--nv);stroke-width:2.4}
@@ -306,6 +311,36 @@ label.f{margin-top:14px}
   <div class="card" id="myReps" style="margin-top:18px"></div>
  </section>
 
+
+ <!-- CARE -->
+ <section class="scr" id="s-care" aria-labelledby="h-care">
+  <h1 id="h-care">Find Care</h1>
+  <p class="sub">Health facilities near you, which one to choose, and free care. Works without internet.</p>
+  <div class="callrow d" style="margin:0 0 14px"><a href="tel:117">117<small>Public health hotline</small></a><a href="tel:112">112<small>Emergencies</small></a></div>
+  <div class="card">
+   <div class="kid"><h2>Nearest to You</h2><button class="mini" type="button" id="careLoc">📍 Update</button></div>
+   <p class="fine" id="careFrom" style="margin:0 0 8px"></p>
+   <div class="chips" id="careTypes" style="margin:0 0 8px;padding:0"></div>
+   <input type="search" id="careQ" placeholder="Search a facility or town…" aria-label="Search facilities" style="width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--card);color:var(--ink);margin-bottom:6px">
+   <div id="careList"><p class="fine">Loading the facility list…</p></div>
+   <p class="fine">Straight-line distances from the national facility list (Ministry of Health and Sanitation and GRID3). Real routes are longer. <a href="../facilities/">Open the full map</a></p>
+  </div>
+  <div class="card"><h2>Which Facility Should I Go To?</h2>
+   <div class="ftype"><span class="fi" style="background:#1e7d45">M</span><div><b>MCHP: Maternal and Child Health Post</b>Antenatal check-ups, vaccinations, family planning, and care for common illness in mothers and young children.</div></div>
+   <div class="ftype"><span class="fi" style="background:#1f8a8a">P</span><div><b>CHP: Community Health Post</b>First care for common illness: malaria tests and treatment, ORS, wound care, antenatal care and referral.</div></div>
+   <div class="ftype"><span class="fi" style="background:#0f2a4a">C</span><div><b>CHC: Community Health Centre</b>A larger centre with more staff: deliveries, more treatments and tests, and referral to hospital.</div></div>
+   <div class="ftype"><span class="fi" style="background:#c8281f">H</span><div><b>Hospital</b>Emergencies, admission, surgery, difficult deliveries and very sick children. Go straight to a hospital for any danger sign, or call 112.</div></div>
+   <p class="fine" style="margin:8px 0 0">Services vary by facility. If in doubt, go to the nearest one: health workers will refer you if needed.</p></div>
+  <div class="card" style="border-left:5px solid #1e7d45"><h2>Free Health Care</h2>
+   <p style="margin:0 0 8px;font-size:15px">Under the government's <b>Free Health Care Initiative</b>, these people should pay nothing for consultations, medicines and medical supplies at government health facilities:</p>
+   <ul class="tl"><li>Pregnant women</li><li>Breastfeeding mothers</li><li>Children under 5</li></ul>
+   <p class="fine" style="margin:0">Free medical supplies also reach people with disabilities and Ebola survivors. Routine vaccines, and TB testing and treatment, are also free. If you are asked to pay for these services, you can report it to the district health office.</p></div>
+  <div class="card"><h2>Before You Go</h2><ul class="tl">
+   <li>Take the child's vaccination card or your antenatal card.</li>
+   <li>Bring any medicines the sick person is taking.</li>
+   <li>For a very sick person, call ahead or call 112 if you can.</li>
+   <li>Do not touch blood or body fluids of someone with fever and bleeding: call 117.</li></ul></div>
+ </section>
  <!-- LEARN -->
  <section class="scr" id="s-learn" aria-labelledby="h-learn">
   <h1 id="h-learn">Stay Safe</h1>
@@ -342,6 +377,7 @@ label.f{margin-top:14px}
  <button type="button" data-go="today" aria-current="page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Today</button>
  <button type="button" data-go="check"><svg viewBox="0 0 24 24"><path d="M9 3h6v4h4v6h-4v4H9v-4H5V7h4z"/></svg>Check</button>
  <button type="button" data-go="report" class="rep"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>Report</button>
+ <button type="button" data-go="care"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><path d="M12 6.5v6M9 9.5h6"/></svg>Care</button>
  <button type="button" data-go="learn"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.6-7-10.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 16.4 12 21 12 21z"/></svg>Learn</button>
  <button type="button" data-go="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>Help</button>
 </div></nav>
@@ -524,6 +560,7 @@ let D = null, dist = store.get('district', null);
 /* ---------- navigation ---------- */
 const go = (name, push = true) => {
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 's-' + name));
+  if (name === 'care') renderCare();
   document.querySelectorAll('.tabs button').forEach(b => b.dataset.go === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (push && location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
   scrollTo(0, 0);
@@ -852,7 +889,8 @@ function facilityHtml(lat, lon, n) {
       <p class="fine">Straight-line distances from the national facility list; real routes are longer. <a href="../facilities/?lat=${lat}&lon=${lon}">Open the full map</a></p>`;
   });
 }
-$('clinicBtn').onclick = async () => {
+$('clinicBtn').onclick = () => go('care');
+const clinicSheet = async () => {
   const g = RADAR.geo.pos || (dist != null && D ? { lat: D.districts[dist].lat, lon: D.districts[dist].lon, approx: true } : null);
   if (!g) { findMe(true); return toast('Finding your location…'); }
   sheet(`<h2 id="sheetT">Health Facilities Near You</h2><p class="fine" style="margin:0">${g.approx ? 'Using the centre of your district (location is off).' : `From your location (±${g.acc} m).`}</p><div id="facList">Loading…</div><button class="big k" type="button" data-close>Close</button>`);
@@ -1050,6 +1088,28 @@ async function checkSession() {   // a session can expire or be ended; ask the s
   try { const r = await fetch(RADAR.api + '/api/auth/me', { headers: { 'Authorization': 'Bearer ' + a.token } });
     if (r.status === 401) { sess.set('auth', null); renderAccount(); showAuth('log', 'Your session has ended. Please log in again.'); }
     else if (r.ok) { const d = await r.json(); sess.set('auth', { token: a.token, user: d.user }); renderAccount(); } } catch (e) {}
+}
+
+
+/* ---------- CARE: nearest facilities (offline), types, free care ---------- */
+const FCOL = { Hospital: '#c8281f', CHC: '#0f2a4a', CHP: '#1f8a8a', MCHP: '#1e7d45', Clinic: '#7a5cc7' };
+const CARE = { types: new Set(Object.keys(FCOL)), q: '' };
+$('careTypes').innerHTML = Object.keys(FCOL).map(t => `<button type="button" data-ct="${t}" aria-pressed="true">${t === 'Hospital' ? 'Hospitals' : t === 'Clinic' ? 'Clinics' : t + 's'}</button>`).join('');
+$('careTypes').onclick = e => { const b = e.target.closest('[data-ct]'); if (!b) return; const t = b.dataset.ct;
+  if (CARE.types.size === Object.keys(FCOL).length) { CARE.types = new Set([t]); } else if (CARE.types.has(t)) { CARE.types.delete(t); if (!CARE.types.size) CARE.types = new Set(Object.keys(FCOL)); } else CARE.types.add(t);
+  document.querySelectorAll('[data-ct]').forEach(x => x.setAttribute('aria-pressed', CARE.types.has(x.dataset.ct))); renderCare(); };
+$('careQ').oninput = e => { CARE.q = e.target.value.trim().toLowerCase(); clearTimeout(CARE.t); CARE.t = setTimeout(renderCare, 150); };
+$('careLoc').onclick = () => { findMe(true); $('careFrom').textContent = 'Finding your exact location…'; };
+document.addEventListener('radar:gps', () => { if ($('s-care').classList.contains('on')) renderCare(); });
+async function renderCare() {
+  const F = await RADAR.facilities('../');
+  if (!F) { $('careList').innerHTML = '<p class="fine">The facility list is not on this phone yet. Connect to the internet once to download it.</p>'; return; }
+  const g = RADAR.geo.pos, d = dist != null && D ? D.districts[dist] : null, at = g || (d ? { lat: d.lat, lon: d.lon } : null);
+  $('careFrom').textContent = g ? `From your location (±${g.acc} m).` : d ? `From the centre of ${d.name}. Turn on location for exact distances.` : 'Turn on location to see the nearest facilities.';
+  let list = F.list.filter(f => CARE.types.has(f.type) && (!CARE.q || (f.name + ' ' + f.place + ' ' + f.district).toLowerCase().includes(CARE.q)));
+  list = at ? list.map(f => ({ f, km: RADAR.kmBetween(at.lat, at.lon, f.lat, f.lon) })).sort((a, b) => a.km - b.km) : list.map(f => ({ f, km: null }));
+  $('careList').innerHTML = list.slice(0, 12).map(({ f, km }) => `<div class="fac2"><i style="background:${FCOL[f.type]}"></i><div><b>${esc(f.name)}</b><span>${esc(f.type)} · ${esc(f.district)}${f.place ? ' · ' + esc(f.place) : ''}${km != null ? ' · about ' + RADAR.travel(km).walk + ' walk, ' + RADAR.travel(km).moto + ' by motorbike' : ''}</span></div>
+    <div class="km">${km != null ? RADAR.kmTxt(km) : ''}<a href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}" target="_blank" rel="noopener">Directions</a></div></div>`).join('') || '<p class="fine">No facility matches.</p>';
 }
 
 /* ---------- start ---------- */
