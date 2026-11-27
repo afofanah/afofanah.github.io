@@ -220,6 +220,7 @@ pre{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid va
 .k{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--l0)}
 .k.community{background:#fbe7ea;color:#8a0d23}.k.case{background:#e8eefc;color:#1d3f8a}.k.confirm{background:var(--oksoft);color:var(--ok)}.k.weekly{background:#fff2dc;color:#8a5200}
 .k.partner{background:#efe6fb;color:#5b2a9a}
+.k.feedback{background:#e8f1fb;color:#0f2a4a}
 a.map{color:var(--ok);font-weight:700;white-space:nowrap}
 .acct{color:#0f2a4a;font-weight:700}
 .scroll{overflow-x:auto}
@@ -235,7 +236,7 @@ a.map{color:var(--ok);font-weight:700;white-space:nowrap}
   <div class="bar">
    <div><label class="f" for="api">Reporting API address</label><input type="text" id="api" placeholder="https://…workers.dev"></div>
    <div><label class="f" for="tok">Staff password</label><input type="password" id="tok" autocomplete="current-password"></div>
-   <div><label class="f" for="kind">Report type</label><select id="kind"><option value="">All</option><option value="community">Community concerns</option><option value="case">Case reports</option><option value="confirm">Verifications</option><option value="weekly">Weekly summaries</option><option value="partner">Partner enquiries</option></select></div>
+   <div><label class="f" for="kind">Report type</label><select id="kind"><option value="">All</option><option value="community">Community concerns</option><option value="case">Case reports</option><option value="confirm">Verifications</option><option value="weekly">Weekly summaries</option><option value="partner">Partner enquiries</option><option value="feedback">Forecast feedback</option></select></div>
    <div><label class="f" for="since">Since</label><input type="date" id="since"></div>
    <div><label class="f" for="dist">District</label><select id="dist"><option value="">All districts</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div>
    <div><button class="btn dark" id="load" type="button" style="width:100%">Load reports</button></div>
@@ -369,6 +370,7 @@ function summaryText(r) {
   if (r.kind === 'community') return `<b>${esc(SIGN[p.sign] || p.sign)}</b> · ${esc(p.sick)} sick, ${esc(p.deaths)} died · ${esc(p.place)}${p.first_sick ? ' · since ' + esc(p.first_sick) : ''}${p.consent_contact && p.reporter_phone ? ' · contact ' + esc(p.reporter_phone) : ''}`;
   if (r.kind === 'case') return `<b>${esc(DIS[p.disease] || p.disease_other || p.disease)}</b> (${esc(p.classification)}) · ${esc(p.age || '?')} ${esc(p.age_unit || '')} ${esc(p.sex || '')} · onset ${esc(p.onset_date)} · ${esc(p.test || 'no test')} ${esc(p.result || '')} · ${esc(p.outcome)} · ${esc(p.reporter?.facility)}`;
   if (r.kind === 'confirm') return `<b>${esc(p.community_ref)}</b>: ${esc(p.verification)}${p.disease ? ' · ' + esc(DIS[p.disease] || p.disease) : ''} · ${esc(p.cases_found || 0)} cases, ${esc(p.deaths_found || 0)} deaths`;
+  if (r.kind === 'feedback') return `<b>Forecast feedback: ${esc({ right: 'Accurate', high: 'Too high', low: 'Too low', falsealarm: 'False alarm', missed: 'Missed an outbreak' }[p.verdict] || p.verdict)}</b> · ${esc(p.disease)} · forecast of ${esc(p.forecast_week)}, ${esc(p.horizon)} wk ahead · said ${esc(p.risk)}, about ${esc(p.expected)} cases${p.observed != null ? ` (reported: ${esc(p.observed)})` : ''}`;
   if (r.kind === 'partner') return `<b>${esc(p.organisation)}</b> · ${esc(p.name)} · ${esc(p.email)}${p.country ? ' · ' + esc(p.country) : ''} · ${esc((p.interest || []).join(', '))}${p.message ? '<br>' + esc(p.message) : ''}`;
   if (r.kind === 'weekly') return `Week of <b>${esc(p.week_start)}</b> · ` + Object.entries(p.counts || {}).map(([k, v]) => `${esc(DIS[k] || k)} ${esc(v.cases)}/${esc(v.deaths)}`).join(', ') + ` · ${esc(p.reporter?.facility)}`;
   return '';
