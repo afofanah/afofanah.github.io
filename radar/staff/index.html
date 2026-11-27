@@ -205,6 +205,9 @@ dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
 @media print{.tipfab,.tipteaser{display:none!important}}
 @media(prefers-reduced-motion:reduce){.tipfab .hb,.tipfab:after,.tips svg *,.tips .tpart svg,dialog.tips[open],.tips .tpcard{animation:none!important}.tips .bar i.run{animation:none!important;width:0}.a-check{stroke-dashoffset:0}}
 
+footer.powered{max-width:1240px;margin:28px auto 0;padding:18px max(4vw,16px) 26px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;font-size:14px;color:var(--muted)}
+footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(--ink)}
+
 .wrap{max-width:1180px}
 .bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px 14px;align-items:end}
 .kpis{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 4px;font-size:14px;color:var(--muted)}.kpis b{display:block;font-size:24px;color:var(--ink)}
@@ -243,7 +246,7 @@ a.map{color:var(--ok);font-weight:700;white-space:nowrap}
  <div class="scroll"><table class="inbox" id="tbl"></table></div>
  <div class="actions"><button class="btn" id="csv" type="button" hidden>Download as CSV</button></div>
 </main>
-<footer class="copy">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). Salone Health Watch Radar.</footer>
+<footer class="copy powered"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><span>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar · All rights reserved</span></footer>
 <script>/* Shared form logic: offline-first storage, optional API submission, export and sharing.
    Reports are kept on this device until a Radar API is configured in ../config.js (window.RADAR_API). */
 const RADAR = (() => {

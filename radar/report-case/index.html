@@ -204,6 +204,9 @@ dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
 @media print{.tipfab,.tipteaser{display:none!important}}
 @media(prefers-reduced-motion:reduce){.tipfab .hb,.tipfab:after,.tips svg *,.tips .tpart svg,dialog.tips[open],.tips .tpcard{animation:none!important}.tips .bar i.run{animation:none!important;width:0}.a-check{stroke-dashoffset:0}}
 
+footer.powered{max-width:1240px;margin:28px auto 0;padding:18px max(4vw,16px) 26px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;font-size:14px;color:var(--muted)}
+footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(--ink)}
+
 .staffbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:0 14px 14px 0;padding:16px 20px;margin:0 0 18px}
 .staffbar .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
 .staffbar .tx{flex:1 1 300px}.staffbar .tx b{display:block;font-size:18px;line-height:1.25}.staffbar .tx span{color:var(--muted);font-size:15px}
@@ -335,7 +338,7 @@ dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
  <section class="sbox"><h2>Call for Help</h2><div class="sos"><a href="tel:117">117<small>Public health hotline</small></a><a class="alt" href="tel:112">112<small>Emergency services</small></a></div></section>
 </aside>
 </div>
-<footer class="copy">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). Salone Health Watch Radar.</footer>
+<footer class="copy powered"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><span>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar · All rights reserved</span></footer>
 <script>/* Shared form logic: offline-first storage, optional API submission, export and sharing.
    Reports are kept on this device until a Radar API is configured in ../config.js (window.RADAR_API). */
 const RADAR = (() => {

@@ -124,6 +124,9 @@ dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
 @media print{.tipfab,.tipteaser{display:none!important}}
 @media(prefers-reduced-motion:reduce){.tipfab .hb,.tipfab:after,.tips svg *,.tips .tpart svg,dialog.tips[open],.tips .tpcard{animation:none!important}.tips .bar i.run{animation:none!important;width:0}.a-check{stroke-dashoffset:0}}
 
+footer.powered{max-width:1240px;margin:28px auto 0;padding:18px max(4vw,16px) 26px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;font-size:14px;color:var(--muted)}
+footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(--ink)}
+
 .desk{max-width:1100px;margin:0 auto;padding:22px max(3vw,14px) 40px}
 .controls{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px 14px;align-items:end}
 .controls label{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
@@ -419,5 +422,6 @@ if(!seen&&!/\/staff\//.test(location.pathname)){setTimeout(()=>{if(dlg.open)retu
  const pool=T.filter(t=>t.d.includes(d));tzTip=(pool.length?pool:T)[Math.floor(Math.random()*(pool.length||T.length))];
  tz.querySelector('span').textContent=tzTip.t+'. Tap for more.';tz.classList.add('show');
  setTimeout(()=>hideTeaser(true),9000)},4000)}}}</script>
+<footer class="copy powered"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><span>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar · All rights reserved</span></footer>
 </body>
 </html>

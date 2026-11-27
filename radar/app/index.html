@@ -242,7 +242,7 @@ label.f{margin-top:14px}
 .sw{position:relative;width:50px;height:30px;flex:none}.sw input{opacity:0;width:0;height:0}
 .sw i{position:absolute;inset:0;border-radius:999px;background:var(--line);transition:.2s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw input:checked+i{background:#1e7d45}.sw input:checked+i:after{transform:translateX(20px)}
-.credit{text-align:center;font-size:12px;color:var(--muted);margin:22px 0 0}.credit b{color:var(--ink)}
+.credit{text-align:center;font-size:12px;color:var(--muted);margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);line-height:1.6}.credit b{color:var(--ink)}.credit .pw1{font-size:14px;color:var(--ink)}
 /* bottom tabs */
 .tabs{display:block!important;margin:0!important;gap:0!important;flex-wrap:nowrap!important;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(0,0,0,.06)}
 .tabs .in{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:640px;margin:0 auto}
@@ -268,7 +268,7 @@ label.f{margin-top:14px}
 </head>
 <body>
 <header class="top"><div class="row">
- <div class="logo"><i></i><span class="lt"><span class="ln">Salone Health Watch Radar</span><small>Powered by Dr Aajay · Aajay-Net</small></span></div>
+ <div class="logo"><i></i><span class="lt"><span class="ln">Salone Health Watch Radar</span></span></div>
 </div><div class="row r2">
  <button type="button" class="dist" id="distBtn" aria-haspopup="dialog">District</button>
  <button type="button" class="inst" id="instBtn" hidden>Install app</button>
@@ -335,7 +335,7 @@ label.f{margin-top:14px}
    <p class="fine" style="font-size:14px"><b>Privacy.</b> Your district and settings stay on this phone. Reports you send go to authorised surveillance staff. Location is attached only if you allow it.</p>
    <p class="fine">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). All rights reserved. <span id="ver"></span></p></div>
  </section>
-<p class="credit">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Powered by <b>Aajay-Net</b></p>
+<p class="credit"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><br>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · All rights reserved</p>
 </main>
 
 <nav class="tabs" aria-label="App sections"><div class="in">
@@ -348,7 +348,7 @@ label.f{margin-top:14px}
 
 
 <section class="auth" id="auth" hidden aria-labelledby="authT">
- <div class="ahd"><div class="logo"><i></i><span class="lt"><span class="ln">Salone Health Watch Radar</span><small>Powered by Dr Aajay · Aajay-Net</small></span></div>
+ <div class="ahd"><div class="logo"><i></i><span class="lt"><span class="ln">Salone Health Watch Radar</span></span></div>
   <h1 id="authT">Welcome</h1><p>Create your free account to get alerts for your district, keep your reports and vaccine reminders, and help health workers reach you.</p></div>
  <div class="abody">
   <div class="seg2 atabs" role="tablist"><button type="button" role="tab" data-at="reg" aria-pressed="true">Register</button><button type="button" role="tab" data-at="log" aria-pressed="false">Log in</button></div>
@@ -372,6 +372,7 @@ label.f{margin-top:14px}
   </form>
   <button class="skip" type="button" id="aSkip">Continue without an account</button>
   <p class="fine" style="text-align:center">In an emergency you can always report and call <a href="tel:117"><b>117</b></a>, with or without an account.</p>
+  <p class="credit"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><br>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay)</p>
  </div>
 </section>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetT"><div class="pan" id="sheetP"></div></div>
@@ -537,7 +538,7 @@ function pickDistrict(first) {
       else { $('useLoc').textContent = '📍 Use my location'; toast('Could not get your location. Choose from the list.'); } });
   };
 }
-function setDistrict(i, auto) { const changed = dist !== i; dist = i; store.set('district', i); if (!auto) store.set('distManual', true); closeSheet(); renderToday(); syncPrefs();
+function setDistrict(i, auto) { const changed = dist !== i; dist = i; store.set('district', i); if ($('rgDist') && D) $('rgDist').value = D.districts[i].name; if (!auto) store.set('distManual', true); closeSheet(); renderToday(); syncPrefs();
   if (changed) toast((auto ? 'Your district from GPS: ' : 'District set: ') + D.districts[i].name); }
 /* exact GPS: captured automatically on opening (and when coming back to the app); the district follows it
    unless the person chose one by hand. Reports carry the exact coordinates. */
