@@ -326,6 +326,24 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
 .phrow .b{display:flex;gap:8px;flex-wrap:wrap}
 .sbtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .sbtn:hover{border-color:var(--ink)}.sbtn.dk{background:var(--nv);border-color:var(--nv);color:#fff}.sbtn.rd{color:#9b1c1c}
+.regph{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px dashed var(--line);border-radius:12px;padding:12px}
+.regph .av{width:72px;height:72px;font-size:13px;background:var(--l0);color:var(--muted);text-align:center;line-height:1.2}
+.regph .b,.phrow .b{display:flex;gap:8px;flex-wrap:wrap}
+dialog.cam{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 20px));background:#0c1726;color:#fff;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+dialog.cam::backdrop{background:rgba(5,10,20,.75)}
+.cam .ch{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}.cam .ch b{font-size:18px}
+.cam .ch button{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer}
+.stage{position:relative;aspect-ratio:1/1;background:#000;overflow:hidden;margin:0 16px;border-radius:14px}
+.stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video.mir{transform:scaleX(-1)}
+.stage .guide{position:absolute;inset:9% 16% 14%;border:2.5px dashed rgba(255,255,255,.75);border-radius:50% 50% 46% 46%;box-shadow:0 0 0 999px rgba(0,0,0,.35);pointer-events:none}
+.stage .wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:15px;color:#c9d4e0}
+.cam .hintc{margin:10px 16px 0;font-size:14px;color:#c9d4e0;text-align:center}
+.cam .ca{display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 16px 18px;flex-wrap:wrap}
+.cam .shot{width:72px;height:72px;border-radius:50%;border:5px solid rgba(255,255,255,.5);background:#fff;cursor:pointer;box-shadow:0 0 0 3px #0c1726 inset}
+.cam .shot:active{transform:scale(.94)}
+.cam .sbtn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}.cam .sbtn.dk{background:var(--gold);color:#16181b;border-color:var(--gold)}
+.cam .msg{margin:0 16px 14px;text-align:center}.cam .msg.err{color:#ffb4b4}
 .rows{display:grid;gap:10px}
 .row{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);position:relative}
 .row .rm{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;color:#9b1c1c}
@@ -408,6 +426,8 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
      <div><label class="f" for="rName">Full name</label><input id="rName" autocomplete="name" required placeholder="e.g. Aminata Kamara"></div>
      <div class="g2"><div><label class="f" for="rEmail">Email</label><input type="email" id="rEmail" autocomplete="email" required></div>
       <div><label class="f" for="rPhone">Phone <small>(optional)</small></label><input type="tel" id="rPhone" autocomplete="tel" placeholder="076 123456"></div></div>
+     <div class="regph"><span class="av" id="rAv">Add<br>photo</span><div><label class="f" style="margin-bottom:6px">Profile photo <small>(optional, you can add it later)</small></label>
+      <div class="b"><button class="sbtn" type="button" data-photo="file" data-for="reg">📁 Upload photo</button><button class="sbtn" type="button" data-photo="cam" data-for="reg">📷 Take photo</button><button class="sbtn rd" type="button" id="rPhDel" hidden>Remove</button></div></div></div>
      <div><label class="f" for="rPw">Password</label><input type="password" id="rPw" autocomplete="new-password" required><div class="pwm"><i id="rMeter"></i></div>
       <ul class="rules" id="rRules"><li data-r="len">12 or more characters</li><li data-r="mix">3 of: a-z, A-Z, 0-9, symbol</li><li data-r="rep">No character 4 times in a row</li><li data-r="pers">Not your name or email</li></ul></div>
      <div><label class="f" for="rPw2">Type the password again</label><input type="password" id="rPw2" autocomplete="new-password" required></div>
@@ -440,8 +460,8 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
     <nav class="snav" aria-label="Profile sections" id="snav"></nav>
     <form id="fProf" novalidate>
      <section class="sec" id="s1"><h3><span class="n">1</span>Photo and Personal Details</h3><p class="hint">A clear, recent head-and-shoulders photo helps colleagues recognise you.</p>
-      <div class="phrow"><span class="av" id="phAv"></span><div><div class="b"><label class="sbtn dk" for="phFile">Upload photo</label><button class="sbtn rd" type="button" id="phDel" hidden>Remove</button></div>
-       <input type="file" id="phFile" accept="image/jpeg,image/png,image/webp" hidden><p class="small muted" style="margin:6px 0 0">JPEG or PNG. It is cropped to a square and resized on your phone before upload.</p><p class="msg" id="phMsg"></p></div></div>
+      <div class="phrow"><span class="av" id="phAv"></span><div><div class="b"><button class="sbtn dk" type="button" data-photo="file" data-for="me">📁 Upload photo</button><button class="sbtn dk" type="button" data-photo="cam" data-for="me">📷 Take photo</button><button class="sbtn rd" type="button" id="phDel" hidden>Remove</button></div>
+       <p class="small muted" style="margin:6px 0 0">Choose a photo from your device, or take one now with your phone or computer camera. It is cropped to a square and resized before upload.</p><p class="msg" id="phMsg"></p></div></div>
       <div class="g3"><div><label class="f" for="pTitle">Title</label><select id="pTitle" data-k="title"><option value=""></option></select></div>
        <div><label class="f" for="pName">Full name</label><input id="pName" data-k="name" autocomplete="name"></div>
        <div><label class="f" for="pGender">Gender <small>(optional)</small></label><select id="pGender" data-k="gender"><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></div></div>
@@ -513,6 +533,16 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
  </section>
 
  <dialog class="pd" id="dlg" aria-labelledby="dName"></dialog>
+ <input type="file" id="phFile" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>
+ <input type="file" id="phCap" accept="image/*" capture="user" hidden>
+ <dialog class="cam" id="cam" aria-labelledby="camT">
+  <div class="ch"><b id="camT">Take your profile photo</b><button type="button" id="camX" aria-label="Close">×</button></div>
+  <div class="stage"><video id="camV" playsinline autoplay muted></video><img id="camI" alt="Your new photo" hidden><div class="guide" id="camG"></div><div class="wait" id="camW">Starting the camera…<br>Allow camera access if your browser asks.</div></div>
+  <p class="hintc" id="camH">Face the camera in good light. Keep your head and shoulders inside the outline.</p>
+  <div class="ca"><button class="sbtn" type="button" id="camSw" hidden>🔄 Switch camera</button><button class="shot" type="button" id="camShot" aria-label="Take the photo" disabled></button>
+   <button class="sbtn" type="button" id="camRe" hidden>Retake</button><button class="sbtn dk" type="button" id="camUse" hidden>Use this photo</button></div>
+  <p class="msg" id="camMsg" role="status"></p>
+ </dialog>
  <p class="small muted" style="margin-top:22px">Profiles are written by the professionals themselves and checked by the System Admin against the registering council. Always confirm current licence status with the council for formal employment. Not an official Ministry of Health and Sanitation register.</p>
 </main>
 <footer class="copy powered"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><span>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar · All rights reserved</span></footer>
@@ -785,6 +815,7 @@ $('fReg').onsubmit = async e => {
   try { const r = await call('/api/pros/register', { method: 'POST', body: { name: $('rName').value, email: $('rEmail').value, phone: $('rPhone').value, password: pw, agree: true } });
     if (!r.ok) { msg('rMsg', r.j.error || 'Could not create the account.', 'err'); return; }
     e.target.reset(); msg('rMsg', ''); start(r.j, true);
+    if (REG_PHOTO) { const ph = REG_PHOTO; REG_PHOTO = null; $('rAv').innerHTML = 'Add<br>photo'; $('rPhDel').hidden = true; uploadPhoto(ph).catch(() => {}); }
   } catch (x) { msg('rMsg', 'Could not reach the service. Check your connection.', 'err'); } finally { b.disabled = false; }
 };
 function start(j, fresh) { S = { token: j.token }; save(); U = j.user; load(U); show(); tab('me'); loadPhotoBlob();
@@ -905,19 +936,70 @@ async function saveProfile(submit) {
 }
 $('bSave').onclick = () => saveProfile(false); $('bSubmit').onclick = () => saveProfile(true);
 /* photo: square crop, 480 px, JPEG */
-$('phFile').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return msg('phMsg', 'Choose a JPEG, PNG or WebP image.', 'err');
-  msg('phMsg', 'Preparing photo…');
+/* ---------- photos: upload from the device or take one with the camera (computer or phone) ---------- */
+function squareJpeg(src, w, h) {           // centre square crop, a little above centre for faces; 480 px JPEG under 190 KB
+  const side = Math.min(w, h), c = document.createElement('canvas'); c.width = c.height = 480;
+  c.getContext('2d').drawImage(src, (w - side) / 2, Math.max(0, Math.min(h - side, (h - side) / 2 - side * 0.08)), side, side, 0, 0, 480, 480);
+  let q = 0.86, data = c.toDataURL('image/jpeg', q); while (data.length > 190 * 1024 * 1.37 && q > 0.4) { q -= 0.08; data = c.toDataURL('image/jpeg', q); }
+  return data;
+}
+async function fileToPhoto(f) {
+  if (!f) return null;
+  if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) throw new Error('type');
+  let img; try { img = await createImageBitmap(f, { imageOrientation: 'from-image' }); }
+  catch (e) { img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); }); }
+  return squareJpeg(img, img.width || img.naturalWidth, img.height || img.naturalHeight);
+}
+const pickFile = input => new Promise(res => {
+  const done = async () => { input.removeEventListener('change', done); const f = input.files[0]; input.value = ''; try { res(await fileToPhoto(f)); } catch (e) { res('bad'); } };
+  input.addEventListener('change', done); input.click();
+});
+const CAM = { stream: null, facing: 'user', resolve: null, shot: null };
+function camStop() { if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); CAM.stream = null; $('camV').srcObject = null; }
+function camView(captured) { $('camV').hidden = !!captured; $('camI').hidden = !captured; $('camG').hidden = !!captured; $('camShot').hidden = !!captured;
+  $('camRe').hidden = !captured; $('camUse').hidden = !captured; $('camH').textContent = captured ? 'Happy with it? Use this photo, or retake.' : 'Face the camera in good light. Keep your head and shoulders inside the outline.'; }
+async function camStart() {
+  camStop(); camView(false); $('camShot').disabled = true; $('camW').hidden = false; msg('camMsg', '');
   try {
-    const img = await createImageBitmap(f), side = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 480;
-    c.getContext('2d').drawImage(img, (img.width - side) / 2, Math.max(0, (img.height - side) / 2 - side * 0.08), side, side, 0, 0, 480, 480);
-    let q = 0.86, data = c.toDataURL('image/jpeg', q); while (data.length > 190 * 1024 * 1.37 && q > 0.4) { q -= 0.08; data = c.toDataURL('image/jpeg', q); }
-    const r = await call('/api/pros/me/photo', { method: 'PUT', body: { photo: data } });
-    if (!r.ok) return msg('phMsg', r.j.error || 'Upload failed.', 'err');
-    U.photo = true; U.photo_at = r.j.photo_at; PHOTO_BLOB = data; status(); preview(); msg('phMsg', 'Photo saved.', 'good');
-  } catch (x) { if (x.message !== 'expired') msg('phMsg', 'Could not use this image. Try another photo.', 'err'); }
-};
+    CAM.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: CAM.facing, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+    const v = $('camV'); v.srcObject = CAM.stream; v.classList.toggle('mir', CAM.facing === 'user'); await v.play().catch(() => {});
+    $('camW').hidden = true; $('camShot').disabled = false; $('camShot').focus();
+    const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); $('camSw').hidden = cams.length < 2;
+  } catch (e) {
+    const why = e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'Camera access was blocked. Allow the camera for this site in your browser settings, or use your phone\'s camera app below.'
+      : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'No camera was found on this device.' : e.name === 'NotReadableError' ? 'The camera is being used by another app. Close it and try again.' : 'Could not start the camera.';
+    $('camG').hidden = true; $('camShot').hidden = true; $('camSw').hidden = true; $('camH').textContent = 'You can still add a photo another way.';
+    $('camW').innerHTML = esc(why) + '<br><br><button class="sbtn dk" type="button" id="camAlt">Use the camera app or choose a file</button>';
+    $('camAlt').onclick = async () => { const d = await pickFile($('phCap')); if (d && d !== 'bad') camFinish(d); else if (d === 'bad') msg('camMsg', 'Could not use this image.', 'err'); };
+  }
+}
+function camFinish(data) { const r = CAM.resolve; CAM.resolve = null; camStop(); $('cam').close(); if (r) r(data); }
+function openCamera() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.isSecureContext) return pickFile($('phCap'));   // older phones: the camera app
+  return new Promise(res => { CAM.resolve = res; CAM.shot = null; $('cam').showModal(); camStart(); });
+}
+$('camShot').onclick = () => { const v = $('camV'); if (!v.videoWidth) return; CAM.shot = squareJpeg(v, v.videoWidth, v.videoHeight); $('camI').src = CAM.shot; camView(true); camStop(); };
+$('camRe').onclick = () => camStart();
+$('camUse').onclick = () => camFinish(CAM.shot);
+$('camSw').onclick = () => { CAM.facing = CAM.facing === 'user' ? 'environment' : 'user'; camStart(); };
+$('camX').onclick = () => camFinish(null);
+$('cam').addEventListener('cancel', e => { e.preventDefault(); camFinish(null); });
+let REG_PHOTO = null;
+async function uploadPhoto(data) {
+  msg('phMsg', 'Saving photo…');
+  const r = await call('/api/pros/me/photo', { method: 'PUT', body: { photo: data } });
+  if (!r.ok) { msg('phMsg', r.j.error || 'Upload failed.', 'err'); return false; }
+  U.photo = true; U.photo_at = r.j.photo_at; PHOTO_BLOB = data; status(); preview(); msg('phMsg', 'Photo saved.', 'good'); return true;
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-photo]'); if (!b) return;
+  const target = b.dataset.for, out = target === 'reg' ? 'rMsg' : 'phMsg';
+  const data = b.dataset.photo === 'cam' ? await openCamera() : await pickFile($('phFile'));
+  if (!data) return; if (data === 'bad') return msg(out, 'Could not use this image. Choose a JPEG, PNG or WebP photo.', 'err');
+  if (target === 'reg') { REG_PHOTO = data; $('rAv').innerHTML = `<img src="${data}" alt="Your photo">`; $('rPhDel').hidden = false; msg('rMsg', 'Photo ready. It is saved when you create your account.', 'good'); }
+  else { try { await uploadPhoto(data); } catch (x) { if (x.message !== 'expired') msg('phMsg', 'Could not save the photo. Check your connection.', 'err'); } }
+});
+$('rPhDel').onclick = () => { REG_PHOTO = null; $('rAv').innerHTML = 'Add<br>photo'; $('rPhDel').hidden = true; };
 $('phDel').onclick = async () => { if (!confirm('Remove your photo?')) return; const r = await call('/api/pros/me/photo', { method: 'DELETE' }); if (r.ok) { U.photo = false; PHOTO_BLOB = ''; status(); preview(); } };
 /* password and delete */
 $('bPw').onclick = () => { $('pwBox').hidden = false; $('sAcc').scrollIntoView({ behavior: 'smooth' }); $('cCur').focus({ preventScroll: true }); };
