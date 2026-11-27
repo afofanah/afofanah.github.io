@@ -358,7 +358,7 @@ const RADAR = (() => {
     return geo.state === 'ok' && !geo.optOut ? { ...data, gps: { ...geo.pos } } : data;
   }
   // logged in to the app on this phone: reports are linked to the account
-  const authToken = () => { try { return (JSON.parse(localStorage.getItem('radar.app.auth') || 'null') || {}).token || ''; } catch (e) { return ''; } };
+  const authToken = () => { try { return (JSON.parse(sessionStorage.getItem('radar.app.auth') || 'null') || {}).token || ''; } catch (e) { return ''; } };
   const hdrs = () => { const t = authToken(); return t ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t } : { 'Content-Type': 'application/json' }; };
   async function submit(kind, data) {
     data = await withGps(kind, data);
