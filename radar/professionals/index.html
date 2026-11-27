@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Health Professionals Directory · Salone Health Watch Radar</title>
+<meta name="author" content="Dr. Abdul Joseph Fofanah (Dr Aajay)">
+<meta name="description" content="A verified directory of Sierra Leone's health professionals: doctors, nurses, midwives, laboratory staff, pharmacists, Community Health Officers and more, by district and specialty.">
+<style>
+/* VOICE: a professional register, calm and trustworthy, like a council's public roll
+   IDEA: find verified health professionals by specialty and district; professionals keep their own profile current
+   PICTURE: navy hero with live workforce numbers; directory cards with photo, specialty and verified badge;
+            a guided profile editor with a live preview of the directory card
+   COLOUR and TYPE: site palette, navy #0f2a4a with gold accent; one colour per professional group (avatars, chips)
+   LAYOUT: hero; tabs (Directory | My Profile); filters + card grid; workforce by district; editor with section nav and preview */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#121314);--card:light-dark(#fff,#1b1c1e);--ink:light-dark(#16181b,#eceae6);
+ --muted:light-dark(#5d6067,#a3a6ab);--line:light-dark(#e2ddd3,#2e3033);--l0:light-dark(#ebe7df,#2a2c2f);--l1:#f2c14e;--l2:#e8743b;--l3:#b8231f;
+ --ok:light-dark(#1e7d45,#6fd39a);--oksoft:light-dark(#e3f3e9,#173326);--warn:light-dark(#fbe7ea,#3a1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+h1{font-size:clamp(30px,4.4vw,42px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:62ch}
+.urgent{display:flex;gap:14px;align-items:flex-start;background:var(--warn);border-left:5px solid var(--l3);border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 18px}
+.urgent b{font-size:18px}.urgent a{color:inherit;font-weight:800;white-space:nowrap}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:14px}
+.step .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;margin-right:8px;vertical-align:2px}
+.hint{color:var(--muted);font-size:15px;margin:2px 0 10px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
+label.f .opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input:not([type]),input[type=password],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+textarea{min-height:90px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.choice{position:relative;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg);min-height:56px;line-height:1.35}
+.choice input{margin-top:3px;width:20px;height:20px;accent-color:var(--l3);flex:none}
+.choice:has(input:checked){border-color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--ink)}
+.choice small{display:block;color:var(--muted);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px}.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--l3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--l3);border-color:var(--l3);color:#fff}.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+.err{color:var(--l3);font-size:14px;font-weight:600;margin-top:4px;display:none}
+.invalid+.err,.invalid~.err{display:block}
+.invalid{border-color:var(--l3)!important}
+.done{background:var(--oksoft);border:1px solid var(--ok);border-radius:16px;padding:20px;margin-top:16px}
+.done .ref{font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;margin:4px 0 10px}
+.status{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px}
+.status.sent{background:var(--oksoft);color:var(--ok)}.status.saved{background:var(--l1);color:#2a1d00}
+.mode{font-size:14px;color:var(--muted);margin:10px 0 0}
+table.mine{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+table.mine th,table.mine td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.mine th{font-size:13px;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 16px;min-height:46px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.privacy{font-size:14px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+table.wk{width:100%;border-collapse:collapse}table.wk td,table.wk th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.wk input{min-height:42px;max-width:110px}
+.notify{background:var(--warn);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px;display:none}
+footer.copy{max-width:820px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size:14px;color:var(--muted)}
+@media print{.sitenav,.actions,.tabs{display:none}}
+.gps{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--muted)}
+.gps i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--muted);position:relative}
+.gps i:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
+.gps.ok{background:var(--oksoft);border-color:var(--ok);color:var(--ink)}.gps.ok i{background:var(--ok)}.gps.ok i:after{background:var(--oksoft)}
+.gps.pending i{animation:gp 1s ease-in-out infinite alternate}@keyframes gp{to{opacity:.3}}
+.gps button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.gps.pending i{animation:none}}
+.page{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px;align-items:start}
+.page>.wrap{max-width:none;margin:0;padding-left:0;padding-right:0}
+.side{position:sticky;top:76px;padding:24px 0 48px;display:grid;gap:14px}
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,1fr);gap:0}.side{position:static;padding-top:0}}
+.sbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.sbox h2{font-size:17px;margin:0 0 10px}
+.sbox ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:10px}
+.sbox ol li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14.5px;line-height:1.4}
+.sbox ol li:before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px}
+.sbox ol li b{display:block}
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sos a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px;border-radius:12px;background:var(--l3);color:#fff;text-decoration:none;font-weight:800;font-size:26px;line-height:1}
+.sos a small{font-size:12px;font-weight:600;margin-top:5px;opacity:.9}
+.sos a.alt{background:#0f2a4a}
+.sbox .tl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px;font-size:14.5px}
+.sbox .tl li{padding-left:22px;position:relative;line-height:1.4}.sbox .tl li:before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.sbox .lk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:14.5px}
+.sbox dl{margin:0;display:grid;gap:9px}.sbox dt{font-weight:800;font-size:14.5px}.sbox dd{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.sbox .note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat3 div{background:var(--bg);border-radius:10px;padding:8px 4px}.stat3 b{display:block;font-size:24px;line-height:1.1}.stat3 span{font-size:12px;color:var(--muted)}
+.side.free{position:static}
+
+
+.sitenav{--nv:#0f2a4a;--nv2:#0b2140;--gold:#f2c14e;border-bottom:1px solid var(--nv2);background:linear-gradient(180deg,#123257,var(--nv));position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(6,20,40,.18)}
+.sitenav .in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-height:56px;position:relative}
+.sitenav .logo{font-weight:800;color:#fff;letter-spacing:.005em;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px;margin-right:auto}
+.sitenav .logo i{width:12px;height:12px;border-radius:50%;background:#e0362c;box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+.sitenav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.sitenav ul::-webkit-scrollbar{display:none}
+.sitenav li{flex:none}
+.sitenav a.m,.sitenav summary{display:block;padding:0 9px;line-height:44px;border-radius:8px;color:rgba(255,255,255,.8);text-decoration:none;white-space:nowrap;font-size:15px;cursor:pointer}
+.sitenav a.m:hover,.sitenav summary:hover{color:#fff;background:rgba(255,255,255,.1)}
+.sitenav a.m[data-nav=staff]{display:flex;align-items:center;gap:6px;color:#fff;border:1.5px solid rgba(255,255,255,.35);line-height:38px;margin:3px 0 3px 2px}
+.sitenav a.m[data-nav=staff]:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.sitenav a.m[data-nav=report]{background:#d0281f;color:#fff;font-weight:700;margin-left:4px}
+.sitenav a.m[data-nav=report]:hover{background:#b01f17;color:#fff}
+.sitenav a.m[data-nav=report][aria-current=page]{color:#fff;box-shadow:inset 0 -3px 0 #f2c14e}
+.sitenav a.m[aria-current=page],.sitenav details.on>summary{color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 var(--gold)}
+.sitenav details{position:static}.sitenav li details.hw-menu{position:static}
+.sitenav .dd.one{right:auto;max-width:calc(100vw - 32px);grid-template-columns:1fr;min-width:300px;margin-top:2px}
+.sitenav .dd.one a b{display:block;color:#fff;font-weight:700}.sitenav .dd.one a small{display:block;font-size:13px;color:rgba(255,255,255,.65);margin-top:1px}.sitenav summary{list-style:none}.sitenav summary::-webkit-details-marker{display:none}
+.sitenav summary:after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px}
+.sitenav details[open] summary:after{transform:rotate(-135deg);margin-bottom:-1px}
+.sitenav .dd{position:absolute;right:max(4vw,16px);top:100%;margin-top:6px;background:linear-gradient(180deg,#123257,var(--nv));border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 18px 40px rgba(6,20,40,.35);padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:min(460px,calc(100vw - 32px))}
+.sitenav .dd a{display:block;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.88);text-decoration:none;font-size:15px;line-height:1.3}
+.sitenav .dd a:hover{background:rgba(255,255,255,.1);color:#fff}
+.sitenav .dd a[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.sitenav .dd a[aria-current=page]{font-weight:700}
+.sitenav .dd .ebo{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);margin-top:4px}
+.sitenav .dd .all{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);border-radius:0 0 8px 8px;margin-top:4px;color:var(--gold)}
+.sitenav a:focus-visible,.sitenav summary:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+@media(max-width:760px){.sitenav .in{padding-bottom:4px}.sitenav ul{flex-basis:100%;margin:0 -6px;order:3}.sitenav .dd{left:16px;right:auto}}
+
+body{padding-bottom:76px}
+.tipfab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;padding:0 18px 0 12px;min-height:50px;border-radius:999px;border:0;background:#1e7d45;color:#fff;font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.tipfab:hover{background:#17663a}.tipfab:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+.tipfab .hb{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;animation:tf-beat 2.4s ease-in-out infinite}
+.tipfab:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(30,125,69,.5);animation:tf-ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes tf-beat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.16)}}
+@keyframes tf-ring{0%{box-shadow:0 0 0 0 rgba(30,125,69,.45)}70%,100%{box-shadow:0 0 0 14px rgba(30,125,69,0)}}
+.tipteaser{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:76px;z-index:40;max-width:min(300px,calc(100vw - 32px));background:var(--card,#fff);color:var(--ink,#16181b);border:1px solid var(--line,#e2ddd3);border-radius:14px;padding:12px 36px 12px 14px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.18);transform:translateY(12px);opacity:0;transition:.35s;pointer-events:none;cursor:pointer}
+.tipteaser.show{transform:none;opacity:1;pointer-events:auto}
+.tipteaser b{display:block;color:#1e7d45;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.tipteaser:after{content:"";position:absolute;right:34px;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid var(--line,#e2ddd3);border-bottom:1px solid var(--line,#e2ddd3);transform:rotate(45deg)}
+.tipteaser .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:none;color:var(--muted,#5d6067);font-size:18px;cursor:pointer;border-radius:6px}
+dialog.tips{border:0;padding:0;border-radius:20px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card,#fff);color:var(--ink,#16181b);box-shadow:0 30px 80px rgba(0,0,0,.35);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto}
+dialog.tips::backdrop{background:rgba(10,12,14,.55);backdrop-filter:blur(2px)}
+dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes tp-in{from{transform:translateY(24px) scale(.97);opacity:0}}
+.tips .hd{display:flex;align-items:center;gap:10px;padding:18px 20px 6px}
+.tips .hd h2{margin:0;font-size:22px;flex:1}
+.tips .close{width:40px;height:40px;border-radius:10px;border:1px solid var(--line,#e2ddd3);background:none;color:inherit;font-size:22px;cursor:pointer}
+.tips .tpchips{display:flex;gap:6px;overflow-x:auto;padding:8px 20px 4px;scrollbar-width:none}
+.tips .tpchips::-webkit-scrollbar{display:none}
+.tips .tpchips button{flex:none;border:1.5px solid var(--line,#e2ddd3);background:none;color:inherit;border-radius:999px;padding:0 13px;min-height:36px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.tips .tpchips button[aria-pressed=true]{background:#1e7d45;border-color:#1e7d45;color:#fff}
+.tips .tpstage{position:relative;padding:10px 20px 0;min-height:250px}
+.tips .tpcard{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:start;animation:tp-card .45s cubic-bezier(.2,.8,.2,1)}
+.tips .tpcard.back{animation-name:tp-card-b}
+@keyframes tp-card{from{opacity:0;transform:translateX(40px)}}
+@keyframes tp-card-b{from{opacity:0;transform:translateX(-40px)}}
+.tips .tpart{width:132px;height:132px;border-radius:28px;background:radial-gradient(circle at 30% 25%,#e3f3e9,#c5e7d2);color:#14532d;display:grid;place-items:center;position:relative;overflow:hidden}
+.tips .tpart svg{width:96px;height:96px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;animation:tp-pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tp-pop{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.tips .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#1e7d45;margin-bottom:4px}
+.tips h3{font-size:22px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.tips .tpcard p{margin:0 0 12px;color:var(--ink,#16181b)}
+.tips .act{display:flex;gap:10px;align-items:flex-start;background:var(--warn,#fbe7ea);border-left:4px solid #b8231f;border-radius:0 10px 10px 0;padding:10px 12px;font-size:15px;font-weight:600}
+.tips .act:before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;background:#b8231f;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1}
+.tips .bar{height:4px;background:var(--line,#e2ddd3);border-radius:2px;margin:18px 20px 0;overflow:hidden}
+.tips .bar i{display:block;height:100%;width:0;background:#1e7d45}
+.tips .bar i.run{animation:tp-bar linear forwards}
+@keyframes tp-bar{to{width:100%}}
+.tips .ctl{display:flex;align-items:center;gap:8px;padding:12px 20px}
+.tips .ctl button,.tips .ctl a{min-height:44px;min-width:44px;border-radius:10px;border:1.5px solid var(--line,#e2ddd3);background:none;color:inherit;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;text-decoration:none}
+.tips .ctl .n{margin:0 auto;font-size:14px;color:var(--muted,#5d6067);font-variant-numeric:tabular-nums}
+.tips .ctl .wa{border-color:#1e7d45;color:#1e7d45}
+.tips .ft{border-top:1px solid var(--line,#e2ddd3);padding:12px 20px 16px;font-size:13px;color:var(--muted,#5d6067)}
+.tips .ft a{color:inherit;font-weight:700}
+/* icon animations */
+.a-mos{animation:a-mos 3s ease-in-out infinite}
+@keyframes a-mos{0%,100%{transform:translate(0,0)}25%{transform:translate(-10px,8px)}50%{transform:translate(-4px,-6px)}75%{transform:translate(-14px,2px)}}
+.a-net{animation:a-dash 6s linear infinite}@keyframes a-dash{to{stroke-dashoffset:-90}}
+.a-drop{animation:a-drop 2.2s ease-in infinite;transform-origin:48px 46px}
+@keyframes a-drop{0%{transform:translateY(-6px);opacity:.3}60%{transform:translateY(6px);opacity:1}100%{transform:translateY(6px);opacity:1}}
+.a-ripple{animation:a-rip 2.2s ease-out infinite;transform-origin:48px 72px}
+@keyframes a-rip{0%,55%{transform:scale(.4);opacity:0}70%{opacity:1}100%{transform:scale(1.2);opacity:0}}
+.a-bub{animation:a-bub 2.6s ease-in infinite;transform-box:fill-box;transform-origin:center}
+.a-bub.b2{animation-delay:.8s}.a-bub.b3{animation-delay:1.6s}
+@keyframes a-bub{0%{transform:translateY(10px) scale(.4);opacity:0}30%{opacity:1}100%{transform:translateY(-14px) scale(1.1);opacity:0}}
+.a-stir{animation:a-stir 1.6s ease-in-out infinite alternate;transform-origin:50px 58px}
+@keyframes a-stir{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.a-lid{animation:a-lid 3s ease-in-out infinite;transform-origin:24px 36px}
+@keyframes a-lid{0%,15%{transform:rotate(-24deg) translateY(-4px)}40%,100%{transform:none}}
+.a-rat{animation:a-rat 3s ease-in infinite}
+@keyframes a-rat{0%,35%{transform:none;opacity:1}90%,100%{transform:translateX(30px);opacity:0}}
+.a-ring{animation:a-ring 2s ease-in-out infinite;transform-origin:48px 46px}
+@keyframes a-ring{0%,50%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-7deg)}10%,20%,30%{transform:rotate(7deg)}}
+.a-wave{animation:a-wave 2s ease-out infinite}
+@keyframes a-wave{0%,100%{opacity:0}10%,30%{opacity:1}50%{opacity:0}}
+.a-check{stroke-dasharray:50;stroke-dashoffset:50;animation:a-check 2.8s ease-out infinite}
+@keyframes a-check{0%,15%{stroke-dashoffset:50}45%,100%{stroke-dashoffset:0}}
+.a-breathe{animation:a-br 3.6s ease-in-out infinite;transform-origin:48px 54px}
+@keyframes a-br{0%,100%{transform:scale(.92)}50%{transform:scale(1.06)}}
+.a-mercury{stroke-dasharray:28;animation:a-merc 2.6s ease-in-out infinite alternate}
+@keyframes a-merc{from{stroke-dashoffset:22}to{stroke-dashoffset:0;stroke:#b8231f}}
+.a-halo{animation:a-spin 14s linear infinite;transform-origin:48px 48px;opacity:.5}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@media(max-width:560px){.tips .tpcard{grid-template-columns:1fr}.tips .tpart{width:100%;height:120px}.tips .tpstage{min-height:0}.tipfab .lb{display:none}.tipfab{padding:0 10px}}
+@media print{.tipfab,.tipteaser{display:none!important}}
+@media(prefers-reduced-motion:reduce){.tipfab .hb,.tipfab:after,.tips svg *,.tips .tpart svg,dialog.tips[open],.tips .tpcard{animation:none!important}.tips .bar i.run{animation:none!important;width:0}.a-check{stroke-dashoffset:0}}
+
+footer.powered{max-width:1240px;margin:28px auto 0;padding:18px max(4vw,16px) 26px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;font-size:14px;color:var(--muted)}
+footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(--ink)}
+
+.wrap{max-width:1240px}
+[hidden]{display:none!important}
+:root{--nv:#0f2a4a;--gold:#c9a227}
+.hero{background:linear-gradient(135deg,#0f2a4a 0%,#173d66 100%);color:#fff;border-radius:22px;padding:clamp(22px,4vw,40px);margin:8px 0 18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+.hero .eyebrow{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.hero h1{font-size:clamp(30px,3.8vw,46px);line-height:1.08;margin:0 0 12px;color:#fff}
+.hero p{margin:0 0 18px;color:#d7e0ea;max-width:60ch}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px}
+.hb{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font:inherit;font-weight:800;cursor:pointer;border:0;text-decoration:none}
+.hb.g{background:var(--gold);color:#16181b}.hb.o{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.hb.g:hover{filter:brightness(1.07)}.hb.o:hover{background:rgba(255,255,255,.1)}
+.hk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hk div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 16px}
+.hk b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums;color:#fff}.hk span{font-size:13.5px;color:#c9d4e0}
+.hk div.wide{grid-column:1/-1;display:flex;align-items:center;gap:12px}.hk div.wide b{font-size:24px}
+.ptabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:0 0 18px}
+.ptabs button{border:0;background:none;font:inherit;font-size:17px;font-weight:800;padding:12px 18px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.ptabs button[aria-selected=true]{color:var(--nv);border-bottom-color:var(--gold)}
+:root[data-theme=dark] .ptabs button[aria-selected=true]{color:#fff}
+.flt{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(150px,1fr)) auto;gap:10px;align-items:center;margin-bottom:10px}
+@media(max-width:960px){.flt{grid-template-columns:1fr 1fr}.flt .q{grid-column:1/-1}}
+.flt select,.flt input{min-height:46px}
+.tog{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+.tog input{width:20px;height:20px;min-height:0;accent-color:var(--nv)}
+.rc{font-size:15px;color:var(--muted);margin:4px 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:box-shadow .15s,transform .15s}
+.pc:hover{box-shadow:0 8px 24px rgba(15,42,74,.12);transform:translateY(-2px)}
+.pc .top{display:flex;gap:12px;align-items:center}
+.av{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;overflow:hidden;background:var(--nv)}
+.av img{width:100%;height:100%;object-fit:cover}
+.av.lg{width:112px;height:112px;font-size:38px;border:4px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.pc h3{margin:0;font-size:17.5px;line-height:1.25}
+.pc .sp{font-size:14.5px;color:var(--muted);line-height:1.35}
+.vb{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#1e7d45;background:#e3f3e9;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.vb svg{width:12px;height:12px}
+.meta{display:grid;gap:4px;font-size:14px}.meta span{display:flex;gap:7px;align-items:flex-start}.meta svg{flex:none;width:15px;height:15px;margin-top:3px;stroke:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--bg);border:1px solid var(--line)}
+.chip.av-r{background:#fff4d6;border-color:#f0d58a;color:#7a5a00}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
+.wf{margin-top:26px}.wf h2{margin:0 0 4px}
+table.wt{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table.wt th,table.wt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.wt th:first-child,table.wt td:first-child{text-align:left}table.wt th{font-size:13px;color:var(--muted);background:var(--bg)}
+table.wt tr.tot td{font-weight:800}
+/* profile dialog */
+dialog.pd{border:0;border-radius:20px;padding:0;max-width:760px;width:calc(100% - 24px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.pd::backdrop{background:rgba(10,20,35,.55)}
+.pd .bn{background:linear-gradient(135deg,#0f2a4a,#173d66);height:92px;position:relative}
+.pd .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:22px;cursor:pointer}
+.pd .hd{position:relative;display:flex;gap:16px;align-items:flex-end;padding:0 24px;margin-top:-56px;flex-wrap:wrap}
+.pd .hd h2{margin:0 0 2px;font-size:24px}.pd .hd .sp{color:var(--muted)}
+.pd .bd{padding:16px 24px 24px;display:grid;gap:16px}
+.pd h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:10px}.tl li{border-left:3px solid var(--gold);padding-left:12px}
+.tl b{display:block}.tl small{color:var(--muted)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;font-size:15px}
+.contact{display:flex;flex-wrap:wrap;gap:8px}
+.contact a{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 14px;border-radius:10px;background:var(--nv);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+/* account */
+.acc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr);gap:16px;align-items:start}
+@media(max-width:1000px){.acc{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.box h2{margin:0 0 4px;font-size:22px}.box form{display:grid;gap:12px;margin-top:12px}
+.why{background:#0f2a4a;color:#fff;border-color:#0f2a4a}.why h2{color:#fff}.why ul{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;color:#d7e0ea}.why b{color:#fff}
+.pwm{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.pwm i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.rules{list-style:none;padding:0;margin:6px 0 0;font-size:13px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}.rules li:before{content:'○ '}.rules li.ok{color:var(--ok)}.rules li.ok:before{content:'✓ '}
+.msg{margin:0;font-size:15px}.msg.err{color:#9b1c1c;font-weight:600}.msg.good{color:var(--ok);font-weight:600}
+/* editor */
+.sbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 18px;margin-bottom:16px}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px}
+.st.draft{background:#eef1f5;color:#3d4a5c}.st.pending{background:#fff2dc;color:#8a5200}.st.verified{background:#e3f3e9;color:#1e7d45}.st.rejected{background:#fbe7ea;color:#9b1c1c}.st.suspended{background:#eee;color:#555}
+.prog{flex:1 1 200px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.prog .bar{flex:1;height:8px;background:var(--line);border-radius:6px;overflow:hidden}.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a227,#1e7d45);transition:width .3s}
+.sbar .sp1{flex:1}
+.lnk{background:none;border:0;font:inherit;font-weight:700;color:var(--nv);cursor:pointer;text-decoration:underline;padding:4px}
+:root[data-theme=dark] .lnk{color:#9cc3ff}
+.note{border-radius:12px;padding:12px 14px;margin:-4px 0 16px;font-size:15px}
+.note.warn{background:#fff2dc;color:#5b3a00}.note.bad{background:#fbe7ea;color:#7a1515}.note.ok{background:#e3f3e9;color:#14532d}
+.ed{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:18px;align-items:start}
+@media(max-width:1180px){.ed{grid-template-columns:minmax(0,1fr) 300px}.ed .snav{display:none}}
+@media(max-width:820px){.ed{grid-template-columns:minmax(0,1fr)}.ed .pv{order:-1}}
+.snav{position:sticky;top:76px;display:grid;gap:2px}
+.snav a{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.snav a:hover{background:var(--card)}.snav a i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:11px;font-style:normal;color:#fff}
+.snav a i.ok{background:#1e7d45;border-color:#1e7d45}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:14px;scroll-margin-top:76px}
+.sec h3{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:10px}.sec h3 .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--nv);color:#fff;font-size:14px}
+.sec .hint{margin:0 0 14px;font-size:14.5px;color:var(--muted)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.g3{display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px}
+@media(max-width:640px){.g2,.g3{grid-template-columns:1fr}}
+label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f small{font-weight:500;color:var(--muted)}
+.priv{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#7a5a00;background:#fff4d6;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.phrow{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.phrow .av{width:104px;height:104px;font-size:34px}
+.phrow .b{display:flex;gap:8px;flex-wrap:wrap}
+.sbtn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.sbtn:hover{border-color:var(--ink)}.sbtn.dk{background:var(--nv);border-color:var(--nv);color:#fff}.sbtn.rd{color:#9b1c1c}
+.rows{display:grid;gap:10px}
+.row{display:grid;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);position:relative}
+.row .rm{position:absolute;right:8px;top:8px;width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:18px;color:#9b1c1c}
+.row .g3,.row .g2{padding-right:36px}.row .g3{grid-template-columns:2fr 2fr 1fr}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:36px;padding:0 13px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--nv);border-color:var(--nv);color:#fff}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;margin-top:10px}
+.sw input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--nv)}.sw b{display:block}.sw small{color:var(--muted);font-size:14px}
+.cnt{font-size:13px;color:var(--muted);text-align:right}
+.actbar{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:12px 0;margin-top:6px}
+.actbar .msg{margin-right:auto}
+.pv{position:sticky;top:76px;display:grid;gap:12px}
+.pv h4{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pv .pc{cursor:default}.pv .pc:hover{transform:none;box-shadow:none}
+.danger{border-color:#f0c4c4}
+</style>
+<script src="../config.js"></script>
+</head>
+<body>
+<nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><details class="dis-menu"><summary>Diseases (19)</summary><div class="dd" role="menu"><a data-dis="malaria" href="../simulated/#malaria">Malaria</a><a data-dis="pneumonia" href="../simulated/#pneumonia">Pneumonia</a><a data-dis="diarrhoea" href="../simulated/#diarrhoea">Diarrhoeal Disease</a><a data-dis="tuberculosis" href="../simulated/#tuberculosis">Tuberculosis</a><a data-dis="typhoid" href="../simulated/#typhoid">Typhoid Fever</a><a data-dis="malnutrition" href="../simulated/#malnutrition">Severe Acute Malnutrition</a><a data-dis="diabetes" href="../simulated/#diabetes">Diabetes</a><a data-dis="hypertension" href="../simulated/#hypertension">Hypertension</a><a data-dis="hiv" href="../simulated/#hiv">HIV/AIDS</a><a data-dis="hepb" href="../simulated/#hepb">Hepatitis B</a><a data-dis="hepc" href="../simulated/#hepc">Hepatitis C</a><a data-dis="hepae" href="../simulated/#hepae">Acute Hepatitis (A and E)</a><a data-dis="cholera" href="../simulated/#cholera">Cholera</a><a data-dis="measles" href="../simulated/#measles">Measles</a><a data-dis="lassa" href="../simulated/#lassa">Lassa Fever</a><a data-dis="mpox" href="../simulated/#mpox">Mpox</a><a data-dis="meningitis" href="../simulated/#meningitis">Meningitis</a><a data-dis="yellowfever" href="../simulated/#yellowfever">Yellow Fever</a><a data-dis="emerging" href="../simulated/#emerging">Emerging Outbreaks</a><a class="ebo" data-dis="ebola-replay" href="../ebola-2014/">Ebola 2014–15 replay (real data)</a><a class="all" href="../#diseases">All diseases and how to add one →</a></div></details><ul><li><a class="m" data-nav="facilities" href="../facilities/">Health Centres</a></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><details class="hw-menu"><summary>Health Workers</summary><div class="dd one" role="menu"><a data-nav2="hw" href="../report-case/"><b>Report or confirm a case</b><small>Case, lab result and weekly forms</small></a><a data-nav2="pros" href="../professionals/"><b>Professionals Directory</b><small>Verified doctors, nurses, lab staff and more</small></a><a data-nav2="join" href="../professionals/#join"><b>Create your professional profile</b><small>Register, sign in and update your details</small></a></div></details></li><li><a class="m" data-nav="staff" href="../staff/"><svg width="13" height="14" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="2" y="9.5" width="16" height="11" rx="2.5"/><path d="M5.5 9.5V6.5a4.5 4.5 0 0 1 9 0v3"/></svg>Staff Inbox</a></li><li><a class="m" data-nav="partners" href="../partners/">Partners</a></li><li><a class="m" data-nav="report" href="../report/">Report a Concern</a></li></ul></div></nav><button type="button" class="tipfab" id="tipfab" aria-haspopup="dialog" aria-controls="tipsdlg"><span class="hb"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-8-5.3-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.7 12 21 12 21z"/></svg></span><span class="lb">Health Tips</span></button><div class="tipteaser" id="tipteaser" role="status"><b>Health tip</b><span></span><button type="button" class="x" aria-label="Dismiss tip">×</button></div><dialog class="tips" id="tipsdlg" aria-labelledby="tipsttl"><div class="hd"><h2 id="tipsttl">Stay Safe: Health Tips</h2><button type="button" class="close" aria-label="Close">×</button></div><div class="tpchips" role="group" aria-label="Choose a disease"></div><div class="tpstage" aria-live="polite"></div><div class="bar" aria-hidden="true"><i></i></div><div class="ctl"><button type="button" data-k="prev" aria-label="Previous tip">←</button><button type="button" data-k="play" aria-label="Pause slideshow">❚❚</button><button type="button" data-k="next" aria-label="Next tip">→</button><span class="n"></span><a class="wa" target="_blank" rel="noopener">Share</a></div><div class="ft">General health information, not medical advice. Follow guidance from the Ministry of Health and your health worker. Public health hotline <a href="tel:117">117</a> · Emergencies <a href="tel:112">112</a>.</div></dialog>
+<main class="wrap">
+ <section class="hero">
+  <div>
+   <span class="eyebrow">Sierra Leone health workforce</span>
+   <h1>Health Professionals Directory</h1>
+   <p>A verified register of the doctors, nurses, midwives, Community Health Officers, laboratory staff, pharmacists and other professionals who keep Sierra Leone healthy. Find specialists by district and skill, or create your professional profile.</p>
+   <div class="acts"><button class="hb g" type="button" data-tab="me" data-go="reg">Create your profile</button><button class="hb o" type="button" data-tab="me" data-go="login">Sign in</button><button class="hb o" type="button" data-tab="dir">Browse the directory</button></div>
+  </div>
+  <div class="hk" id="kpis">
+   <div><b id="kTot">–</b><span>verified professionals</span></div>
+   <div><b id="kDoc">–</b><span>doctors and dentists</span></div>
+   <div><b id="kNur">–</b><span>nurses and midwives</span></div>
+   <div><b id="kLab">–</b><span>laboratory and diagnostics</span></div>
+   <div class="wide"><b id="kAv">–</b><span>available for outbreak response, across <b id="kDist" style="display:inline;font-size:inherit">–</b> districts</span></div>
+  </div>
+ </section>
+
+ <div class="ptabs" role="tablist"><button type="button" role="tab" data-tab="dir" aria-selected="true">Directory</button><button type="button" role="tab" data-tab="me" aria-selected="false" id="meTab">My Profile</button></div>
+
+ <!-- ================= DIRECTORY ================= -->
+ <section id="t-dir">
+  <div class="flt">
+   <input class="q" type="search" id="fq" placeholder="Search name, specialty, facility or skill" aria-label="Search">
+   <select id="fp" aria-label="Profession"><option value="">All professions</option></select>
+   <select id="fd" aria-label="District"><option value="">All districts</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select>
+   <select id="fl" aria-label="Language"><option value="">Any language</option></select>
+   <label class="tog"><input type="checkbox" id="fa"> Available for response</label>
+  </div>
+  <p class="rc" id="rc" role="status">Loading the directory…</p>
+  <div class="cards" id="cards"></div>
+  <section class="wf">
+   <h2>Verified Professionals by District</h2>
+   <p class="small muted" style="margin:0 0 10px">Counts of verified profiles in this directory, not the full national workforce. Use it to see where specialists are registered and where gaps are.</p>
+   <div class="scroll"><table class="wt" id="wt"></table></div>
+  </section>
+ </section>
+
+ <!-- ================= MY PROFILE ================= -->
+ <section id="t-me" hidden>
+  <div id="signedOut" class="acc">
+   <div class="box" id="boxLogin">
+    <h2>Sign in</h2><p class="small muted" style="margin:0">Welcome back. Sign in to update your profile.</p>
+    <form id="fLogin" autocomplete="on">
+     <div><label class="f" for="lEmail">Email</label><input type="email" id="lEmail" autocomplete="username" required></div>
+     <div><label class="f" for="lPw">Password</label><input type="password" id="lPw" autocomplete="current-password" required></div>
+     <button class="btn dark" type="submit">Sign in</button>
+     <p class="msg" id="lMsg" role="status"></p>
+    </form>
+   </div>
+   <div class="box" id="boxReg">
+    <h2>Create your account</h2><p class="small muted" style="margin:0">Takes a minute. You can complete your profile after.</p>
+    <form id="fReg">
+     <div><label class="f" for="rName">Full name</label><input id="rName" autocomplete="name" required placeholder="e.g. Aminata Kamara"></div>
+     <div class="g2"><div><label class="f" for="rEmail">Email</label><input type="email" id="rEmail" autocomplete="email" required></div>
+      <div><label class="f" for="rPhone">Phone <small>(optional)</small></label><input type="tel" id="rPhone" autocomplete="tel" placeholder="076 123456"></div></div>
+     <div><label class="f" for="rPw">Password</label><input type="password" id="rPw" autocomplete="new-password" required><div class="pwm"><i id="rMeter"></i></div>
+      <ul class="rules" id="rRules"><li data-r="len">12 or more characters</li><li data-r="mix">3 of: a-z, A-Z, 0-9, symbol</li><li data-r="rep">No character 4 times in a row</li><li data-r="pers">Not your name or email</li></ul></div>
+     <div><label class="f" for="rPw2">Type the password again</label><input type="password" id="rPw2" autocomplete="new-password" required></div>
+     <label class="tog" style="white-space:normal;font-weight:500;align-items:flex-start"><input type="checkbox" id="rAgree" style="margin-top:3px"> I am a health professional, and I agree that the System Admin may check my registration with my professional council.</label>
+     <button class="btn dark" type="submit">Create account</button>
+     <p class="msg" id="rMsg" role="status"></p>
+    </form>
+   </div>
+   <div class="box why">
+    <h2>Why join?</h2>
+    <ul>
+     <li><b>Be found.</b> District health teams and partners can find verified specialists quickly, especially during outbreaks.</li>
+     <li><b>Verified badge.</b> Your licence is checked against your council's register before your profile goes public.</li>
+     <li><b>Your choice.</b> You decide whether to appear publicly and whether to show your phone or email. Your home address is never shown.</li>
+     <li><b>Always current.</b> Update your workplace, skills and experience at any time.</li>
+    </ul>
+   </div>
+  </div>
+
+  <div id="signedIn" hidden>
+   <div class="sbar">
+    <span class="av" id="sbAv" style="width:44px;height:44px;font-size:16px"></span>
+    <div><b id="sbName"></b><br><span class="small muted" id="sbEmail"></span></div>
+    <span class="st" id="sbSt"></span>
+    <div class="prog"><span id="sbPct">0%</span><div class="bar"><i id="sbBar"></i></div><span>complete</span></div>
+    <button class="lnk" type="button" id="bPw">Change password</button><button class="lnk" type="button" id="bOut">Sign out</button>
+   </div>
+   <div class="note" id="stNote" hidden></div>
+   <div class="ed">
+    <nav class="snav" aria-label="Profile sections" id="snav"></nav>
+    <form id="fProf" novalidate>
+     <section class="sec" id="s1"><h3><span class="n">1</span>Photo and Personal Details</h3><p class="hint">A clear, recent head-and-shoulders photo helps colleagues recognise you.</p>
+      <div class="phrow"><span class="av" id="phAv"></span><div><div class="b"><label class="sbtn dk" for="phFile">Upload photo</label><button class="sbtn rd" type="button" id="phDel" hidden>Remove</button></div>
+       <input type="file" id="phFile" accept="image/jpeg,image/png,image/webp" hidden><p class="small muted" style="margin:6px 0 0">JPEG or PNG. It is cropped to a square and resized on your phone before upload.</p><p class="msg" id="phMsg"></p></div></div>
+      <div class="g3"><div><label class="f" for="pTitle">Title</label><select id="pTitle" data-k="title"><option value=""></option></select></div>
+       <div><label class="f" for="pName">Full name</label><input id="pName" data-k="name" autocomplete="name"></div>
+       <div><label class="f" for="pGender">Gender <small>(optional)</small></label><select id="pGender" data-k="gender"><option value="">Prefer not to say</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option></select></div></div>
+      <div class="g2" style="margin-top:12px"><div><label class="f" for="pPhone">Phone</label><input type="tel" id="pPhone" data-k="phone"></div>
+       <div><label class="f">Email</label><input id="pEmail" disabled></div></div>
+      <div style="margin-top:12px"><label class="f" for="pAddr">Home address <span class="priv">🔒 Private</span></label><textarea id="pAddr" data-k="address" rows="2" placeholder="House, street, town" style="min-height:60px"></textarea><p class="small muted" style="margin:4px 0 0">Only the System Admin can see this. It is never shown in the directory.</p></div>
+      <label class="sw"><input type="checkbox" data-k="show_phone"><span><b>Show my phone number in the directory</b><small>So health teams can call you directly.</small></span></label>
+      <label class="sw"><input type="checkbox" data-k="show_email"><span><b>Show my email in the directory</b></span></label>
+     </section>
+
+     <section class="sec" id="s2"><h3><span class="n">2</span>Profession and Licence</h3><p class="hint">Your licence details are checked with your council before your profile is verified. Your registration number is not shown publicly.</p>
+      <div class="g2"><div><label class="f" for="pProf">Profession</label><select id="pProf" data-k="profession"><option value="">Choose your profession…</option></select></div>
+       <div><label class="f" for="pSpec">Specialty / cadre</label><select id="pSpec" data-k="specialty"><option value="">Choose profession first</option></select></div></div>
+      <div id="spOther" hidden style="margin-top:12px"><label class="f" for="pSpecO">Your specialty</label><input id="pSpecO" data-k="specialty_other" maxlength="80"></div>
+      <div class="g2" style="margin-top:12px"><div><label class="f" for="pReg">Registering council</label><select id="pReg" data-k="regulator"><option value="">Choose…</option></select></div>
+       <div><label class="f" for="pNum">Registration (licence) number</label><input id="pNum" data-k="reg_number" maxlength="40" autocomplete="off"></div></div>
+      <div class="g2" style="margin-top:12px"><div><label class="f" for="pExp">Licence valid until <small>(month)</small></label><input type="month" id="pExp" data-k="licence_expiry" style="min-height:48px;width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink)"></div>
+       <div><label class="f" for="pYears">Years of professional experience</label><input type="number" id="pYears" data-k="years" min="0" max="60"></div></div>
+     </section>
+
+     <section class="sec" id="s3"><h3><span class="n">3</span>Workplace and District</h3><p class="hint">Where you work now. Choose your district first to search its health facilities.</p>
+      <div class="g2"><div><label class="f" for="pDist">District assigned to</label><select id="pDist" data-k="district"><option value="">Choose…</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div>
+       <div><label class="f" for="pFac">Health facility / workplace</label><input id="pFac" data-k="facility" list="facList" placeholder="Start typing the facility name" autocomplete="off"><datalist id="facList"></datalist></div></div>
+      <div class="g3" style="margin-top:12px;grid-template-columns:2fr 1.4fr 1fr"><div><label class="f" for="pPos">Job title / position</label><input id="pPos" data-k="position" maxlength="100" placeholder="e.g. Medical Officer, Matron, Lab In-charge"></div>
+       <div><label class="f" for="pEmp">Employer</label><select id="pEmp" data-k="employer"><option value="">Choose…</option></select></div>
+       <div><label class="f" for="pEmt">Employment</label><select id="pEmt" data-k="employment"><option value="">Choose…</option></select></div></div>
+     </section>
+
+     <section class="sec" id="s4"><h3><span class="n">4</span>Qualifications</h3><p class="hint">Degrees, diplomas and certificates, most recent first.</p>
+      <div class="rows" id="qRows"></div><button class="sbtn" type="button" id="qAdd" style="margin-top:10px">+ Add qualification</button>
+     </section>
+
+     <section class="sec" id="s5"><h3><span class="n">5</span>Work Experience</h3><p class="hint">Your main posts and deployments, including outbreak responses.</p>
+      <div class="rows" id="xRows"></div><button class="sbtn" type="button" id="xAdd" style="margin-top:10px">+ Add experience</button>
+     </section>
+
+     <section class="sec" id="s6"><h3><span class="n">6</span>Skills and Languages</h3><p class="hint">Choose up to 20 skills. These help response teams find the right people.</p>
+      <div class="pick" id="skPick"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;max-width:460px"><input id="skNew" placeholder="Add another skill" maxlength="50"><button class="sbtn" type="button" id="skAdd">Add</button></div>
+      <h4 style="margin:18px 0 8px;font-size:15px">Languages you speak</h4><div class="pick" id="lgPick"></div>
+     </section>
+
+     <section class="sec" id="s7"><h3><span class="n">7</span>About You and Visibility</h3>
+      <label class="f" for="pBio">Professional summary</label><textarea id="pBio" data-k="bio" rows="4" maxlength="700" placeholder="A few lines on your work, interests and what you can help with."></textarea><div class="cnt"><span id="bioN">0</span>/700</div>
+      <label class="sw"><input type="checkbox" data-k="available"><span><b>Available for outbreak response</b><small>Willing to be contacted for deployment during outbreaks and emergencies.</small></span></label>
+      <label class="sw"><input type="checkbox" data-k="listed"><span><b>Show my profile in the public directory</b><small>Only after it is verified. You can switch this off at any time.</small></span></label>
+      <label class="sw"><input type="checkbox" data-k="consent"><span><b>I declare that this information is true and complete</b><small>Giving false information about qualifications or licence status may be reported to your council.</small></span></label>
+     </section>
+
+     <div class="actbar"><p class="msg" id="pMsg" role="status"></p><button class="btn" type="button" id="bSave">Save draft</button><button class="btn dark" type="button" id="bSubmit">Save and send for verification</button></div>
+
+     <section class="sec danger" id="sAcc">
+      <h3>Account</h3>
+      <div id="pwBox" hidden><div class="g3" style="grid-template-columns:1fr 1fr 1fr"><div><label class="f" for="cCur">Current password</label><input type="password" id="cCur" autocomplete="current-password"></div>
+       <div><label class="f" for="cPw">New password</label><input type="password" id="cPw" autocomplete="new-password"><div class="pwm"><i id="cMeter"></i></div></div>
+       <div><label class="f" for="cPw2">Again</label><input type="password" id="cPw2" autocomplete="new-password"></div></div>
+       <ul class="rules" id="cRules"><li data-r="len">12 or more characters</li><li data-r="mix">3 of: a-z, A-Z, 0-9, symbol</li><li data-r="rep">No character 4 times in a row</li><li data-r="pers">Not your name or email</li></ul>
+       <div style="display:flex;gap:8px;margin-top:10px"><button class="sbtn dk" type="button" id="cSave">Save new password</button><p class="msg" id="cMsg"></p></div></div>
+      <p class="small muted" style="margin:10px 0 8px">Deleting your account removes your profile and photo for good.</p>
+      <button class="sbtn rd" type="button" id="bDel">Delete my account</button>
+     </section>
+    </form>
+    <aside class="pv"><h4>Directory preview</h4><div id="pvCard"></div><p class="small muted" style="margin:0">This is how your card appears once verified and listed. Click a card in the directory to see the full profile.</p></aside>
+   </div>
+  </div>
+ </section>
+
+ <dialog class="pd" id="dlg" aria-labelledby="dName"></dialog>
+ <p class="small muted" style="margin-top:22px">Profiles are written by the professionals themselves and checked by the System Admin against the registering council. Always confirm current licence status with the council for formal employment. Not an official Ministry of Health and Sanitation register.</p>
+</main>
+<footer class="copy powered"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><span>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar · All rights reserved</span></footer>
+<script>/* Shared form logic: offline-first storage, optional API submission, export and sharing.
+   Reports are kept on this device until a Radar API is configured in ../config.js (window.RADAR_API). */
+const RADAR = (() => {
+  const KEY = 'radar.reports.v1';
+  const api = (window.RADAR_API || '').replace(/\/$/, '');
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return memory; } };
+  let memory = [];
+  const save = list => { memory = list; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  const ref = prefix => {
+    const d = new Date(), y = String(d.getFullYear()).slice(2), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+    return `${prefix}-${y}${m}${day}-${r}`;
+  };
+  /* GPS: captured automatically (the browser asks once for permission); attached to health reports, never to partner enquiries */
+  const geo = { pos: null, state: 'idle', optOut: false, wait: null, ui: [] };
+  const geoText = () => geo.optOut ? '<span>Location removed from this report.</span> <button type="button" data-g="add">Add it back</button>'
+    : geo.state === 'ok' ? `<span><b>Location attached</b> (accurate to about ${geo.pos.acc} m) to help the response team find the area.</span> <button type="button" data-g="rm">Remove</button>`
+    : geo.state === 'pending' ? '<span>Finding your location…</span>'
+    : geo.state === 'denied' ? '<span>Location not shared. That is fine: describe the place in the form.</span> <button type="button" data-g="retry">Try again</button>'
+    : geo.state === 'none' ? '<span>Location is not available on this device. Describe the place in the form.</span>'
+    : '<span>Your location will be attached automatically when you start, to help the response team find the area. Your phone will ask permission once.</span>';
+  const geoPaint = () => geo.ui.forEach(u => { u.className = 'gps ' + (geo.optOut ? 'off' : geo.state); u.innerHTML = '<i aria-hidden="true"></i><div>' + geoText() + '</div>'; });
+  function locate() {
+    if (geo.state === 'ok' || geo.state === 'pending') return geo.wait;
+    if (!('geolocation' in navigator) || !window.isSecureContext) { geo.state = 'none'; geoPaint(); return Promise.resolve(); }
+    geo.state = 'pending'; geoPaint();
+    // precise fix: keep listening (GPS improves over a few seconds) until accurate to ~30 m, or 15 s, then keep the best
+    geo.wait = new Promise(res => {
+      let best = null, done = false, id = null;
+      const finish = () => { if (done) return; done = true; if (id != null) navigator.geolocation.clearWatch(id);
+        if (best) { geo.pos = best; geo.state = 'ok'; } geoPaint(); res(); document.dispatchEvent(new CustomEvent('radar:gps')); };
+      id = navigator.geolocation.watchPosition(p => {
+        const fix = { lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy),
+                      at: new Date(p.timestamp).toISOString(), source: 'device' };
+        if (!best || fix.acc < best.acc) { best = fix; geo.pos = fix; geo.state = 'ok'; geoPaint(); document.dispatchEvent(new CustomEvent('radar:gps')); }
+        if (fix.acc <= 30) finish();
+      }, err => { if (!best) geo.state = err.code === 1 ? 'denied' : 'none'; finish(); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+      setTimeout(finish, 15000);
+    });
+    return geo.wait;
+  }
+  function gpsAttach(form) {
+    const u = document.createElement('div'); u.setAttribute('role', 'status'); geo.ui.push(u);
+    const act = form.querySelector('.actions'); act ? act.before(u) : form.append(u);
+    u.addEventListener('click', e => { const g = e.target.dataset && e.target.dataset.g; if (!g) return;
+      if (g === 'rm') geo.optOut = true; else if (g === 'add') geo.optOut = false; else { geo.state = 'idle'; locate(); } geoPaint(); });
+    const go = () => { locate(); form.removeEventListener('focusin', go); form.removeEventListener('pointerdown', go); };
+    form.addEventListener('focusin', go); form.addEventListener('pointerdown', go);
+    geoPaint();
+    // permission already given earlier: fetch straight away, nothing to tap
+    navigator.permissions?.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') locate(); }).catch(() => {});
+  }
+  async function withGps(kind, data) {
+    if (kind === 'partner' || geo.optOut || !geo.ui.length) return data;
+    if (geo.state === 'pending') await Promise.race([geo.wait, new Promise(r => setTimeout(r, 4000))]);
+    return geo.state === 'ok' && !geo.optOut ? { ...data, gps: { ...geo.pos } } : data;
+  }
+  // logged in to the app on this phone: reports are linked to the account
+  const authToken = () => { try { return (JSON.parse(sessionStorage.getItem('radar.app.auth') || 'null') || {}).token || ''; } catch (e) { return ''; } };
+  const hdrs = () => { const t = authToken(); return t ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t } : { 'Content-Type': 'application/json' }; };
+  async function submit(kind, data) {
+    data = await withGps(kind, data);
+    const rec = { ref: ref({ community: 'CR', weekly: 'WK', confirm: 'VF', partner: 'PT' }[kind] || 'HC'),
+                  kind, data, created: new Date().toISOString(), status: 'saved' };
+    if (api && navigator.onLine !== false) {
+      try {
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
+                                                     body: JSON.stringify({ ref: rec.ref, kind, data }) });
+        if (r.ok) rec.status = 'sent';
+      } catch (e) { /* stays saved, retried later */ }
+    }
+    save([rec, ...load()]);
+    return rec;
+  }
+  async function retry() {
+    if (!api) return 0;
+    const list = load(); let n = 0;
+    for (const rec of list.filter(r => r.status === 'saved')) {
+      try {
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
+                                                     body: JSON.stringify({ ref: rec.ref, kind: rec.kind, data: rec.data }) });
+        if (r.ok) { rec.status = 'sent'; n++; }
+      } catch (e) { break; }
+    }
+    save(list); return n;
+  }
+  const flat = (o, p = '') => Object.entries(o).reduce((a, [k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.assign(a, flat(v, p + k + '.')) : (a[p + k] = Array.isArray(v) ? v.join('; ') : v), a), {});
+  function csv(list) {
+    const rows = list.map(r => { const { ref, kind, created, status, data, ...extra } = r; return { ref, kind, created, status, ...flat(data), ...extra }; });
+    const cols = [...new Set(rows.flatMap(Object.keys))];
+    const q = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+  }
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Health facilities (MoHS / GRID3 national list): loaded once, used offline for nearest-facility distances */
+  let facP = null;
+  const facilities = (base = '../') => facP || (facP = fetch(base + 'facilities.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); return d; }));
+  const kmBetween = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, x))); };
+  function nearest(list, lat, lon, k = 1, test = null) {
+    const best = [];
+    for (const f of list) { if (test && !test(f)) continue; const d = kmBetween(lat, lon, f.lat, f.lon);
+      if (best.length < k || d < best[best.length - 1].km) { best.push({ f, km: d }); best.sort((a, b) => a.km - b.km); if (best.length > k) best.pop(); } }
+    return best;
+  }
+  // rough travel times: straight line x1.3 for roads and paths; walking 4.5 km/h, motorbike 25 km/h
+  const travel = km => { const w = km * 1.3 / 4.5 * 60, m = km * 1.3 / 25 * 60, t = v => v < 60 ? Math.max(1, Math.round(v / 5) * 5 || 1) + ' min' : (v / 60).toFixed(v < 600 ? 1 : 0) + ' h';
+    return { walk: t(w), moto: t(m) }; };
+  const kmTxt = km => km < 1 ? Math.round(km * 1000 / 10) * 10 + ' m' : (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km';
+  return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo, facilities, nearest, kmBetween, travel, kmTxt, locate: () => { if (geo.state === 'ok' && geo.pos && Date.now() - Date.parse(geo.pos.at) > 600000) geo.state = 'idle'; return locate(); } };
+})();
+</script>
+<script>
+const L = {"regulators":{"mdcsl":"Medical and Dental Council of Sierra Leone","slnmc":"Sierra Leone Nursing and Midwifery Council","pbsl":"Pharmacy Board of Sierra Leone","ahpc":"Allied Health Professions Council","chpb":"Community Health Practitioners Board","foreign":"Registered outside Sierra Leone","none":"Not registered / not applicable"},"professions":[{"id":"doctor","label":"Medical Doctor","group":"Doctors and dentists","regulator":"mdcsl","specialties":["General Practice / Medical Officer","Family Medicine","Internal Medicine","Paediatrics","Obstetrics and Gynaecology","General Surgery","Orthopaedics and Trauma","Anaesthesia and Critical Care","Emergency Medicine","Psychiatry","Public Health and Epidemiology","Infectious Diseases","Cardiology","Nephrology","Neurology","Oncology","Radiology","Pathology","Ophthalmology","Ear, Nose and Throat (ENT)","Dermatology","Urology","Neurosurgery","Plastic and Reconstructive Surgery"]},{"id":"dentist","label":"Dentist","group":"Doctors and dentists","regulator":"mdcsl","specialties":["General Dentistry","Oral and Maxillofacial Surgery","Orthodontics","Paediatric Dentistry","Public Health Dentistry"]},{"id":"nurse","label":"Nurse","group":"Nursing and midwifery","regulator":"slnmc","specialties":["State Registered Nurse (SRN)","State Enrolled Community Health Nurse (SECHN)","Paediatric Nursing","Mental Health Nursing","Critical Care / ICU Nursing","Theatre / Perioperative Nursing","Emergency Nursing","Public Health / Community Nursing","Nurse Anaesthetist","Ophthalmic Nursing","Oncology Nursing","Infection Prevention and Control Nurse","Nurse Educator","Nursing Management"]},{"id":"midwife","label":"Midwife","group":"Nursing and midwifery","regulator":"slnmc","specialties":["Registered Midwife","Community Midwife","Emergency Obstetric and Newborn Care (EmONC)","Neonatal Care","Midwife Educator"]},{"id":"cho","label":"Community Health Officer","group":"Community health","regulator":"chpb","specialties":["Community Health Officer (CHO)","Surgical Assistant CHO","Anaesthetic CHO","Ophthalmic CHO","Dental CHO"]},{"id":"mch","label":"MCH Aide / Community Health Worker","group":"Community health","regulator":"none","specialties":["MCH Aide","Community Health Worker (CHW)","Vaccinator","Peripheral Health Unit staff"]},{"id":"lab","label":"Medical Laboratory Scientist / Technician","group":"Laboratory and diagnostics","regulator":"ahpc","specialties":["Medical Laboratory Scientist","Laboratory Technician","Laboratory Assistant","Microbiology","Haematology and Blood Transfusion","Clinical Chemistry","Parasitology (malaria microscopy)","Molecular Diagnostics (PCR / GeneXpert)","Virology","Histopathology","Laboratory Quality Management"]},{"id":"radiography","label":"Radiographer / Sonographer","group":"Laboratory and diagnostics","regulator":"ahpc","specialties":["Diagnostic Radiography (X-ray)","Ultrasound / Sonography","CT and MRI"]},{"id":"pharmacist","label":"Pharmacist","group":"Pharmacy","regulator":"pbsl","specialties":["Hospital Pharmacy","Community Pharmacy","Clinical Pharmacy","Supply Chain and Logistics","Regulatory Affairs","Pharmacovigilance"]},{"id":"pharmtech","label":"Pharmacy Technician / Dispenser","group":"Pharmacy","regulator":"pbsl","specialties":["Dispensing","Stores and Supply"]},{"id":"rehab","label":"Physiotherapist / Rehabilitation","group":"Allied health","regulator":"ahpc","specialties":["Physiotherapy","Occupational Therapy","Prosthetics and Orthotics","Speech and Language Therapy"]},{"id":"nutrition","label":"Nutritionist / Dietician","group":"Allied health","regulator":"ahpc","specialties":["Clinical Nutrition","Community Nutrition","Infant and Young Child Feeding"]},{"id":"biomed","label":"Biomedical Engineer / Technician","group":"Allied health","regulator":"ahpc","specialties":["Medical Equipment Maintenance","Clinical Engineering"]},{"id":"mental","label":"Psychologist / Mental Health Worker","group":"Allied health","regulator":"none","specialties":["Clinical Psychology","Counselling","Psychiatric Social Work","Mental Health and Psychosocial Support"]},{"id":"publichealth","label":"Public Health / Epidemiology","group":"Public health","regulator":"none","specialties":["Epidemiologist","Surveillance Officer","Disease Control Officer","Health Promotion / Risk Communication","Monitoring and Evaluation","Field Epidemiology (FETP)"]},{"id":"environmental","label":"Environmental Health Officer","group":"Public health","regulator":"none","specialties":["Environmental Health","Water, Sanitation and Hygiene (WASH)","Port Health","Food Safety"]},{"id":"healthinfo","label":"Health Information / Data","group":"Public health","regulator":"none","specialties":["Health Information Officer","DHIS2 / Data Manager","Medical Records"]},{"id":"manager","label":"Health Manager / Administrator","group":"Management","regulator":"none","specialties":["District Medical Officer","DHMT Member","Hospital Management","Programme Management"]},{"id":"other","label":"Other Health Professional","group":"Other","regulator":"none","specialties":[]}],"titles":["Dr","Prof","Mr","Mrs","Ms","Miss","Sr","Rev"],"employers":["Ministry of Health (government)","Faith-based / mission","NGO / international organisation","Private facility","Military / police","University / training institution","Self-employed","Other"],"employment":["Full-time","Part-time","Volunteer","Intern / house officer","Student","Retired"],"skills":["Outbreak investigation","IDSR surveillance","Contact tracing","Infection prevention and control (IPC)","Ebola / VHF case management","Cholera treatment","Lassa fever care","Emergency obstetric care (EmONC)","Neonatal resuscitation","Immunization","HIV care and ART","TB (DOTS)","Malaria case management","Malnutrition (CMAM)","Diabetes and hypertension care","Mental health and psychosocial support","Emergency and trauma care","Surgery","Anaesthesia","Ultrasound","Laboratory diagnostics","GeneXpert / PCR","Blood transfusion","Pharmacovigilance","Supply chain","DHIS2 / health data","Health promotion / risk communication","Research","Teaching and training","Leadership and management"],"languages":["English","Krio","Mende","Temne","Limba","Kono","Fula","Mandingo","Kissi","Sherbro","Loko","Susu","Yalunka","Koranko","Vai","French","Arabic"]};
+const $ = id => document.getElementById(id), esc = RADAR.esc, API = RADAR.api;
+const PROF = Object.fromEntries(L.professions.map(p => [p.id, p]));
+const GCOL = { 'Doctors and dentists': '#0f2a4a', 'Nursing and midwifery': '#1e7d45', 'Community health': '#b5541f', 'Laboratory and diagnostics': '#6b3fa0',
+  'Pharmacy': '#0f7c86', 'Allied health': '#a0527a', 'Public health': '#3d5a80', 'Management': '#5d6067', 'Other': '#5d6067' };
+const colOf = id => GCOL[(PROF[id] || {}).group] || '#5d6067';
+const initials = n => (n || '?').replace(/^(Dr|Prof|Mr|Mrs|Ms|Miss|Sr|Rev)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+const fullName = p => (p.title ? p.title + ' ' : '') + (p.name || '');
+const ICON = { pin: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  hosp: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 8v8M8 12h8"/></svg>',
+  brief: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>' };
+const avatar = (p, cls = '') => `<span class="av ${cls}" style="background:${colOf(p.profession)}">${p.photo ? `<img src="${esc(p.photo)}" alt="">` : esc(initials(p.name))}</span>`;
+const profLabel = id => (PROF[id] || {}).label || '';
+const optGroups = sel => { const groups = {}; for (const p of L.professions) (groups[p.group] ||= []).push(p);
+  sel.insertAdjacentHTML('beforeend', Object.entries(groups).map(([g, ps]) => `<optgroup label="${esc(g)}">${ps.map(p => `<option value="${p.id}">${esc(p.label)}</option>`).join('')}</optgroup>`).join('')); };
+optGroups($('fp')); optGroups($('pProf'));
+$('fl').insertAdjacentHTML('beforeend', L.languages.map(l => `<option>${esc(l)}</option>`).join(''));
+$('pTitle').insertAdjacentHTML('beforeend', L.titles.map(t => `<option>${t}</option>`).join(''));
+$('pReg').insertAdjacentHTML('beforeend', Object.entries(L.regulators).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''));
+$('pEmp').insertAdjacentHTML('beforeend', L.employers.map(t => `<option>${esc(t)}</option>`).join(''));
+$('pEmt').insertAdjacentHTML('beforeend', L.employment.map(t => `<option>${esc(t)}</option>`).join(''));
+
+/* ---------- tabs ---------- */
+function tab(t, go) {
+  document.querySelectorAll('.ptabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+  $('t-dir').hidden = t !== 'dir'; $('t-me').hidden = t !== 'me';
+  if (t === 'me' && !S) (go === 'reg' ? $('rName') : $('lEmail')).focus({ preventScroll: true });
+  if (go) document.querySelector('.ptabs').scrollIntoView({ behavior: 'smooth' });
+  history.replaceState(null, '', t === 'me' ? '#me' : location.pathname);
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab, b.dataset.go || (b.closest('.hero') ? 'dir' : ''))));
+
+/* ---------- directory ---------- */
+let DIR = [];
+const card = p => `<button class="pc" type="button" data-id="${p.id}">
+  <div class="top">${avatar(p)}<div><h3>${esc(fullName(p))}</h3><div class="sp">${esc(p.specialty || '')}${p.specialty ? ' · ' : ''}${esc(profLabel(p.profession))}</div></div></div>
+  <span class="vb">${ICON.tick} Verified</span>
+  <div class="meta">${p.facility ? `<span>${ICON.hosp}${esc(p.facility)}</span>` : ''}<span>${ICON.pin}${esc(p.district || 'District not set')}</span>${p.years ? `<span>${ICON.brief}${p.years} year${p.years === 1 ? '' : 's'} of experience</span>` : ''}</div>
+  <div class="chips">${p.available ? '<span class="chip av-r">Available for response</span>' : ''}${(p.languages || []).slice(0, 4).map(l => `<span class="chip">${esc(l)}</span>`).join('')}</div></button>`;
+function renderDir() {
+  const q = $('fq').value.trim().toLowerCase(), fp = $('fp').value, fd = $('fd').value, fl = $('fl').value, fa = $('fa').checked;
+  const list = DIR.filter(p => (!fp || p.profession === fp) && (!fd || p.district === fd) && (!fl || (p.languages || []).includes(fl)) && (!fa || p.available) &&
+    (!q || [p.name, p.specialty, profLabel(p.profession), p.facility, p.position, ...(p.skills || [])].join(' ').toLowerCase().includes(q)));
+  $('rc').textContent = DIR.length ? `${list.length} of ${DIR.length} verified professional${DIR.length === 1 ? '' : 's'}` : '';
+  $('cards').innerHTML = list.length ? list.map(card).join('') : `<div class="empty" style="grid-column:1/-1">${DIR.length ? 'No professionals match these filters.' : 'No verified profiles yet. Be among the first: <button class="lnk" type="button" data-tab="me" data-go="reg" onclick="tab(\'me\',\'reg\')">create your profile</button>.'}</div>`;
+}
+['fq', 'fp', 'fd', 'fl', 'fa'].forEach(id => $(id).addEventListener('input', renderDir));
+$('cards').addEventListener('click', e => { const c = e.target.closest('.pc'); if (c) openProfile(DIR.find(p => p.id === +c.dataset.id)); });
+function openProfile(p) {
+  if (!p) return;
+  const sec = (t, h) => h ? `<div><h4>${t}</h4>${h}</div>` : '';
+  const contact = [p.phone && `<a href="tel:${esc(p.phone.replace(/\s/g, ''))}">📞 ${esc(p.phone)}</a>`, p.email && `<a href="mailto:${esc(p.email)}">✉ ${esc(p.email)}</a>`].filter(Boolean).join('');
+  $('dlg').innerHTML = `<div class="bn"><button class="x" type="button" aria-label="Close" onclick="this.closest('dialog').close()">×</button></div>
+   <div class="hd">${avatar(p, 'lg')}<div style="padding-bottom:6px"><h2 id="dName">${esc(fullName(p))}</h2><div class="sp">${esc(p.specialty || '')} · ${esc(profLabel(p.profession))}</div>
+    <div class="chips" style="margin-top:6px"><span class="vb">${ICON.tick} Verified with ${esc(L.regulators[p.regulator] || 'council')}</span>${p.available ? '<span class="chip av-r">Available for outbreak response</span>' : ''}</div></div></div>
+   <div class="bd">
+    ${contact ? `<div class="contact">${contact}</div>` : ''}
+    ${sec('About', p.bio ? `<p style="margin:0;white-space:pre-line">${esc(p.bio)}</p>` : '')}
+    ${sec('Current work', `<div class="cgrid"><span><b>Position</b><br>${esc(p.position || '–')}</span><span><b>Workplace</b><br>${esc(p.facility || '–')}</span><span><b>District</b><br>${esc(p.district || '–')}</span><span><b>Employer</b><br>${esc(p.employer || '–')}</span><span><b>Experience</b><br>${p.years || 0} years</span></div>`)}
+    ${sec('Qualifications', (p.qualifications || []).length ? `<ul class="tl">${p.qualifications.map(q => `<li><b>${esc(q.degree)}</b><small>${esc(q.institution || '')}${q.year ? ' · ' + q.year : ''}</small></li>`).join('')}</ul>` : '')}
+    ${sec('Experience', (p.experience || []).length ? `<ul class="tl">${p.experience.map(x => `<li><b>${esc(x.role)}</b><small>${esc(x.org || '')}${x.from ? ' · ' + x.from + '–' + (x.to || '') : ''}</small>${x.summary ? `<div style="font-size:15px;margin-top:2px">${esc(x.summary)}</div>` : ''}</li>`).join('')}</ul>` : '')}
+    ${sec('Skills', (p.skills || []).length ? `<div class="chips">${p.skills.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : '')}
+    ${sec('Languages', (p.languages || []).length ? `<div class="chips">${p.languages.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : '')}
+   </div>`;
+  $('dlg').showModal();
+}
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+const GROUPS = [['Doctors', ['doctor', 'dentist']], ['Nurses and midwives', ['nurse', 'midwife']], ['CHOs and CHWs', ['cho', 'mch']], ['Laboratory and imaging', ['lab', 'radiography']], ['Pharmacy', ['pharmacist', 'pharmtech']]];
+async function loadDir() {
+  if (!API) { $('rc').textContent = 'The directory service is not connected yet.'; return; }
+  try {
+    const [d, s] = await Promise.all([fetch(API + '/api/pros/directory').then(r => r.json()), fetch(API + '/api/pros/stats').then(r => r.json())]);
+    DIR = (d.professionals || []).map(p => ({ ...p, photo: p.photo ? API + p.photo : '' })); renderDir();
+    const byP = Object.fromEntries((s.by_profession || []).map(x => [x.profession, x.n])), sum = ids => ids.reduce((a, k) => a + (byP[k] || 0), 0);
+    $('kTot').textContent = s.verified || 0; $('kDoc').textContent = sum(['doctor', 'dentist']); $('kNur').textContent = sum(['nurse', 'midwife']);
+    $('kLab').textContent = sum(['lab', 'radiography']); $('kAv').textContent = s.available || 0;
+    const dists = [...$('fd').options].slice(1).map(o => o.value), cell = {};
+    for (const x of s.by_district || []) { cell[x.district] ||= {}; cell[x.district][x.profession] = x.n; }
+    $('kDist').textContent = Object.keys(cell).filter(Boolean).length;
+    const cnt = (d, ids) => ids ? ids.reduce((a, k) => a + ((cell[d] || {})[k] || 0), 0) : Object.values(cell[d] || {}).reduce((a, b) => a + b, 0);
+    const known = GROUPS.flatMap(g => g[1]), other = d => cnt(d) - cnt(d, known);
+    const rows = dists.map(d => `<tr><td>${esc(d)}</td>${GROUPS.map(g => `<td>${cnt(d, g[1]) || '·'}</td>`).join('')}<td>${other(d) || '·'}</td><td><b>${cnt(d) || '·'}</b></td></tr>`);
+    const tot = ids => dists.reduce((a, d) => a + (ids === 'o' ? other(d) : ids ? cnt(d, ids) : cnt(d)), 0);
+    $('wt').innerHTML = `<tr><th>District</th>${GROUPS.map(g => `<th>${g[0]}</th>`).join('')}<th>Other</th><th>Total</th></tr>${rows.join('')}<tr class="tot"><td>Sierra Leone</td>${GROUPS.map(g => `<td>${tot(g[1])}</td>`).join('')}<td>${tot('o')}</td><td>${tot()}</td></tr>`;
+  } catch (e) { $('rc').textContent = 'Could not load the directory. Check your connection and reload.'; }
+}
+
+/* ---------- account ---------- */
+const SK = 'radar.pro.s';
+let PHOTO_BLOB = '';
+let S = null, U = null, P = null, dirty = false; try { S = JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (e) {}
+const save = () => { try { S ? sessionStorage.setItem(SK, JSON.stringify(S)) : sessionStorage.removeItem(SK); } catch (e) {} };
+async function call(path, { method = 'GET', body } = {}) {
+  const hd = { 'Content-Type': 'application/json' }; if (S) hd.Authorization = 'Bearer ' + S.token;
+  const r = await fetch(API + path, { method, headers: hd, body: body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && S && !/login|register/.test(path)) { S = null; save(); show(); msg('lMsg', 'Your session has ended. Please sign in again.', 'err'); tab('me'); throw new Error('expired'); }
+  return { status: r.status, ok: r.ok, j };
+}
+const msg = (id, t, cls = '') => { $(id).textContent = t; $(id).className = 'msg ' + cls; };
+function pwCheck(pw, name, email) {
+  const low = pw.toLowerCase(), local = (email || '').toLowerCase().split('@')[0];
+  return { len: pw.length >= 12, mix: [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(x => x.test(pw)).length >= 3, rep: !!pw && !/(.)\1{3,}/.test(pw),
+    pers: !!pw && !(local.length >= 4 && low.includes(local)) && !(name || '').split(/\s+/).some(w => w.length >= 4 && low.includes(w.toLowerCase())) };
+}
+function meter(pwId, mId, rId, who) {
+  $(pwId).addEventListener('input', () => { const pw = $(pwId).value, w = who(), r = pwCheck(pw, w.name, w.email);
+    document.querySelectorAll('#' + rId + ' li').forEach(li => li.classList.toggle('ok', !!r[li.dataset.r]));
+    const sc = Object.values(r).filter(Boolean).length + (pw.length >= 16 ? 1 : 0), m = $(mId);
+    m.style.width = Math.min(100, sc * 20) + '%'; m.style.background = sc >= 5 ? 'var(--ok)' : sc >= 4 ? '#c9a227' : '#c8281f'; });
+}
+meter('rPw', 'rMeter', 'rRules', () => ({ name: $('rName').value, email: $('rEmail').value }));
+meter('cPw', 'cMeter', 'cRules', () => ({ name: P ? P.name : '', email: U ? U.email : '' }));
+$('fLogin').onsubmit = async e => {
+  e.preventDefault(); if (!API) return msg('lMsg', 'The directory service is not connected yet.', 'err');
+  const b = e.target.querySelector('button'); b.disabled = true; msg('lMsg', 'Signing in…');
+  try { const r = await call('/api/pros/login', { method: 'POST', body: { email: $('lEmail').value, password: $('lPw').value } });
+    if (!r.ok) return msg('lMsg', r.j.error || 'Could not sign in.', 'err');
+    $('lPw').value = ''; msg('lMsg', ''); start(r.j);
+  } catch (x) { msg('lMsg', 'Could not reach the service. Check your connection.', 'err'); } finally { b.disabled = false; }
+};
+$('fReg').onsubmit = async e => {
+  e.preventDefault(); if (!API) return msg('rMsg', 'The directory service is not connected yet.', 'err');
+  const pw = $('rPw').value;
+  if (!Object.values(pwCheck(pw, $('rName').value, $('rEmail').value)).every(Boolean)) return msg('rMsg', 'The password does not meet all the rules yet.', 'err');
+  if (pw !== $('rPw2').value) return msg('rMsg', 'The two passwords are not the same.', 'err');
+  if (!$('rAgree').checked) return msg('rMsg', 'Please tick the box to confirm.', 'err');
+  const b = e.target.querySelector('button'); b.disabled = true; msg('rMsg', 'Creating your account…');
+  try { const r = await call('/api/pros/register', { method: 'POST', body: { name: $('rName').value, email: $('rEmail').value, phone: $('rPhone').value, password: pw, agree: true } });
+    if (!r.ok) { msg('rMsg', r.j.error || 'Could not create the account.', 'err'); return; }
+    e.target.reset(); msg('rMsg', ''); start(r.j, true);
+  } catch (x) { msg('rMsg', 'Could not reach the service. Check your connection.', 'err'); } finally { b.disabled = false; }
+};
+function start(j, fresh) { S = { token: j.token }; save(); U = j.user; load(U); show(); tab('me'); loadPhotoBlob();
+  msg('pMsg', fresh ? 'Account created. Complete your profile below, then send it for verification.' : 'Welcome back.', 'good'); }
+async function refresh() { try { const r = await call('/api/pros/me'); if (r.ok) { U = r.j.user; load(U); show(); } } catch (e) {} }
+$('bOut').onclick = async () => { if (dirty && !confirm('You have unsaved changes. Sign out anyway?')) return;
+  call('/api/pros/logout', { method: 'POST' }).catch(() => {}); S = U = P = null; dirty = false; save(); show(); msg('lMsg', 'You are signed out.'); };
+function show() { $('signedOut').hidden = !!S; $('signedIn').hidden = !S; $('meTab').textContent = S ? 'My Profile' : 'Join / Sign in'; }
+
+/* ---------- profile editor ---------- */
+const STL = { draft: 'Draft', pending: 'Waiting for verification', verified: 'Verified', rejected: 'Needs changes', suspended: 'Suspended' };
+const SECS = [['s1', 'Photo and personal', p => !!(p.name && U && U.photo)], ['s2', 'Profession and licence', p => !!(p.profession && p.specialty && p.regulator && (p.regulator === 'none' || p.reg_number))],
+  ['s3', 'Workplace', p => !!(p.district && p.position)], ['s4', 'Qualifications', p => p.qualifications.length > 0], ['s5', 'Experience', p => p.experience.length > 0],
+  ['s6', 'Skills and languages', p => p.skills.length > 0 && p.languages.length > 0], ['s7', 'About and visibility', p => !!(p.bio && p.consent)]];
+function load(u) {
+  P = Object.assign({ qualifications: [], experience: [], skills: [], languages: [] }, u.profile); dirty = false;
+  document.querySelectorAll('#fProf [data-k]').forEach(el => { const v = P[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
+  $('pEmail').value = u.email; fillSpecs(); $('pSpec').value = P.specialty || ''; $('spOther').hidden = P.specialty !== 'Other';
+  facOpts(); rowsQ(); rowsX(); picks(); $('bioN').textContent = (P.bio || '').length; status(); preview();
+}
+function read() {
+  document.querySelectorAll('#fProf [data-k]').forEach(el => { P[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value || 0 : el.value.trim(); });
+  P.qualifications = [...$('qRows').children].map(r => ({ degree: r.querySelector('[data-q=degree]').value.trim(), institution: r.querySelector('[data-q=institution]').value.trim(), year: r.querySelector('[data-q=year]').value }));
+  P.experience = [...$('xRows').children].map(r => ({ role: r.querySelector('[data-x=role]').value.trim(), org: r.querySelector('[data-x=org]').value.trim(), from: r.querySelector('[data-x=from]').value,
+    to: r.querySelector('[data-x=to]').value.trim(), summary: r.querySelector('[data-x=summary]').value.trim() }));
+  const opt = [...$('facList').options].find(o => o.value === P.facility); P.facility_id = opt ? opt.dataset.id : '';
+  return P;
+}
+function status() {
+  const p = read(), done = SECS.filter(s => s[2]({ ...p, qualifications: p.qualifications.filter(q => q.degree), experience: p.experience.filter(x => x.role) }));
+  const pct = Math.round(100 * done.length / SECS.length);
+  $('sbPct').textContent = pct + '%'; $('sbBar').style.width = pct + '%';
+  $('sbName').textContent = fullName(p) || 'Your name'; $('sbEmail').textContent = U.email;
+  $('sbSt').className = 'st ' + U.status; $('sbSt').textContent = STL[U.status] || U.status;
+  $('sbAv').outerHTML = `<span class="av" id="sbAv" style="width:44px;height:44px;font-size:16px;background:${colOf(p.profession)}">${U.photo && PHOTO_BLOB ? `<img src="${PHOTO_BLOB}" alt="">` : esc(initials(p.name))}</span>`;
+  $('phAv').outerHTML = `<span class="av" id="phAv" style="background:${colOf(p.profession)}">${U.photo && PHOTO_BLOB ? `<img src="${PHOTO_BLOB}" alt="Your photo">` : esc(initials(p.name))}</span>`; $('phDel').hidden = !U.photo;
+  $('snav').innerHTML = SECS.map(([id, t]) => `<a href="#${id}"><i class="${done.some(d => d[0] === id) ? 'ok' : ''}">${done.some(d => d[0] === id) ? '✓' : ''}</i>${t}</a>`).join('') + '<a href="#sAcc"><i></i>Account</a>';
+  const n = $('stNote'), N = { draft: ['warn', 'Your profile is a draft. When it is complete, choose <b>Save and send for verification</b>.'],
+    pending: ['warn', 'Your profile is waiting for the System Admin to check your licence with your council. You can keep editing; changes to your name, profession or licence restart the check.'],
+    verified: ['ok', U.profile.listed ? 'Your profile is verified and listed in the public directory.' : 'Your profile is verified. Turn on <b>Show my profile in the public directory</b> to appear in the directory.'],
+    rejected: ['bad', 'The System Admin asked for changes' + (U.note ? ': <b>' + esc(U.note) + '</b>' : '.') + ' Update your profile and send it again.'],
+    suspended: ['bad', 'This profile is suspended' + (U.note ? ': ' + esc(U.note) : '') + '. Contact the System Admin.'] }[U.status];
+  n.hidden = !N; if (N) { n.className = 'note ' + N[0]; n.innerHTML = N[1]; }
+  $('bSubmit').textContent = U.status === 'verified' ? 'Save changes' : 'Save and send for verification';
+}
+function preview() {
+  const p = read(), spec = p.specialty === 'Other' ? p.specialty_other : p.specialty;
+  $('pvCard').innerHTML = card({ ...p, id: 0, specialty: spec, photo: U.photo ? PHOTO_BLOB || '' : '' }).replace('<button', '<div').replace('</button>', '</div>');
+}
+async function loadPhotoBlob() {   // own photo before verification needs Authorization, so fetch it as a blob
+  if (!U || !U.photo) { PHOTO_BLOB = ''; return; }
+  try { const r = await fetch(`${API}/api/pros/photo/${U.id}?v=${encodeURIComponent(U.photo_at || '')}`, { headers: { Authorization: 'Bearer ' + S.token } });
+    if (r.ok) { if (PHOTO_BLOB) URL.revokeObjectURL(PHOTO_BLOB); PHOTO_BLOB = URL.createObjectURL(await r.blob()); } } catch (e) {}
+  status(); preview();
+}
+function fillSpecs() {
+  const pr = PROF[$('pProf').value], s = $('pSpec');
+  s.innerHTML = pr ? '<option value="">Choose…</option>' + pr.specialties.map(x => `<option>${esc(x)}</option>`).join('') + '<option value="Other">Other (type it)</option>' : '<option value="">Choose profession first</option>';
+}
+$('pProf').addEventListener('change', () => { fillSpecs(); $('spOther').hidden = true; const pr = PROF[$('pProf').value]; if (pr) $('pReg').value = pr.regulator; });
+$('pSpec').addEventListener('change', () => { $('spOther').hidden = $('pSpec').value !== 'Other'; });
+let FAC = null;
+async function facOpts() {
+  FAC = FAC || await RADAR.facilities('../'); if (!FAC) return;
+  const d = $('pDist').value; $('facList').innerHTML = FAC.list.filter(f => !d || f.district === d).slice(0, 600).map(f => `<option value="${esc(f.name)}" data-id="${esc(String(f.id))}">${esc(f.type)} · ${esc(f.district)}</option>`).join('');
+}
+$('pDist').addEventListener('change', facOpts);
+/* repeatable rows */
+const yearOpts = (v, present) => `<option value=""></option>${present ? `<option${v === 'Present' ? ' selected' : ''}>Present</option>` : ''}${Array.from({ length: 2027 - 1960 }, (_, i) => 2026 - i).map(y => `<option${+v === y ? ' selected' : ''}>${y}</option>`).join('')}`;
+function qRow(q = {}) { const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = `<button class="rm" type="button" aria-label="Remove">×</button><div class="g3"><div><label class="f">Degree, diploma or certificate</label><input data-q="degree" maxlength="100" value="${esc(q.degree || '')}" placeholder="e.g. MBChB, BSc Nursing, Diploma in Laboratory Science"></div>
+   <div><label class="f">Institution</label><input data-q="institution" maxlength="120" value="${esc(q.institution || '')}" placeholder="e.g. COMAHS, University of Sierra Leone"></div><div><label class="f">Year</label><select data-q="year">${yearOpts(q.year)}</select></div></div>`;
+  $('qRows').append(d); }
+function xRow(x = {}) { const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = `<button class="rm" type="button" aria-label="Remove">×</button><div class="g2"><div><label class="f">Role</label><input data-x="role" maxlength="100" value="${esc(x.role || '')}" placeholder="e.g. Medical Officer, Ebola Treatment Unit nurse"></div>
+   <div><label class="f">Organisation / facility</label><input data-x="org" maxlength="120" value="${esc(x.org || '')}"></div></div>
+   <div class="g2"><div><label class="f">From</label><select data-x="from">${yearOpts(x.from)}</select></div><div><label class="f">To</label><select data-x="to">${yearOpts(x.to, true)}</select></div></div>
+   <div><label class="f">Main responsibilities <small>(optional)</small></label><input data-x="summary" maxlength="300" value="${esc(x.summary || '')}"></div>`;
+  $('xRows').append(d); }
+function rowsQ() { $('qRows').innerHTML = ''; (P.qualifications.length ? P.qualifications : [{}]).forEach(qRow); }
+function rowsX() { $('xRows').innerHTML = ''; (P.experience.length ? P.experience : [{}]).forEach(xRow); }
+$('qAdd').onclick = () => { if ($('qRows').children.length < 10) qRow(); $('qRows').lastElementChild.querySelector('input').focus(); };
+$('xAdd').onclick = () => { if ($('xRows').children.length < 15) xRow(); $('xRows').lastElementChild.querySelector('input').focus(); };
+['qRows', 'xRows'].forEach(id => $(id).addEventListener('click', e => { if (e.target.classList.contains('rm')) { e.target.parentElement.remove(); dirty = true; status(); preview(); } }));
+/* skills and languages */
+function picks() {
+  const sk = [...new Set([...L.skills, ...P.skills])];
+  $('skPick').innerHTML = sk.map(s => `<button type="button" aria-pressed="${P.skills.includes(s)}">${esc(s)}</button>`).join('');
+  $('lgPick').innerHTML = L.languages.map(s => `<button type="button" aria-pressed="${P.languages.includes(s)}">${esc(s)}</button>`).join('');
+}
+function toggle(listName, box, max) { box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.textContent, on = b.getAttribute('aria-pressed') === 'true', arr = P[listName];
+  if (!on && arr.length >= max) { msg('pMsg', `You can choose up to ${max}.`, 'err'); return; }
+  b.setAttribute('aria-pressed', String(!on)); P[listName] = on ? arr.filter(x => x !== v) : [...arr, v]; dirty = true; status(); preview(); }); }
+toggle('skills', $('skPick'), 20); toggle('languages', $('lgPick'), 12);
+$('skAdd').onclick = () => { const v = $('skNew').value.trim(); if (!v || P.skills.includes(v)) return; if (P.skills.length >= 20) return msg('pMsg', 'You can choose up to 20 skills.', 'err');
+  P.skills.push(v); $('skNew').value = ''; picks(); dirty = true; status(); preview(); };
+$('skNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('skAdd').click(); } });
+$('fProf').addEventListener('input', e => { dirty = true; if (e.target.id === 'pBio') $('bioN').textContent = e.target.value.length; status(); preview(); });
+$('fProf').addEventListener('change', () => { status(); preview(); });
+addEventListener('beforeunload', e => { if (dirty && S) { e.preventDefault(); e.returnValue = ''; } });
+/* save */
+async function saveProfile(submit) {
+  const b = submit ? $('bSubmit') : $('bSave'); b.disabled = true; msg('pMsg', 'Saving…');
+  try {
+    const r = await call('/api/pros/me', { method: 'PUT', body: { profile: read(), submit } });
+    if (!r.ok) { msg('pMsg', r.j.error || 'Could not save.', 'err'); return; }
+    U = r.j.user; dirty = false; load(U); loadPhotoBlob();
+    msg('pMsg', submit && U.status === 'pending' ? 'Saved and sent for verification. The System Admin will check your licence.' : 'Saved.' + (r.j.missing && r.j.missing.length ? ' Still to add before verification: ' + r.j.missing.join(', ') + '.' : ''), 'good');
+    if (U.status === 'verified') loadDir();
+  } catch (x) { if (x.message !== 'expired') msg('pMsg', 'Could not reach the service. Your changes are still on this page; try again.', 'err'); } finally { b.disabled = false; }
+}
+$('bSave').onclick = () => saveProfile(false); $('bSubmit').onclick = () => saveProfile(true);
+/* photo: square crop, 480 px, JPEG */
+$('phFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return msg('phMsg', 'Choose a JPEG, PNG or WebP image.', 'err');
+  msg('phMsg', 'Preparing photo…');
+  try {
+    const img = await createImageBitmap(f), side = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 480;
+    c.getContext('2d').drawImage(img, (img.width - side) / 2, Math.max(0, (img.height - side) / 2 - side * 0.08), side, side, 0, 0, 480, 480);
+    let q = 0.86, data = c.toDataURL('image/jpeg', q); while (data.length > 190 * 1024 * 1.37 && q > 0.4) { q -= 0.08; data = c.toDataURL('image/jpeg', q); }
+    const r = await call('/api/pros/me/photo', { method: 'PUT', body: { photo: data } });
+    if (!r.ok) return msg('phMsg', r.j.error || 'Upload failed.', 'err');
+    U.photo = true; U.photo_at = r.j.photo_at; PHOTO_BLOB = data; status(); preview(); msg('phMsg', 'Photo saved.', 'good');
+  } catch (x) { if (x.message !== 'expired') msg('phMsg', 'Could not use this image. Try another photo.', 'err'); }
+};
+$('phDel').onclick = async () => { if (!confirm('Remove your photo?')) return; const r = await call('/api/pros/me/photo', { method: 'DELETE' }); if (r.ok) { U.photo = false; PHOTO_BLOB = ''; status(); preview(); } };
+/* password and delete */
+$('bPw').onclick = () => { $('pwBox').hidden = false; $('sAcc').scrollIntoView({ behavior: 'smooth' }); $('cCur').focus({ preventScroll: true }); };
+$('cSave').onclick = async () => {
+  const pw = $('cPw').value; if (!Object.values(pwCheck(pw, P.name, U.email)).every(Boolean)) return msg('cMsg', 'The new password does not meet all the rules.', 'err');
+  if (pw !== $('cPw2').value) return msg('cMsg', 'The two new passwords are not the same.', 'err');
+  const r = await call('/api/pros/password', { method: 'POST', body: { current: $('cCur').value, password: pw } });
+  if (!r.ok) return msg('cMsg', r.j.error || 'Could not change the password.', 'err');
+  ['cCur', 'cPw', 'cPw2'].forEach(id => $(id).value = ''); msg('cMsg', 'Password changed. Other devices were signed out.', 'good');
+};
+$('bDel').onclick = async () => {
+  const pw = prompt('This permanently deletes your profile and photo. Type your password to confirm:'); if (!pw) return;
+  const r = await call('/api/pros/me', { method: 'DELETE', body: { password: pw } });
+  if (!r.ok) return alert(r.j.error || 'Could not delete the account.');
+  S = U = P = null; dirty = false; save(); show(); msg('lMsg', 'Your account and profile were deleted.', 'good'); loadDir();
+};
+
+show(); loadDir();
+if (S) { refresh().then(loadPhotoBlob); }
+const fromHash = () => { if (location.hash === '#me' || location.hash === '#join') tab('me', location.hash === '#join' ? 'reg' : ''); };
+fromHash(); addEventListener('hashchange', fromHash);
+if (!API) $('rc').textContent = 'The directory service is not connected yet.';
+</script>
+<script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
+if(/\/reports\//.test(p))k='reports';else if(/\/partners\//.test(p))k='partners';else if(/\/staff\//.test(p))k='staff';else if(/\/report-case\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(/\/facilities\//.test(p))k='facilities';else if(/\/professionals\//.test(p))k='pros';else if(p.includes('/ebola-2014')){k='disease';dis='ebola-replay'}
+else if(p.includes('/simulated')){k='disease';dis=h||document.body.dataset.disease||null}else if(h==='how')k='how';
+document.querySelectorAll('.sitenav a.m').forEach(a=>a.dataset.nav===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+document.querySelectorAll('.sitenav .dd a[data-dis]').forEach(a=>a.dataset.dis===dis?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+const dm=document.querySelector('.sitenav details.dis-menu');if(dm)dm.classList.toggle('on',k==='disease');
+const hm=document.querySelector('.sitenav details.hw-menu');if(hm)hm.classList.toggle('on',k==='hw'||k==='pros');
+document.querySelectorAll('.sitenav .dd a[data-nav2]').forEach(a=>a.dataset.nav2===k&&!(k==='pros'&&h==='join')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+here();addEventListener('hashchange',here);addEventListener('radar:disease',here);
+document.addEventListener('click',e=>{document.querySelectorAll('.sitenav details[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.dd a'))d.removeAttribute('open')})});
+const hwd=document.querySelector('.sitenav details.hw-menu');if(hwd)hwd.addEventListener('toggle',()=>{if(!hwd.open)return;const dd=hwd.querySelector('.dd'),nav=document.querySelector('.sitenav'),r=hwd.querySelector('summary').getBoundingClientRect();
+dd.style.left=Math.max(16,Math.min(r.left,innerWidth-dd.offsetWidth-16))-nav.getBoundingClientRect().left+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sitenav details[open]').forEach(d=>d.removeAttribute('open'))})}</script><script>{const T=[{"g": "Malaria", "d": ["malaria"], "i": "<path d=\"M14 70h68M20 70v10M76 70v10\" /><path d=\"M20 70V44q28-34 56 0v26\" class=\"a-net\" stroke-dasharray=\"4 5\"/><rect x=\"26\" y=\"58\" width=\"44\" height=\"12\" rx=\"4\"/><circle cx=\"38\" cy=\"54\" r=\"5\"/><g class=\"a-mos\"><path d=\"M84 30l-6 3M84 30l-5-4\" /><circle cx=\"86\" cy=\"30\" r=\"2.5\" fill=\"currentColor\"/><\/g>", "t": "Sleep Under a Treated Net Every Night", "b": "Mosquitoes that carry malaria bite at night. Everyone should sleep under an insecticide-treated net, above all children under 5 and pregnant women. Tuck it in and mend holes.", "a": "Fever? Get a malaria test at a health facility within 24 hours."}, {"g": "Malaria", "d": ["malaria"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Remove Standing Water Around the Home", "b": "Empty and cover buckets, tyres, pots and cans so mosquitoes cannot breed. Clear blocked drains and cut tall grass near houses.", "a": "Pregnant women: attend antenatal visits for malaria prevention medicine."}, {"g": "Cholera & Diarrhoea", "d": ["cholera", "diarrhoea"], "i": "<path d=\"M26 82V52q0-6 6-6t6 6v-12q0-6 6-6t6 6v-4q0-6 6-6t6 6v18q8-6 12 0L60 82z\"/><circle cx=\"24\" cy=\"30\" r=\"5\" class=\"a-bub b1\"/><circle cx=\"36\" cy=\"20\" r=\"3.5\" class=\"a-bub b2\"/><circle cx=\"70\" cy=\"22\" r=\"4.5\" class=\"a-bub b3\"/><circle cx=\"80\" cy=\"38\" r=\"3\" class=\"a-bub b1\"/>", "t": "Wash Hands With Soap and Water", "b": "Wash after using the toilet, after cleaning a child, before cooking and before eating. Ash can be used if there is no soap.", "a": "Use a latrine and keep it clean. Never defecate near water sources."}, {"g": "Cholera & Diarrhoea", "d": ["cholera", "diarrhoea"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Drink Safe Water", "b": "Boil drinking water or treat it with chlorine tablets. Store it in a clean, covered container and pour, do not dip. Eat food cooked well and served hot.", "a": "Many people with sudden watery diarrhoea nearby? Call 117."}, {"g": "Cholera & Diarrhoea", "d": ["cholera", "diarrhoea"], "i": "<path d=\"M28 34h40l-5 48H33z\"/><path d=\"M30 50h36\" /><path d=\"M58 14l-8 44\" class=\"a-stir\"/><circle cx=\"42\" cy=\"66\" r=\"2\" class=\"a-bub b2\"/><circle cx=\"52\" cy=\"72\" r=\"2\" class=\"a-bub b3\"/>", "t": "Start ORS at the First Sign of Diarrhoea", "b": "Oral rehydration solution replaces lost water and salts. Give small, frequent sips. Children should also get zinc for 10 to 14 days, and keep breastfeeding.", "a": "Go to a clinic now if the person is very weak, cannot drink, or has blood in the stool."}, {"g": "Lassa Fever", "d": ["lassa"], "i": "<rect x=\"28\" y=\"38\" width=\"40\" height=\"44\" rx=\"6\"/><path d=\"M34 52h28M34 62h28\" stroke-dasharray=\"3 4\"/><rect x=\"24\" y=\"26\" width=\"48\" height=\"10\" rx=\"3\" class=\"a-lid\"/><g class=\"a-rat\"><path d=\"M70 84q6-8 14-4 4 2 2 4z\"/><path d=\"M70 84q-8 0-10-4\"/><circle cx=\"82\" cy=\"80\" r=\"1\" fill=\"currentColor\"/><\/g>", "t": "Keep Rats Away From Food", "b": "Lassa fever spreads from rats. Store grain and food in sealed containers, keep the house clean, block holes, and do not dry food on the ground or eat rats.", "a": "Fever that does not improve with malaria treatment? Tell the health worker you may have had contact with rats."}, {"g": "Emerging Outbreaks", "d": ["emerging", "ebola"], "i": "<path d=\"M30 52V30q0-5 5-5t5 5v16-24q0-5 5-5t5 5v24-20q0-5 5-5t5 5v22-14q0-5 5-5t5 5v30q0 20-22 20-14 0-20-12l-8-14q-3-6 3-8 4-1 7 4z\"/><circle cx=\"48\" cy=\"48\" r=\"40\" class=\"a-halo\" stroke-dasharray=\"8 6\"/>", "t": "Do Not Touch the Bodies of the Dead", "b": "Some dangerous diseases, such as Ebola, spread through the blood and body fluids of sick or dead people. Do not wash or touch the body of someone who died suddenly of an unexplained illness.", "a": "Call 117 for a safe and dignified burial and to report sudden deaths."}, {"g": "Emerging Outbreaks", "d": ["emerging", "ebola"], "i": "<g class=\"a-ring\"><rect x=\"32\" y=\"14\" width=\"32\" height=\"64\" rx=\"7\"/><path d=\"M44 70h8\"/><text x=\"48\" y=\"48\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"currentColor\" stroke=\"none\">117<\/text><\/g><path d=\"M72 30q6 8 0 16M78 24q11 14 0 28\" class=\"a-wave\"/><path d=\"M24 30q-6 8 0 16M18 24q-11 14 0 28\" class=\"a-wave\"/>", "t": "Report Unusual Illness Early: Call 117", "b": "Fever with bleeding, several people sick at once, or unexplained deaths in a family or village should be reported straight away. Early reports stop outbreaks.", "a": "Medical emergency: call 112. You can also use Report a Concern on this site."}, {"g": "Measles", "d": ["measles"], "i": "<path d=\"M48 12l30 10v22c0 20-14 32-30 40-16-8-30-20-30-40V22z\"/><path d=\"M34 48l10 10 18-20\" class=\"a-check\"/>", "t": "Give Children Both Measles Vaccine Doses", "b": "Measles spreads very easily and can kill. Two doses of measles vaccine protect children for life. Check the child's vaccination card and catch up on missed doses.", "a": "Fever with rash, cough and red eyes? Keep the child home and visit a health facility."}, {"g": "Pneumonia", "d": ["pneumonia"], "i": "<g class=\"a-breathe\"><path d=\"M48 16v26M48 42q-6 4-10 0M48 42q6 4 10 0\"/><path d=\"M38 34q-14 2-18 24-2 16 8 18 10 2 12-8z\"/><path d=\"M58 34q14 2 18 24 2 16-8 18-10 2-12-8z\"/><\/g>", "t": "Know the Danger Signs of Pneumonia", "b": "Fast or difficult breathing, or the chest pulling in when breathing, are danger signs in a child. Keep babies away from cooking smoke, breastfeed, and keep vaccinations up to date.", "a": "A child with fast or difficult breathing needs a health facility today."}, {"g": "Tuberculosis", "d": ["tuberculosis"], "i": "<g class=\"a-breathe\"><path d=\"M48 16v26M48 42q-6 4-10 0M48 42q6 4 10 0\"/><path d=\"M38 34q-14 2-18 24-2 16 8 18 10 2 12-8z\"/><path d=\"M58 34q14 2 18 24 2 16-8 18-10 2-12-8z\"/><\/g>", "t": "A Cough for Two Weeks Needs a TB Test", "b": "Coughing for two weeks or more, night sweats, fever or weight loss can be TB. TB can be cured, and testing and treatment are free in Sierra Leone.", "a": "On treatment? Take every dose to the end, even when you feel better."}, {"g": "Mpox", "d": ["mpox"], "i": "<path d=\"M30 52V30q0-5 5-5t5 5v16-24q0-5 5-5t5 5v24-20q0-5 5-5t5 5v22-14q0-5 5-5t5 5v30q0 20-22 20-14 0-20-12l-8-14q-3-6 3-8 4-1 7 4z\"/><circle cx=\"48\" cy=\"48\" r=\"40\" class=\"a-halo\" stroke-dasharray=\"8 6\"/>", "t": "Avoid Close Contact With a Rash", "b": "Mpox spreads through close skin-to-skin contact, including sexual contact, and through shared bedding, towels and clothes. Cover sores and wash hands often.", "a": "New rash or sores with fever? Get tested and avoid close contact until checked."}, {"g": "Meningitis", "d": ["meningitis"], "i": "<path d=\"M42 18a6 6 0 0 1 12 0v40a12 12 0 1 1-12 0z\"/><path d=\"M48 66V40\" class=\"a-mercury\" stroke-width=\"5\"/><path d=\"M62 26h8M62 36h6M62 46h8\"/>", "t": "Sudden Fever With a Stiff Neck Is an Emergency", "b": "Meningitis can kill within a day. Warning signs are sudden high fever, stiff neck, severe headache, confusion, or a rash that does not fade when pressed.", "a": "Go to a hospital immediately. Take part in meningitis vaccination campaigns."}, {"g": "Typhoid Fever", "d": ["typhoid"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Typhoid Spreads Through Dirty Water and Food", "b": "Drink boiled or treated water, wash fruit and vegetables with safe water, eat food cooked well and served hot, and wash hands with soap after the toilet and before eating.", "a": "Fever for 3 days or more with stomach pain or headache? Get checked at a clinic and finish all the medicine."}, {"g": "Malnutrition", "d": ["malnutrition"], "i": "<path d=\"M14 48h68q-4 30-34 30T14 48z\"/><path d=\"M30 86h36\"/><path d=\"M36 38q-5-7 0-14M48 38q-5-8 0-18M60 38q-5-7 0-14\" class=\"a-wave\"/>", "t": "Feed Young Children Well and Check Their Arm", "b": "Breastfeed only for the first 6 months. Then add soft family foods such as beans, fish, eggs, groundnut paste and green leaves several times a day, and keep breastfeeding to 2 years.", "a": "Thin arm, swollen feet, or a child who will not eat? Go to the clinic: treatment with special food is free."}, {"g": "Diabetes", "d": ["diabetes"], "i": "<path d=\"M48 82S14 62 14 38a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 24-34 44-34 44z\"/><path d=\"M22 50h14l5-11 7 22 6-15 4 4h16\" class=\"a-check\"/>", "t": "Know Your Blood Sugar", "b": "Diabetes often has no signs at first. Great thirst, passing urine often, tiredness, sores that heal slowly or weight loss can be signs. Eat less sugar and sweet drinks, more vegetables, and stay active.", "a": "On diabetes medicine? Take it every day, never run out, and check your feet daily."}, {"g": "Hypertension", "d": ["hypertension"], "i": "<path d=\"M48 82S14 62 14 38a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 24-34 44-34 44z\"/><path d=\"M22 50h14l5-11 7 22 6-15 4 4h16\" class=\"a-check\"/>", "t": "Check Your Blood Pressure", "b": "High blood pressure usually has no signs but can cause stroke and heart and kidney disease. Use less salt and stock cubes, avoid tobacco, limit alcohol and stay active. Adults should have it checked at every clinic visit.", "a": "Sudden weak face, arm or leg, or trouble speaking? Call 112 now: it may be a stroke."}, {"g": "Yellow Fever", "d": ["yellowfever"], "i": "<path d=\"M48 12l30 10v22c0 20-14 32-30 40-16-8-30-20-30-40V22z\"/><path d=\"M34 48l10 10 18-20\" class=\"a-check\"/>", "t": "One Yellow Fever Vaccine Protects for Life", "b": "Yellow fever is spread by mosquitoes. One dose of vaccine, given to babies at 9 months, protects for life. Check your vaccination card, sleep under a net and cover water containers.", "a": "Fever with yellow eyes or skin? Go to a health facility now."}, {"g": "HIV/AIDS", "d": ["hiv"], "i": "<path d=\"M48 14c-9 0-14 7-14 15 0 10 7 18 14 26 7-8 14-16 14-26 0-8-5-15-14-15z\" class=\"a-check\"/><path d=\"M42 50L24 82M54 50l18 32\"/>", "t": "Know Your HIV Status", "b": "HIV testing is free and private at government health facilities. Treatment is free and lets people live long, healthy lives and protects their partners and babies. Use condoms and never share needles.", "a": "Pregnant? Test at your antenatal visit: treatment stops HIV passing to your baby."}, {"g": "Hepatitis B", "d": ["hepb"], "i": "<path d=\"M48 12l30 10v22c0 20-14 32-30 40-16-8-30-20-30-40V22z\"/><path d=\"M34 48l10 10 18-20\" class=\"a-check\"/>", "t": "Protect Babies From Hepatitis B", "b": "Hepatitis B is common in Sierra Leone and often passes from mother to baby. Pregnant women should be tested, and babies need all their hepatitis B vaccine doses from 6 weeks. Adults can be tested and vaccinated too.", "a": "Tested positive? See a health worker: some people need daily medicine to protect the liver."}, {"g": "Hepatitis C", "d": ["hepc"], "i": "<path d=\"M30 52V30q0-5 5-5t5 5v16-24q0-5 5-5t5 5v24-20q0-5 5-5t5 5v22-14q0-5 5-5t5 5v30q0 20-22 20-14 0-20-12l-8-14q-3-6 3-8 4-1 7 4z\"/><circle cx=\"48\" cy=\"48\" r=\"40\" class=\"a-halo\" stroke-dasharray=\"8 6\"/>", "t": "Hepatitis C Can Be Cured", "b": "Hepatitis C spreads through blood: shared needles, razors and unsterile tools. It often has no signs for years. A test finds it, and 12 weeks of tablets can cure it.", "a": "Never share needles, razors or toothbrushes. Ask for a test if you were ever exposed to blood."}, {"g": "Hepatitis A and E", "d": ["hepae"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Yellow Eyes or Skin Needs a Health Worker", "b": "Hepatitis A and E spread through dirty water and food, like cholera. Drink boiled or treated water, wash hands with soap and use a latrine. Several people with yellow eyes in one area should be reported.", "a": "Pregnant woman with yellow eyes or skin? Go to a hospital today: hepatitis E can be severe."}],dlg=document.getElementById('tipsdlg'),fab=document.getElementById('tipfab');
+if(dlg&&fab){const stage=dlg.querySelector('.tpstage'),chips=dlg.querySelector('.tpchips'),bar=dlg.querySelector('.bar i'),
+num=dlg.querySelector('.n'),wa=dlg.querySelector('.wa'),play=dlg.querySelector('[data-k=play]'),
+calm=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=9000;
+const groups=['All',...new Set(T.map(t=>t.g))];let g='All',list=T,i=0,auto=!calm,timer=null;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+chips.innerHTML=groups.map(x=>`<button type="button" aria-pressed="false">${esc(x)}</button>`).join('');
+const setGroup=x=>{g=groups.includes(x)?x:'All';list=g==='All'?T:T.filter(t=>t.g===g);i=0;
+ chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===g))};
+const show=(dir)=>{const t=list[i];stage.innerHTML=`<div class="tpcard${dir<0?' back':''}"><div class="tpart" aria-hidden="true"><svg viewBox="0 0 96 96">${t.i}</svg></div>
+<div><span class="tag">${esc(t.g)}</span><h3>${esc(t.t)}</h3><p>${esc(t.b)}</p><div class="act">${esc(t.a)}</div></div></div>`;
+ num.textContent=`${i+1} / ${list.length}`;
+ wa.href='https://wa.me/?text='+encodeURIComponent(`${t.t}. ${t.b} ${t.a} (Salone Health Watch Radar) ${location.origin+location.pathname}`);
+ bar.classList.remove('run');void bar.offsetWidth;clearTimeout(timer);
+ if(auto){bar.style.animationDuration=DUR+'ms';bar.classList.add('run');timer=setTimeout(()=>go(1),DUR)}};
+const go=d=>{i=(i+d+list.length)%list.length;show(d)};
+const setAuto=v=>{auto=v;play.textContent=v?'❚❚':'▶';play.setAttribute('aria-label',v?'Pause slideshow':'Play slideshow');show(0)};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){setGroup(b.textContent);show(1);b.scrollIntoView({block:'nearest',inline:'nearest'})}});
+dlg.querySelector('[data-k=prev]').onclick=()=>go(-1);dlg.querySelector('[data-k=next]').onclick=()=>go(1);
+play.onclick=()=>setAuto(!auto);dlg.querySelector('.close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>clearTimeout(timer));
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+const pageDisease=()=>{const p=location.pathname;if(p.includes('/ebola-2014'))return'ebola';
+ if(p.includes('/simulated'))return location.hash.slice(1)||document.body.dataset.disease||'';return''};
+const open=(startGroup)=>{const d=pageDisease(),m=T.find(t=>t.d.includes(d));setGroup(startGroup||(m?m.g:'All'));
+ if(!startGroup&&!m)i=Math.floor(Math.random()*list.length);
+ if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');show(1);hideTeaser(true)};
+fab.addEventListener('click',()=>open());
+const tz=document.getElementById('tipteaser');let tzTip=null;
+const hideTeaser=(forever)=>{tz.classList.remove('show');if(forever)try{sessionStorage.setItem('radar.tipseen','1')}catch(e){}};
+tz.querySelector('.x').onclick=e=>{e.stopPropagation();hideTeaser(true)};
+tz.addEventListener('click',()=>{if(tzTip){open(tzTip.g);i=list.indexOf(tzTip);show(1)}});
+let seen=false;try{seen=sessionStorage.getItem('radar.tipseen')==='1'}catch(e){}
+if(!seen&&!/\/staff\//.test(location.pathname)){setTimeout(()=>{if(dlg.open)return;const d=pageDisease();
+ const pool=T.filter(t=>t.d.includes(d));tzTip=(pool.length?pool:T)[Math.floor(Math.random()*(pool.length||T.length))];
+ tz.querySelector('span').textContent=tzTip.t+'. Tap for more.';tz.classList.add('show');
+ setTimeout(()=>hideTeaser(true),9000)},4000)}}}</script>
+</body>
+</html>
