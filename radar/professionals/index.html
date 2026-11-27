@@ -229,7 +229,7 @@ footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(-
 .hk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hk div{background:light-dark(#fff,rgba(255,255,255,.06));border:1px solid light-dark(#d5e2f1,#34465f);border-radius:14px;padding:14px 16px;box-shadow:0 1px 2px rgba(15,42,74,.05)}
 .hk b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums;color:light-dark(#0f2a4a,#fff)}.hk span{font-size:13.5px;color:var(--muted)}
-.hk div:nth-child(1){border-top:3px solid #c9a227}.hk div:nth-child(2){border-top:3px solid #0f2a4a}.hk div:nth-child(3){border-top:3px solid #1e7d45}.hk div:nth-child(4){border-top:3px solid #6b3fa0}
+.hk div:nth-child(1){border-top:3px solid #c9a227}.hk div:nth-child(2){border-top:3px solid #0f2a4a}.hk div:nth-child(3){border-top:3px solid #1e7d45}.hk div:nth-child(4){border-top:3px solid #d4689a}.hk div:nth-child(5){border-top:3px solid #6b3fa0}.hk div:nth-child(6){border-top:3px solid #0f7c86}
 .hk div.wide{grid-column:1/-1;display:flex;align-items:center;gap:12px}.hk div.wide b{font-size:24px}
 .ptabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:0 0 18px}
 .ptabs button{border:0;background:none;font:inherit;font-size:17px;font-weight:800;padding:12px 18px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
@@ -380,8 +380,10 @@ dialog.cam::backdrop{background:rgba(5,10,20,.75)}
   <div class="hk" id="kpis">
    <div><b id="kTot">–</b><span>verified professionals</span></div>
    <div><b id="kDoc">–</b><span>doctors and dentists</span></div>
-   <div><b id="kNur">–</b><span>nurses and midwives</span></div>
+   <div><b id="kNur">–</b><span>nurses</span></div>
+   <div><b id="kMid">–</b><span>midwives</span></div>
    <div><b id="kLab">–</b><span>laboratory and diagnostics</span></div>
+   <div><b id="kPha">–</b><span>pharmacists</span></div>
    <div class="wide"><b id="kPub">–</b><span>public sector</span><b id="kPri" style="margin-left:auto">–</b><span>private sector</span></div>
    <div class="wide"><b id="kAv">–</b><span>available for outbreak response, across <b id="kDist" style="display:inline;font-size:inherit">–</b> districts</span></div>
   </div>
@@ -746,7 +748,7 @@ function openProfile(p) {
   $('dlg').showModal();
 }
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
-const GROUPS = [['Doctors', ['doctor', 'dentist']], ['Nurses and midwives', ['nurse', 'midwife']], ['CHOs and CHWs', ['cho', 'mch']], ['Laboratory and imaging', ['lab', 'radiography']], ['Pharmacy', ['pharmacist', 'pharmtech']]];
+const GROUPS = [['Doctors', ['doctor', 'dentist']], ['Nurses', ['nurse']], ['Midwives', ['midwife']], ['CHOs and CHWs', ['cho', 'mch']], ['Laboratory and imaging', ['lab', 'radiography']], ['Pharmacy', ['pharmacist', 'pharmtech']]];
 function renderTable() {
   if (!STATS) return;
   const dists = [...$('fd').options].slice(1).map(o => o.value), cell = {}, sec = {};
@@ -769,7 +771,7 @@ async function loadDir() {
     STATS = s; renderTable();
     const byP = {}; for (const x of s.by_profession || []) byP[x.profession] = (byP[x.profession] || 0) + x.n;
     const sum = ids => ids.reduce((a, k) => a + (byP[k] || 0), 0), secN = k => (s.by_sector || []).filter(x => x.sector === k).reduce((a, x) => a + x.n, 0);
-    $('kTot').textContent = s.verified || 0; $('kDoc').textContent = sum(['doctor', 'dentist']); $('kNur').textContent = sum(['nurse', 'midwife']);
+    $('kTot').textContent = s.verified || 0; $('kDoc').textContent = sum(['doctor', 'dentist']); $('kNur').textContent = sum(['nurse']); $('kMid').textContent = sum(['midwife']); $('kPha').textContent = sum(['pharmacist', 'pharmtech']);
     $('kLab').textContent = sum(['lab', 'radiography']); $('kAv').textContent = s.available || 0;
     $('kPub').textContent = secN('public'); $('kPri').textContent = secN('private');
     $('nAll').textContent = DIR.length; $('nPub').textContent = DIR.filter(p => p.sector === 'public').length; $('nPri').textContent = DIR.filter(p => p.sector === 'private').length;
