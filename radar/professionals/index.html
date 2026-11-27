@@ -253,6 +253,20 @@ footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(-
 .chips{display:flex;flex-wrap:wrap;gap:5px}
 .chip{font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 9px;background:var(--bg);border:1px solid var(--line)}
 .chip.av-r{background:#fff4d6;border-color:#f0d58a;color:#7a5a00}
+.sect{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+@media(max-width:700px){.sect{grid-template-columns:1fr}}
+.sect button{display:flex;align-items:center;gap:12px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer}
+.sect button .ic{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:19px}
+.sect button b{display:block;font-size:16px}.sect button small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.sect button .n{margin-left:auto;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.sect button[aria-pressed=true]{border-color:var(--nv);box-shadow:inset 0 0 0 1.5px var(--nv);background:color-mix(in srgb,var(--card) 90%,#0f2a4a)}
+.sb{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.sb.public{background:#e6eef8;color:#0f2a4a}.sb.private{background:#f1e8f7;color:#5b2a86}
+.badges{display:flex;flex-wrap:wrap;gap:5px}
+.secpick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}@media(max-width:640px){.secpick{grid-template-columns:1fr}}
+.secpick label{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:var(--bg)}
+.secpick label:has(input:checked){border-color:var(--nv);box-shadow:inset 0 0 0 1.5px var(--nv);background:var(--card)}
+.secpick input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px;accent-color:var(--nv)}.secpick b{display:block}.secpick small{color:var(--muted);font-size:13.5px;line-height:1.35;display:block}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:28px;text-align:center;color:var(--muted)}
 .wf{margin-top:26px}.wf h2{margin:0 0 4px}
 table.wt{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -346,6 +360,7 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
    <div><b id="kDoc">–</b><span>doctors and dentists</span></div>
    <div><b id="kNur">–</b><span>nurses and midwives</span></div>
    <div><b id="kLab">–</b><span>laboratory and diagnostics</span></div>
+   <div class="wide"><b id="kPub">–</b><span>public sector</span><b id="kPri" style="margin-left:auto">–</b><span>private sector</span></div>
    <div class="wide"><b id="kAv">–</b><span>available for outbreak response, across <b id="kDist" style="display:inline;font-size:inherit">–</b> districts</span></div>
   </div>
  </section>
@@ -354,6 +369,11 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
 
  <!-- ================= DIRECTORY ================= -->
  <section id="t-dir">
+  <div class="sect" id="sect" role="group" aria-label="Sector">
+   <button type="button" data-s="" aria-pressed="true"><span class="ic" style="background:#3d4a5c">≡</span><span><b>All professionals</b><small>Public and private sectors</small></span><span class="n" id="nAll">–</span></button>
+   <button type="button" data-s="public" aria-pressed="false"><span class="ic" style="background:#0f2a4a">🏛</span><span><b>Public sector</b><small>Government health workers</small></span><span class="n" id="nPub">–</span></button>
+   <button type="button" data-s="private" aria-pressed="false"><span class="ic" style="background:#5b2a86">🏥</span><span><b>Private sector</b><small>Private, faith-based and NGO institutions</small></span><span class="n" id="nPri">–</span></button>
+  </div>
   <div class="flt">
    <input class="q" type="search" id="fq" placeholder="Search name, specialty, facility or skill" aria-label="Search">
    <select id="fp" aria-label="Profession"><option value="">All professions</option></select>
@@ -364,7 +384,7 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
   <p class="rc" id="rc" role="status">Loading the directory…</p>
   <div class="cards" id="cards"></div>
   <section class="wf">
-   <h2>Verified Professionals by District</h2>
+   <h2 id="wtH">Verified Professionals by District</h2>
    <p class="small muted" style="margin:0 0 10px">Counts of verified profiles in this directory, not the full national workforce. Use it to see where specialists are registered and where gaps are.</p>
    <div class="scroll"><table class="wt" id="wt"></table></div>
   </section>
@@ -442,12 +462,15 @@ label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}label.f
        <div><label class="f" for="pYears">Years of professional experience</label><input type="number" id="pYears" data-k="years" min="0" max="60"></div></div>
      </section>
 
-     <section class="sec" id="s3"><h3><span class="n">3</span>Workplace and District</h3><p class="hint">Where you work now. Choose your district first to search its health facilities.</p>
+     <section class="sec" id="s3"><h3><span class="n">3</span>Sector, Workplace and District</h3><p class="hint">Where you work now. Choose your main employer's sector; the directory lists public and private professionals separately.</p>
+      <div class="secpick"><label><input type="radio" name="sector" value="public" data-k="sector"><span><b>Public sector</b><small>Government: Ministry of Health, government hospitals and PHUs, district councils, military and police health services, public universities</small></span></label>
+       <label><input type="radio" name="sector" value="private" data-k="sector"><span><b>Private sector</b><small>Private hospitals and clinics, faith-based and mission facilities, NGOs, private pharmacies and laboratories, self-employed</small></span></label></div>
       <div class="g2"><div><label class="f" for="pDist">District assigned to</label><select id="pDist" data-k="district"><option value="">Choose…</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div>
        <div><label class="f" for="pFac">Health facility / workplace</label><input id="pFac" data-k="facility" list="facList" placeholder="Start typing the facility name" autocomplete="off"><datalist id="facList"></datalist></div></div>
       <div class="g3" style="margin-top:12px;grid-template-columns:2fr 1.4fr 1fr"><div><label class="f" for="pPos">Job title / position</label><input id="pPos" data-k="position" maxlength="100" placeholder="e.g. Medical Officer, Matron, Lab In-charge"></div>
        <div><label class="f" for="pEmp">Employer</label><select id="pEmp" data-k="employer"><option value="">Choose…</option></select></div>
        <div><label class="f" for="pEmt">Employment</label><select id="pEmt" data-k="employment"><option value="">Choose…</option></select></div></div>
+      <label class="sw" id="dualBox" hidden><input type="checkbox" data-k="dual_practice"><span><b>I also work in private practice</b><small>Shown on your profile as "Also in private practice". You stay listed under the public sector.</small></span></label>
      </section>
 
      <section class="sec" id="s4"><h3><span class="n">4</span>Qualifications</h3><p class="hint">Degrees, diplomas and certificates, most recent first.</p>
@@ -612,7 +635,7 @@ const RADAR = (() => {
 })();
 </script>
 <script>
-const L = {"regulators":{"mdcsl":"Medical and Dental Council of Sierra Leone","slnmc":"Sierra Leone Nursing and Midwifery Council","pbsl":"Pharmacy Board of Sierra Leone","ahpc":"Allied Health Professions Council","chpb":"Community Health Practitioners Board","foreign":"Registered outside Sierra Leone","none":"Not registered / not applicable"},"professions":[{"id":"doctor","label":"Medical Doctor","group":"Doctors and dentists","regulator":"mdcsl","specialties":["General Practice / Medical Officer","Family Medicine","Internal Medicine","Paediatrics","Obstetrics and Gynaecology","General Surgery","Orthopaedics and Trauma","Anaesthesia and Critical Care","Emergency Medicine","Psychiatry","Public Health and Epidemiology","Infectious Diseases","Cardiology","Nephrology","Neurology","Oncology","Radiology","Pathology","Ophthalmology","Ear, Nose and Throat (ENT)","Dermatology","Urology","Neurosurgery","Plastic and Reconstructive Surgery"]},{"id":"dentist","label":"Dentist","group":"Doctors and dentists","regulator":"mdcsl","specialties":["General Dentistry","Oral and Maxillofacial Surgery","Orthodontics","Paediatric Dentistry","Public Health Dentistry"]},{"id":"nurse","label":"Nurse","group":"Nursing and midwifery","regulator":"slnmc","specialties":["State Registered Nurse (SRN)","State Enrolled Community Health Nurse (SECHN)","Paediatric Nursing","Mental Health Nursing","Critical Care / ICU Nursing","Theatre / Perioperative Nursing","Emergency Nursing","Public Health / Community Nursing","Nurse Anaesthetist","Ophthalmic Nursing","Oncology Nursing","Infection Prevention and Control Nurse","Nurse Educator","Nursing Management"]},{"id":"midwife","label":"Midwife","group":"Nursing and midwifery","regulator":"slnmc","specialties":["Registered Midwife","Community Midwife","Emergency Obstetric and Newborn Care (EmONC)","Neonatal Care","Midwife Educator"]},{"id":"cho","label":"Community Health Officer","group":"Community health","regulator":"chpb","specialties":["Community Health Officer (CHO)","Surgical Assistant CHO","Anaesthetic CHO","Ophthalmic CHO","Dental CHO"]},{"id":"mch","label":"MCH Aide / Community Health Worker","group":"Community health","regulator":"none","specialties":["MCH Aide","Community Health Worker (CHW)","Vaccinator","Peripheral Health Unit staff"]},{"id":"lab","label":"Medical Laboratory Scientist / Technician","group":"Laboratory and diagnostics","regulator":"ahpc","specialties":["Medical Laboratory Scientist","Laboratory Technician","Laboratory Assistant","Microbiology","Haematology and Blood Transfusion","Clinical Chemistry","Parasitology (malaria microscopy)","Molecular Diagnostics (PCR / GeneXpert)","Virology","Histopathology","Laboratory Quality Management"]},{"id":"radiography","label":"Radiographer / Sonographer","group":"Laboratory and diagnostics","regulator":"ahpc","specialties":["Diagnostic Radiography (X-ray)","Ultrasound / Sonography","CT and MRI"]},{"id":"pharmacist","label":"Pharmacist","group":"Pharmacy","regulator":"pbsl","specialties":["Hospital Pharmacy","Community Pharmacy","Clinical Pharmacy","Supply Chain and Logistics","Regulatory Affairs","Pharmacovigilance"]},{"id":"pharmtech","label":"Pharmacy Technician / Dispenser","group":"Pharmacy","regulator":"pbsl","specialties":["Dispensing","Stores and Supply"]},{"id":"rehab","label":"Physiotherapist / Rehabilitation","group":"Allied health","regulator":"ahpc","specialties":["Physiotherapy","Occupational Therapy","Prosthetics and Orthotics","Speech and Language Therapy"]},{"id":"nutrition","label":"Nutritionist / Dietician","group":"Allied health","regulator":"ahpc","specialties":["Clinical Nutrition","Community Nutrition","Infant and Young Child Feeding"]},{"id":"biomed","label":"Biomedical Engineer / Technician","group":"Allied health","regulator":"ahpc","specialties":["Medical Equipment Maintenance","Clinical Engineering"]},{"id":"mental","label":"Psychologist / Mental Health Worker","group":"Allied health","regulator":"none","specialties":["Clinical Psychology","Counselling","Psychiatric Social Work","Mental Health and Psychosocial Support"]},{"id":"publichealth","label":"Public Health / Epidemiology","group":"Public health","regulator":"none","specialties":["Epidemiologist","Surveillance Officer","Disease Control Officer","Health Promotion / Risk Communication","Monitoring and Evaluation","Field Epidemiology (FETP)"]},{"id":"environmental","label":"Environmental Health Officer","group":"Public health","regulator":"none","specialties":["Environmental Health","Water, Sanitation and Hygiene (WASH)","Port Health","Food Safety"]},{"id":"healthinfo","label":"Health Information / Data","group":"Public health","regulator":"none","specialties":["Health Information Officer","DHIS2 / Data Manager","Medical Records"]},{"id":"manager","label":"Health Manager / Administrator","group":"Management","regulator":"none","specialties":["District Medical Officer","DHMT Member","Hospital Management","Programme Management"]},{"id":"other","label":"Other Health Professional","group":"Other","regulator":"none","specialties":[]}],"titles":["Dr","Prof","Mr","Mrs","Ms","Miss","Sr","Rev"],"employers":["Ministry of Health (government)","Faith-based / mission","NGO / international organisation","Private facility","Military / police","University / training institution","Self-employed","Other"],"employment":["Full-time","Part-time","Volunteer","Intern / house officer","Student","Retired"],"skills":["Outbreak investigation","IDSR surveillance","Contact tracing","Infection prevention and control (IPC)","Ebola / VHF case management","Cholera treatment","Lassa fever care","Emergency obstetric care (EmONC)","Neonatal resuscitation","Immunization","HIV care and ART","TB (DOTS)","Malaria case management","Malnutrition (CMAM)","Diabetes and hypertension care","Mental health and psychosocial support","Emergency and trauma care","Surgery","Anaesthesia","Ultrasound","Laboratory diagnostics","GeneXpert / PCR","Blood transfusion","Pharmacovigilance","Supply chain","DHIS2 / health data","Health promotion / risk communication","Research","Teaching and training","Leadership and management"],"languages":["English","Krio","Mende","Temne","Limba","Kono","Fula","Mandingo","Kissi","Sherbro","Loko","Susu","Yalunka","Koranko","Vai","French","Arabic"]};
+const L = {"regulators":{"mdcsl":"Medical and Dental Council of Sierra Leone","slnmc":"Sierra Leone Nursing and Midwifery Council","pbsl":"Pharmacy Board of Sierra Leone","ahpc":"Allied Health Professions Council","chpb":"Community Health Practitioners Board","foreign":"Registered outside Sierra Leone","none":"Not registered / not applicable"},"professions":[{"id":"doctor","label":"Medical Doctor","group":"Doctors and dentists","regulator":"mdcsl","specialties":["General Practice / Medical Officer","Family Medicine","Internal Medicine","Paediatrics","Obstetrics and Gynaecology","General Surgery","Orthopaedics and Trauma","Anaesthesia and Critical Care","Emergency Medicine","Psychiatry","Public Health and Epidemiology","Infectious Diseases","Cardiology","Nephrology","Neurology","Oncology","Radiology","Pathology","Ophthalmology","Ear, Nose and Throat (ENT)","Dermatology","Urology","Neurosurgery","Plastic and Reconstructive Surgery"]},{"id":"dentist","label":"Dentist","group":"Doctors and dentists","regulator":"mdcsl","specialties":["General Dentistry","Oral and Maxillofacial Surgery","Orthodontics","Paediatric Dentistry","Public Health Dentistry"]},{"id":"nurse","label":"Nurse","group":"Nursing and midwifery","regulator":"slnmc","specialties":["State Registered Nurse (SRN)","State Enrolled Community Health Nurse (SECHN)","Paediatric Nursing","Mental Health Nursing","Critical Care / ICU Nursing","Theatre / Perioperative Nursing","Emergency Nursing","Public Health / Community Nursing","Nurse Anaesthetist","Ophthalmic Nursing","Oncology Nursing","Infection Prevention and Control Nurse","Nurse Educator","Nursing Management"]},{"id":"midwife","label":"Midwife","group":"Nursing and midwifery","regulator":"slnmc","specialties":["Registered Midwife","Community Midwife","Emergency Obstetric and Newborn Care (EmONC)","Neonatal Care","Midwife Educator"]},{"id":"cho","label":"Community Health Officer","group":"Community health","regulator":"chpb","specialties":["Community Health Officer (CHO)","Surgical Assistant CHO","Anaesthetic CHO","Ophthalmic CHO","Dental CHO"]},{"id":"mch","label":"MCH Aide / Community Health Worker","group":"Community health","regulator":"none","specialties":["MCH Aide","Community Health Worker (CHW)","Vaccinator","Peripheral Health Unit staff"]},{"id":"lab","label":"Medical Laboratory Scientist / Technician","group":"Laboratory and diagnostics","regulator":"ahpc","specialties":["Medical Laboratory Scientist","Laboratory Technician","Laboratory Assistant","Microbiology","Haematology and Blood Transfusion","Clinical Chemistry","Parasitology (malaria microscopy)","Molecular Diagnostics (PCR / GeneXpert)","Virology","Histopathology","Laboratory Quality Management"]},{"id":"radiography","label":"Radiographer / Sonographer","group":"Laboratory and diagnostics","regulator":"ahpc","specialties":["Diagnostic Radiography (X-ray)","Ultrasound / Sonography","CT and MRI"]},{"id":"pharmacist","label":"Pharmacist","group":"Pharmacy","regulator":"pbsl","specialties":["Hospital Pharmacy","Community Pharmacy","Clinical Pharmacy","Supply Chain and Logistics","Regulatory Affairs","Pharmacovigilance"]},{"id":"pharmtech","label":"Pharmacy Technician / Dispenser","group":"Pharmacy","regulator":"pbsl","specialties":["Dispensing","Stores and Supply"]},{"id":"rehab","label":"Physiotherapist / Rehabilitation","group":"Allied health","regulator":"ahpc","specialties":["Physiotherapy","Occupational Therapy","Prosthetics and Orthotics","Speech and Language Therapy"]},{"id":"nutrition","label":"Nutritionist / Dietician","group":"Allied health","regulator":"ahpc","specialties":["Clinical Nutrition","Community Nutrition","Infant and Young Child Feeding"]},{"id":"biomed","label":"Biomedical Engineer / Technician","group":"Allied health","regulator":"ahpc","specialties":["Medical Equipment Maintenance","Clinical Engineering"]},{"id":"mental","label":"Psychologist / Mental Health Worker","group":"Allied health","regulator":"none","specialties":["Clinical Psychology","Counselling","Psychiatric Social Work","Mental Health and Psychosocial Support"]},{"id":"publichealth","label":"Public Health / Epidemiology","group":"Public health","regulator":"none","specialties":["Epidemiologist","Surveillance Officer","Disease Control Officer","Health Promotion / Risk Communication","Monitoring and Evaluation","Field Epidemiology (FETP)"]},{"id":"environmental","label":"Environmental Health Officer","group":"Public health","regulator":"none","specialties":["Environmental Health","Water, Sanitation and Hygiene (WASH)","Port Health","Food Safety"]},{"id":"healthinfo","label":"Health Information / Data","group":"Public health","regulator":"none","specialties":["Health Information Officer","DHIS2 / Data Manager","Medical Records"]},{"id":"manager","label":"Health Manager / Administrator","group":"Management","regulator":"none","specialties":["District Medical Officer","DHMT Member","Hospital Management","Programme Management"]},{"id":"other","label":"Other Health Professional","group":"Other","regulator":"none","specialties":[]}],"titles":["Dr","Prof","Mr","Mrs","Ms","Miss","Sr","Rev"],"employers":{"public":["Ministry of Health (government)","District council / hospital board","Military / police health services","Public university / training institution","Other government agency"],"private":["Private hospital or clinic","Faith-based / mission","NGO / international organisation","Private pharmacy or laboratory","Private university / training institution","Self-employed / private practice","Other private employer"]},"employment":["Full-time","Part-time","Volunteer","Intern / house officer","Student","Retired"],"skills":["Outbreak investigation","IDSR surveillance","Contact tracing","Infection prevention and control (IPC)","Ebola / VHF case management","Cholera treatment","Lassa fever care","Emergency obstetric care (EmONC)","Neonatal resuscitation","Immunization","HIV care and ART","TB (DOTS)","Malaria case management","Malnutrition (CMAM)","Diabetes and hypertension care","Mental health and psychosocial support","Emergency and trauma care","Surgery","Anaesthesia","Ultrasound","Laboratory diagnostics","GeneXpert / PCR","Blood transfusion","Pharmacovigilance","Supply chain","DHIS2 / health data","Health promotion / risk communication","Research","Teaching and training","Leadership and management"],"languages":["English","Krio","Mende","Temne","Limba","Kono","Fula","Mandingo","Kissi","Sherbro","Loko","Susu","Yalunka","Koranko","Vai","French","Arabic"],"sectors":{"public":{"label":"Public sector","short":"Public","desc":"Government: Ministry of Health, government hospitals and PHUs, district councils, military and police health services, public universities"},"private":{"label":"Private sector","short":"Private","desc":"Private hospitals and clinics, faith-based and mission facilities, NGOs, private pharmacies and laboratories, self-employed"}}};
 const $ = id => document.getElementById(id), esc = RADAR.esc, API = RADAR.api;
 const PROF = Object.fromEntries(L.professions.map(p => [p.id, p]));
 const GCOL = { 'Doctors and dentists': '#0f2a4a', 'Nursing and midwifery': '#1e7d45', 'Community health': '#b5541f', 'Laboratory and diagnostics': '#6b3fa0',
@@ -632,7 +655,11 @@ optGroups($('fp')); optGroups($('pProf'));
 $('fl').insertAdjacentHTML('beforeend', L.languages.map(l => `<option>${esc(l)}</option>`).join(''));
 $('pTitle').insertAdjacentHTML('beforeend', L.titles.map(t => `<option>${t}</option>`).join(''));
 $('pReg').insertAdjacentHTML('beforeend', Object.entries(L.regulators).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join(''));
-$('pEmp').insertAdjacentHTML('beforeend', L.employers.map(t => `<option>${esc(t)}</option>`).join(''));
+function fillEmployers(keep) { const sec = sectorVal(), cur = keep ?? $('pEmp').value;
+  $('pEmp').innerHTML = sec ? '<option value="">Choose…</option>' + L.employers[sec].map(t => `<option${t === cur ? ' selected' : ''}>${esc(t)}</option>`).join('') : '<option value="">Choose the sector first</option>';
+  $('dualBox').hidden = sec !== 'public'; }
+const sectorVal = () => (document.querySelector('input[name=sector]:checked') || {}).value || '';
+document.querySelectorAll('input[name=sector]').forEach(r => r.addEventListener('change', () => fillEmployers()));
 $('pEmt').insertAdjacentHTML('beforeend', L.employment.map(t => `<option>${esc(t)}</option>`).join(''));
 
 /* ---------- tabs ---------- */
@@ -646,17 +673,20 @@ function tab(t, go) {
 document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => tab(b.dataset.tab, b.dataset.go || (b.closest('.hero') ? 'dir' : ''))));
 
 /* ---------- directory ---------- */
-let DIR = [];
+let DIR = [], SECT = '', STATS = null;
+document.querySelectorAll('#sect button').forEach(b => b.onclick = () => { SECT = b.dataset.s;
+  document.querySelectorAll('#sect button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderDir(); renderTable(); });
 const card = p => `<button class="pc" type="button" data-id="${p.id}">
   <div class="top">${avatar(p)}<div><h3>${esc(fullName(p))}</h3><div class="sp">${esc(p.specialty || '')}${p.specialty ? ' · ' : ''}${esc(profLabel(p.profession))}</div></div></div>
-  <span class="vb">${ICON.tick} Verified</span>
+  <div class="badges"><span class="vb">${ICON.tick} Verified</span>${p.sector ? `<span class="sb ${p.sector}">${esc(L.sectors[p.sector].label)}</span>` : ''}${p.dual_practice ? '<span class="sb private">Also private practice</span>' : ''}</div>
   <div class="meta">${p.facility ? `<span>${ICON.hosp}${esc(p.facility)}</span>` : ''}<span>${ICON.pin}${esc(p.district || 'District not set')}</span>${p.years ? `<span>${ICON.brief}${p.years} year${p.years === 1 ? '' : 's'} of experience</span>` : ''}</div>
   <div class="chips">${p.available ? '<span class="chip av-r">Available for response</span>' : ''}${(p.languages || []).slice(0, 4).map(l => `<span class="chip">${esc(l)}</span>`).join('')}</div></button>`;
 function renderDir() {
   const q = $('fq').value.trim().toLowerCase(), fp = $('fp').value, fd = $('fd').value, fl = $('fl').value, fa = $('fa').checked;
-  const list = DIR.filter(p => (!fp || p.profession === fp) && (!fd || p.district === fd) && (!fl || (p.languages || []).includes(fl)) && (!fa || p.available) &&
+  const list = DIR.filter(p => (!SECT || p.sector === SECT) && (!fp || p.profession === fp) && (!fd || p.district === fd) && (!fl || (p.languages || []).includes(fl)) && (!fa || p.available) &&
     (!q || [p.name, p.specialty, profLabel(p.profession), p.facility, p.position, ...(p.skills || [])].join(' ').toLowerCase().includes(q)));
-  $('rc').textContent = DIR.length ? `${list.length} of ${DIR.length} verified professional${DIR.length === 1 ? '' : 's'}` : '';
+  const inSect = DIR.filter(p => !SECT || p.sector === SECT).length;
+  $('rc').textContent = DIR.length ? `${list.length} of ${inSect} verified ${SECT ? L.sectors[SECT].short.toLowerCase() + '-sector ' : ''}professional${inSect === 1 ? '' : 's'}` : '';
   $('cards').innerHTML = list.length ? list.map(card).join('') : `<div class="empty" style="grid-column:1/-1">${DIR.length ? 'No professionals match these filters.' : 'No verified profiles yet. Be among the first: <button class="lnk" type="button" data-tab="me" data-go="reg" onclick="tab(\'me\',\'reg\')">create your profile</button>.'}</div>`;
 }
 ['fq', 'fp', 'fd', 'fl', 'fa'].forEach(id => $(id).addEventListener('input', renderDir));
@@ -671,7 +701,7 @@ function openProfile(p) {
    <div class="bd">
     ${contact ? `<div class="contact">${contact}</div>` : ''}
     ${sec('About', p.bio ? `<p style="margin:0;white-space:pre-line">${esc(p.bio)}</p>` : '')}
-    ${sec('Current work', `<div class="cgrid"><span><b>Position</b><br>${esc(p.position || '–')}</span><span><b>Workplace</b><br>${esc(p.facility || '–')}</span><span><b>District</b><br>${esc(p.district || '–')}</span><span><b>Employer</b><br>${esc(p.employer || '–')}</span><span><b>Experience</b><br>${p.years || 0} years</span></div>`)}
+    ${sec('Current work', `<div class="cgrid"><span><b>Position</b><br>${esc(p.position || '–')}</span><span><b>Workplace</b><br>${esc(p.facility || '–')}</span><span><b>District</b><br>${esc(p.district || '–')}</span><span><b>Sector</b><br>${p.sector ? esc(L.sectors[p.sector].label) + (p.dual_practice ? ', also private practice' : '') : '–'}</span><span><b>Employer</b><br>${esc(p.employer || '–')}</span><span><b>Experience</b><br>${p.years || 0} years</span></div>`)}
     ${sec('Qualifications', (p.qualifications || []).length ? `<ul class="tl">${p.qualifications.map(q => `<li><b>${esc(q.degree)}</b><small>${esc(q.institution || '')}${q.year ? ' · ' + q.year : ''}</small></li>`).join('')}</ul>` : '')}
     ${sec('Experience', (p.experience || []).length ? `<ul class="tl">${p.experience.map(x => `<li><b>${esc(x.role)}</b><small>${esc(x.org || '')}${x.from ? ' · ' + x.from + '–' + (x.to || '') : ''}</small>${x.summary ? `<div style="font-size:15px;margin-top:2px">${esc(x.summary)}</div>` : ''}</li>`).join('')}</ul>` : '')}
     ${sec('Skills', (p.skills || []).length ? `<div class="chips">${p.skills.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : '')}
@@ -681,22 +711,33 @@ function openProfile(p) {
 }
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
 const GROUPS = [['Doctors', ['doctor', 'dentist']], ['Nurses and midwives', ['nurse', 'midwife']], ['CHOs and CHWs', ['cho', 'mch']], ['Laboratory and imaging', ['lab', 'radiography']], ['Pharmacy', ['pharmacist', 'pharmtech']]];
+function renderTable() {
+  if (!STATS) return;
+  const dists = [...$('fd').options].slice(1).map(o => o.value), cell = {}, sec = {};
+  for (const x of STATS.by_district || []) { if (SECT && x.sector !== SECT) continue; (cell[x.district] ||= {})[x.profession] = ((cell[x.district] || {})[x.profession] || 0) + x.n;
+    (sec[x.district] ||= { public: 0, private: 0 })[x.sector] = ((sec[x.district] || {})[x.sector] || 0) + x.n; }
+  const cnt = (d, ids) => ids ? ids.reduce((a, k) => a + ((cell[d] || {})[k] || 0), 0) : Object.values(cell[d] || {}).reduce((a, b) => a + b, 0);
+  const known = GROUPS.flatMap(g => g[1]), other = d => cnt(d) - cnt(d, known), sc = (d, k) => (sec[d] || {})[k] || 0;
+  const both = !SECT, dot = v => v || '·';
+  $('wtH').textContent = 'Verified ' + (SECT ? L.sectors[SECT].short + ' Sector ' : '') + 'Professionals by District';
+  const rows = dists.map(d => `<tr><td>${esc(d)}</td>${GROUPS.map(g => `<td>${dot(cnt(d, g[1]))}</td>`).join('')}<td>${dot(other(d))}</td>${both ? `<td>${dot(sc(d, 'public'))}</td><td>${dot(sc(d, 'private'))}</td>` : ''}<td><b>${dot(cnt(d))}</b></td></tr>`);
+  const tot = f => dists.reduce((a, d) => a + f(d), 0);
+  $('wt').innerHTML = `<tr><th>District</th>${GROUPS.map(g => `<th>${g[0]}</th>`).join('')}<th>Other</th>${both ? '<th>Public</th><th>Private</th>' : ''}<th>Total</th></tr>${rows.join('')}
+   <tr class="tot"><td>Sierra Leone</td>${GROUPS.map(g => `<td>${tot(d => cnt(d, g[1]))}</td>`).join('')}<td>${tot(other)}</td>${both ? `<td>${tot(d => sc(d, 'public'))}</td><td>${tot(d => sc(d, 'private'))}</td>` : ''}<td>${tot(d => cnt(d))}</td></tr>`;
+}
 async function loadDir() {
   if (!API) { $('rc').textContent = 'The directory service is not connected yet.'; return; }
   try {
     const [d, s] = await Promise.all([fetch(API + '/api/pros/directory').then(r => r.json()), fetch(API + '/api/pros/stats').then(r => r.json())]);
     DIR = (d.professionals || []).map(p => ({ ...p, photo: p.photo ? API + p.photo : '' })); renderDir();
-    const byP = Object.fromEntries((s.by_profession || []).map(x => [x.profession, x.n])), sum = ids => ids.reduce((a, k) => a + (byP[k] || 0), 0);
+    STATS = s; renderTable();
+    const byP = {}; for (const x of s.by_profession || []) byP[x.profession] = (byP[x.profession] || 0) + x.n;
+    const sum = ids => ids.reduce((a, k) => a + (byP[k] || 0), 0), secN = k => (s.by_sector || []).filter(x => x.sector === k).reduce((a, x) => a + x.n, 0);
     $('kTot').textContent = s.verified || 0; $('kDoc').textContent = sum(['doctor', 'dentist']); $('kNur').textContent = sum(['nurse', 'midwife']);
     $('kLab').textContent = sum(['lab', 'radiography']); $('kAv').textContent = s.available || 0;
-    const dists = [...$('fd').options].slice(1).map(o => o.value), cell = {};
-    for (const x of s.by_district || []) { cell[x.district] ||= {}; cell[x.district][x.profession] = x.n; }
-    $('kDist').textContent = Object.keys(cell).filter(Boolean).length;
-    const cnt = (d, ids) => ids ? ids.reduce((a, k) => a + ((cell[d] || {})[k] || 0), 0) : Object.values(cell[d] || {}).reduce((a, b) => a + b, 0);
-    const known = GROUPS.flatMap(g => g[1]), other = d => cnt(d) - cnt(d, known);
-    const rows = dists.map(d => `<tr><td>${esc(d)}</td>${GROUPS.map(g => `<td>${cnt(d, g[1]) || '·'}</td>`).join('')}<td>${other(d) || '·'}</td><td><b>${cnt(d) || '·'}</b></td></tr>`);
-    const tot = ids => dists.reduce((a, d) => a + (ids === 'o' ? other(d) : ids ? cnt(d, ids) : cnt(d)), 0);
-    $('wt').innerHTML = `<tr><th>District</th>${GROUPS.map(g => `<th>${g[0]}</th>`).join('')}<th>Other</th><th>Total</th></tr>${rows.join('')}<tr class="tot"><td>Sierra Leone</td>${GROUPS.map(g => `<td>${tot(g[1])}</td>`).join('')}<td>${tot('o')}</td><td>${tot()}</td></tr>`;
+    $('kPub').textContent = secN('public'); $('kPri').textContent = secN('private');
+    $('nAll').textContent = DIR.length; $('nPub').textContent = DIR.filter(p => p.sector === 'public').length; $('nPri').textContent = DIR.filter(p => p.sector === 'private').length;
+    $('kDist').textContent = new Set((s.by_district || []).map(x => x.district).filter(Boolean)).size;
   } catch (e) { $('rc').textContent = 'Could not load the directory. Check your connection and reload.'; }
 }
 
@@ -756,20 +797,22 @@ function show() { $('signedOut').hidden = !!S; $('signedIn').hidden = !S; $('meT
 /* ---------- profile editor ---------- */
 const STL = { draft: 'Draft', pending: 'Waiting for verification', verified: 'Verified', rejected: 'Needs changes', suspended: 'Suspended' };
 const SECS = [['s1', 'Photo and personal', p => !!(p.name && U && U.photo)], ['s2', 'Profession and licence', p => !!(p.profession && p.specialty && p.regulator && (p.regulator === 'none' || p.reg_number))],
-  ['s3', 'Workplace', p => !!(p.district && p.position)], ['s4', 'Qualifications', p => p.qualifications.length > 0], ['s5', 'Experience', p => p.experience.length > 0],
+  ['s3', 'Sector and workplace', p => !!(p.sector && p.district && p.position)], ['s4', 'Qualifications', p => p.qualifications.length > 0], ['s5', 'Experience', p => p.experience.length > 0],
   ['s6', 'Skills and languages', p => p.skills.length > 0 && p.languages.length > 0], ['s7', 'About and visibility', p => !!(p.bio && p.consent)]];
 function load(u) {
   P = Object.assign({ qualifications: [], experience: [], skills: [], languages: [] }, u.profile); dirty = false;
-  document.querySelectorAll('#fProf [data-k]').forEach(el => { const v = P[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? ''; });
+  document.querySelectorAll('#fProf [data-k]').forEach(el => { const v = P[el.dataset.k]; if (el.type === 'checkbox') el.checked = !!v; else if (el.type === 'radio') el.checked = el.value === v; else el.value = v ?? ''; });
+  fillEmployers(P.employer || '');
   $('pEmail').value = u.email; fillSpecs(); $('pSpec').value = P.specialty || ''; $('spOther').hidden = P.specialty !== 'Other';
   facOpts(); rowsQ(); rowsX(); picks(); $('bioN').textContent = (P.bio || '').length; status(); preview();
 }
 function read() {
-  document.querySelectorAll('#fProf [data-k]').forEach(el => { P[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value || 0 : el.value.trim(); });
+  document.querySelectorAll('#fProf [data-k]').forEach(el => { if (el.type === 'radio') return; P[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? +el.value || 0 : el.value.trim(); });
+  P.sector = sectorVal(); if (P.sector !== 'public') P.dual_practice = false;
   P.qualifications = [...$('qRows').children].map(r => ({ degree: r.querySelector('[data-q=degree]').value.trim(), institution: r.querySelector('[data-q=institution]').value.trim(), year: r.querySelector('[data-q=year]').value }));
   P.experience = [...$('xRows').children].map(r => ({ role: r.querySelector('[data-x=role]').value.trim(), org: r.querySelector('[data-x=org]').value.trim(), from: r.querySelector('[data-x=from]').value,
     to: r.querySelector('[data-x=to]').value.trim(), summary: r.querySelector('[data-x=summary]').value.trim() }));
-  const opt = [...$('facList').options].find(o => o.value === P.facility); P.facility_id = opt ? opt.dataset.id : '';
+  const opt = [...$('facList').options].find(o => o.value === P.facility); P.facility_id = opt ? opt.dataset.id : (P.facility ? P.facility_id : '');
   return P;
 }
 function status() {
@@ -808,9 +851,14 @@ $('pSpec').addEventListener('change', () => { $('spOther').hidden = $('pSpec').v
 let FAC = null;
 async function facOpts() {
   FAC = FAC || await RADAR.facilities('../'); if (!FAC) return;
-  const d = $('pDist').value; $('facList').innerHTML = FAC.list.filter(f => !d || f.district === d).slice(0, 600).map(f => `<option value="${esc(f.name)}" data-id="${esc(String(f.id))}">${esc(f.type)} · ${esc(f.district)}</option>`).join('');
+  const d = $('pDist').value; $('facList').innerHTML = FAC.list.filter(f => !d || f.district === d).slice(0, 600).map(f => `<option value="${esc(f.name)}" data-id="${esc(f.name + '|' + f.district)}" data-owner="${esc(f.owner || '')}">${esc(f.type)} · ${esc(f.owner || '')} · ${esc(f.district)}</option>`).join('');
 }
 $('pDist').addEventListener('change', facOpts);
+$('pFac').addEventListener('change', () => {     // suggest the sector from the facility's owner when none is chosen yet
+  const o = [...$('facList').options].find(x => x.value === $('pFac').value); if (!o || sectorVal()) return;
+  const sec = o.dataset.owner === 'Government' ? 'public' : 'private'; document.querySelector(`input[name=sector][value=${sec}]`).checked = true; fillEmployers();
+  msg('pMsg', `Sector set to ${L.sectors[sec].label.toLowerCase()} from the facility (${o.dataset.owner}). Change it if your employer is different.`, 'good');
+});
 /* repeatable rows */
 const yearOpts = (v, present) => `<option value=""></option>${present ? `<option${v === 'Present' ? ' selected' : ''}>Present</option>` : ''}${Array.from({ length: 2027 - 1960 }, (_, i) => 2026 - i).map(y => `<option${+v === y ? ' selected' : ''}>${y}</option>`).join('')}`;
 function qRow(q = {}) { const d = document.createElement('div'); d.className = 'row';
