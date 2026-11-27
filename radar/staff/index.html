@@ -226,7 +226,22 @@ a.map{color:var(--ok);font-weight:700;white-space:nowrap}
 .acct{color:#0f2a4a;font-weight:700}
 .dist{margin-top:6px;font-size:14px;padding:6px 10px;border-radius:8px;background:#eef4fb;border-left:4px solid #0f2a4a}.dist.far{background:#fbe7ea;border-left-color:#9b1c1c}.dist a{font-weight:700}
 .scroll{overflow-x:auto}
+.hot{margin:18px 0 22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.hhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.hhd h2{margin:0;font-size:22px}
+.hflt{display:flex;gap:8px;flex-wrap:wrap}.hflt select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;background:var(--card);color:var(--ink)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+#hmap{height:460px;border-radius:12px;border:1px solid var(--line);z-index:0}
+.hlist{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.hs{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}.hs:hover{background:var(--bg)}
+.hs .n{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px}
+.hs b{display:block;font-size:15px}.hs span{font-size:13px;color:var(--muted)}
+.hs .tag.hs2{background:#b5541f}.hs .tag{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:5px;background:#9b1c1c;color:#fff;margin-left:4px;vertical-align:1px}
+table.hdt{width:100%;border-collapse:collapse;font-size:13.5px}table.hdt th,table.hdt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.hdt th:first-child,table.hdt td:first-child{text-align:left}table.hdt th{font-size:12px;color:var(--muted);background:var(--bg);white-space:normal;vertical-align:bottom}
+.leaflet-tooltip.hlbl{background:transparent;border:0;box-shadow:none;color:#fff;font-weight:800;font-size:12px;padding:0}.leaflet-tooltip.hlbl:before{display:none}
+.hkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}.hkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 </style>
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
 <script src="../config.js"></script>
 </head>
 <body>
@@ -246,6 +261,16 @@ a.map{color:var(--ok);font-weight:700;white-space:nowrap}
   <p class="mode" id="msg" role="status"></p>
  </section>
  <div class="kpis" id="kpis"></div>
+ <section class="hot" id="hot" hidden>
+  <div class="hhd"><h2>Hotspot Map</h2>
+   <div class="hflt"><select id="hGroup" aria-label="Disease"></select>
+    <select id="hDays" aria-label="Period"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="0">All loaded</option></select></div></div>
+  <p class="small muted" style="margin:0 0 10px">Community and case reports with GPS, grouped into areas where reports lie within about 5 km of each other. An area is a <b>hotspot</b> with 3 or more cases or 2 or more separate reports in the period, and an <b>alert</b> with any death or haemorrhagic-fever sign. Community reports are grouped by the disease their signs suggest.</p>
+  <div class="hgrid"><div id="hmap" role="region" aria-label="Map of reported cases"></div><div class="hlist" id="hlist"></div></div>
+  <h3 style="margin:18px 0 6px">Reported Cases by District</h3>
+  <div class="scroll"><table class="hdt" id="hdt"></table></div>
+  <p class="small muted" id="hnote" style="margin:6px 0 0"></p>
+ </section>
  <div class="scroll"><table class="inbox" id="tbl"></table></div>
  <div class="actions"><button class="btn" id="csv" type="button" hidden>Download as CSV</button></div>
 </main>
@@ -368,6 +393,7 @@ const RADAR = (() => {
   return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo, facilities, nearest, kmBetween, travel, kmTxt, locate: () => { if (geo.state === 'ok' && geo.pos && Date.now() - Date.parse(geo.pos.at) > 600000) geo.state = 'idle'; return locate(); } };
 })();
 </script>
+<script src="../vendor/leaflet/leaflet.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), esc = RADAR.esc;
@@ -425,10 +451,90 @@ $('load').onclick = async () => {
     if (r.status === 401) { $('msg').textContent = 'Wrong staff password.'; return; }
     if (!r.ok) { $('msg').textContent = 'The API returned an error (' + r.status + ').'; return; }
     rows = (await r.json()).reports; $('msg').textContent = `Loaded ${rows.length} report${rows.length === 1 ? '' : 's'}.`;
-    FAC = await RADAR.facilities('../'); addDistances(); render();
+    FAC = await RADAR.facilities('../'); addDistances(); render(); renderHot();
   } catch (e) { $('msg').textContent = 'Could not reach the API. Check the address and your connection.'; }
 };
-$('dist').onchange = render;
+
+/* ---------- hotspots: where reported cases cluster, by disease ---------- */
+const GROUPS = [
+  ['vhf', 'Haemorrhagic fever / sudden death', '#7a0e0e', ['emerging', 'ebola', 'fever_bleeding']],
+  ['cholera', 'Cholera / watery diarrhoea', '#1f6fb2', ['cholera', 'diarrhoea']],
+  ['rash', 'Measles / mpox / rash', '#c8281f', ['measles', 'mpox', 'rash']],
+  ['meningitis', 'Meningitis', '#7a5cc7', ['meningitis', 'neck']],
+  ['lassa', 'Lassa fever / rodents', '#8a5200', ['lassa', 'animals']],
+  ['malaria', 'Malaria / fever', '#1e7d45', ['malaria', 'fever']],
+  ['pneumonia', 'Pneumonia / breathing', '#1f8a8a', ['pneumonia', 'breathing']],
+  ['tb', 'Tuberculosis', '#5d6067', ['tuberculosis']],
+  ['other', 'Other', '#9aa0a6', []]];
+const GBY = {}; GROUPS.forEach(g => g[3].forEach(k => GBY[k] = g[0]));
+const GL = Object.fromEntries(GROUPS.map(g => [g[0], g])), CELL = 0.045;     // about 5 km
+let hmap = null, hlayer = null;
+function points(list) {   // one entry per disease group per report, weighted by number of cases
+  const out = [];
+  for (const r of list) {
+    const p = r.payload || {}, g = p.gps, has = g && isFinite(g.lat) && isFinite(g.lon), t = Date.parse(r.created_at);
+    const add = (key, n) => out.push({ r, grp: GBY[key] || 'other', n: Math.max(1, +n || 1), lat: has ? +g.lat : null, lon: has ? +g.lon : null, t, district: r.district });
+    if (r.kind === 'community') add(p.sign, (+p.sick || 0) + (+p.deaths || 0));
+    else if (r.kind === 'case' && p.classification !== 'discarded') add(p.disease, 1);
+    else if (r.kind === 'weekly') for (const [k, v] of Object.entries(p.counts || {})) { if (+v.cases > 0) add(k, +v.cases); }
+  }
+  return out;
+}
+function renderHot() {
+  const pts0 = points(rows); $('hot').hidden = !pts0.length; if (!pts0.length) return;
+  const days = +$('hDays').value, since = days ? Date.now() - days * 864e5 : 0, gsel = $('hGroup').value, dsel = $('dist').value;
+  const pts = pts0.filter(x => x.t >= since && (!gsel || x.grp === gsel) && (!dsel || x.district === dsel));
+  // areas: reports within about 5 km of an area's centre join it (greedy, biggest first); weekly summaries are
+  // routine facility totals, so they count in the district table but do not make hotspots
+  const areas = [];
+  for (const x of pts.filter(x => x.lat != null && x.r.kind !== 'weekly').sort((a, b) => b.n - a.n)) {
+    let c = areas.find(a => RADAR.kmBetween(a.lat, a.lon, x.lat, x.lon) <= 5);
+    if (!c) { c = { n: 0, reps: new Set(), la: 0, lo: 0, w: 0, grp: {}, last: 0, district: x.district, deaths: 0, lat: x.lat, lon: x.lon }; areas.push(c); }
+    c.n += x.n; c.reps.add(x.r.ref); c.la += x.lat * x.n; c.lo += x.lon * x.n; c.w += x.n; c.lat = c.la / c.w; c.lon = c.lo / c.w;
+    c.grp[x.grp] = (c.grp[x.grp] || 0) + x.n; c.last = Math.max(c.last, x.t); if (x.r.kind === 'community') c.deaths += +x.r.payload.deaths || 0;
+  }
+  const list = areas.map(c => { c.top = Object.entries(c.grp).sort((a, b) => b[1] - a[1])[0][0];
+    c.alert = c.deaths > 0 || !!c.grp.vhf; c.hot = c.alert || c.n >= 3 || c.reps.size >= 2;
+    c.near = FAC ? RADAR.nearest(FAC.list, c.lat, c.lon, 1)[0] : null; return c; })
+    .sort((a, b) => b.alert - a.alert || b.hot - a.hot || b.n - a.n || b.last - a.last);
+  const hot = list.filter(c => c.hot);
+  $('hlist').innerHTML = list.length ? list.slice(0, 40).map((c, i) => `<div class="hs" data-i="${i}"><span class="n" style="background:${GL[c.top][2]}">${c.n}</span><div>
+     <b>${c.near ? 'Near ' + esc(c.near.f.name) : esc(c.lat.toFixed(3) + ', ' + c.lon.toFixed(3))}${c.alert ? '<span class="tag">ALERT</span>' : c.hot ? '<span class="tag hs2">HOTSPOT</span>' : ''}</b>
+     <span>${esc(c.district || (c.near ? c.near.f.district : ''))} · ${esc(Object.entries(c.grp).sort((a, b) => b[1] - a[1]).map(([g, n]) => GL[g][1].split(' / ')[0] + ' ' + n).join(', '))} · ${c.reps.size} report${c.reps.size > 1 ? 's' : ''}${c.deaths ? ` · <strong style="color:#9b1c1c">${c.deaths} died</strong>` : ''} · last ${new Date(c.last).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span></div></div>`).join('')
+    : '<p style="padding:12px;margin:0" class="small muted">No reports with GPS in this period.</p>';
+  if (window.L && !hmap) {
+    hmap = L.map('hmap', { scrollWheelZoom: false }).setView([8.55, -11.8], 7);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(hmap);
+    hlayer = L.layerGroup().addTo(hmap);
+  }
+  if (hmap) {
+    hlayer.clearLayers();
+    list.forEach((c, i) => {
+      const col = GL[c.top][2];
+      if (c.hot) L.circle([c.lat, c.lon], { radius: 1800 + 900 * Math.sqrt(c.n), color: col, weight: 1, fillColor: col, fillOpacity: .18 }).addTo(hlayer);
+      c.mk = L.circleMarker([c.lat, c.lon], { radius: 6 + 3 * Math.sqrt(c.n), color: '#fff', weight: 1.5, fillColor: col, fillOpacity: .9 })
+        .bindPopup(`<b>${c.near ? 'Near ' + esc(c.near.f.name) : 'Area'}</b>${c.alert ? ' · <b style="color:#9b1c1c">Alert</b>' : c.hot ? ' · <b style="color:#b5541f">Hotspot</b>' : ''}<br>${c.n} case${c.n > 1 ? 's' : ''} in ${c.reps.size} report${c.reps.size > 1 ? 's' : ''}${c.deaths ? `, ${c.deaths} died` : ''}<br>${Object.entries(c.grp).map(([g, n]) => esc(GL[g][1]) + ': ' + n).join('<br>')}${c.near ? `<br>Nearest facility ${RADAR.kmTxt(c.near.km)} away` : ''}`).addTo(hlayer);
+      c.mk.bindTooltip(String(c.n), { permanent: c.n >= 3, direction: 'center', className: 'hlbl' });
+    });
+    const b = list.length ? L.latLngBounds(list.map(c => [c.lat, c.lon])) : null;
+    if (b && b.isValid()) hmap.fitBounds(b.pad(0.3), { maxZoom: 12 });
+    setTimeout(() => hmap.invalidateSize(), 50);
+  }
+  $('hlist').onclick = e => { const d = e.target.closest('[data-i]'); if (!d || !hmap) return; const c = list[+d.dataset.i]; hmap.setView([c.lat, c.lon], 12); c.mk && c.mk.openPopup(); };
+  // district x disease table (all reports in the period, with or without GPS)
+  const used = GROUPS.filter(g => pts.some(x => x.grp === g[0]));
+  const dists = [...new Set(pts.map(x => x.district).filter(Boolean))].sort();
+  const cnt = (d, g) => pts.filter(x => x.district === d && x.grp === g).reduce((a, x) => a + x.n, 0), mx = Math.max(1, ...dists.flatMap(d => used.map(g => cnt(d, g[0]))));
+  $('hdt').innerHTML = dists.length ? `<tr><th>District</th>${used.map(g => `<th><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${g[2]};margin-right:4px"></i>${esc(g[1])}</th>`).join('')}<th>Total</th><th>Hotspots</th></tr>` +
+    dists.map(d => { const tot = used.reduce((a, g) => a + cnt(d, g[0]), 0);
+      return `<tr><td><b>${esc(d)}</b></td>${used.map(g => { const v = cnt(d, g[0]); return `<td style="${v ? `background:color-mix(in srgb, ${g[2]} ${Math.round(12 + 60 * v / mx)}%, transparent);font-weight:700` : ''}">${v || ''}</td>`; }).join('')}<td><b>${tot}</b></td><td>${hot.filter(c => c.district === d).length || ''}</td></tr>`; }).join('')
+    : '<tr><td>No reports in this period.</td></tr>';
+  const noGps = pts.filter(x => x.lat == null && x.r.kind !== 'weekly').length;
+  $('hnote').textContent = `${pts.reduce((a, x) => a + x.n, 0)} cases in ${new Set(pts.map(x => x.r.ref)).size} reports · ${hot.length} hotspot${hot.length === 1 ? '' : 's'}${noGps ? ` · ${noGps} report entr${noGps === 1 ? 'y has' : 'ies have'} no GPS and appear only in the table` : ''}. Weekly summaries count in the table only (routine totals, not clusters). ALERT: any death or haemorrhagic-fever sign; HOTSPOT: 3 or more cases or 2 or more reports within about 5 km.`;
+}
+$('hGroup').innerHTML = '<option value="">All diseases</option>' + GROUPS.map(g => `<option value="${g[0]}">${esc(g[1])}</option>`).join('');
+$('hGroup').onchange = renderHot; $('hDays').onchange = renderHot;
+$('dist').onchange = () => { render(); renderHot(); };
 $('csv').onclick = () => RADAR.download('radar-reports.csv', RADAR.csv(rows.filter(r => !$('dist').value || r.district === $('dist').value)
   .map(r => ({ ref: r.ref, kind: r.kind, created: r.created_at, status: r.status, data: r.payload,
     nearest_facility: r._near ? r._near.f.name : '', nearest_facility_type: r._near ? r._near.f.type : '', nearest_facility_km: r._near ? +r._near.km.toFixed(2) : '',
