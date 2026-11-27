@@ -29,7 +29,7 @@ h2{font-size:20px;margin:0 0 4px}
 .hint{color:var(--muted);font-size:15px;margin:2px 0 10px}
 label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
 label.f .opt{font-weight:400;color:var(--muted)}
-input[type=text],input[type=password],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+input[type=text],input[type=email],input:not([type]),input[type=password],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
 textarea{min-height:90px;resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
 .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
@@ -239,6 +239,24 @@ a.map{color:var(--ok);font-weight:700;white-space:nowrap}
 table.hdt{width:100%;border-collapse:collapse;font-size:13.5px}table.hdt th,table.hdt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.hdt th:first-child,table.hdt td:first-child{text-align:left}table.hdt th{font-size:12px;color:var(--muted);background:var(--bg);white-space:normal;vertical-align:bottom}
 .leaflet-tooltip.hlbl{background:transparent;border:0;box-shadow:none;color:#fff;font-weight:800;font-size:12px;padding:0}.leaflet-tooltip.hlbl:before{display:none}
+.auth{max-width:620px}.atabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:-4px 0 14px}
+.atabs button{border:0;background:none;font:inherit;font-weight:700;padding:10px 14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.atabs button[aria-selected=true]{color:#0f2a4a;border-bottom-color:#c9a227}
+.auth form{display:grid;gap:12px}.auth form[hidden],.atabs[hidden]{display:none}.auth .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.auth .two{grid-template-columns:1fr}}
+.auth input,.auth select,.auth textarea{width:100%}.auth textarea{min-height:70px}
+.pwm{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.pwm i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.rules{list-style:none;padding:0;margin:6px 0 0;font-size:13px;color:var(--muted);display:grid;grid-template-columns:1fr 1fr;gap:2px 12px}.rules li:before{content:'○ '}.rules li.ok{color:var(--ok)}.rules li.ok:before{content:'✓ '}
+.amsg{margin:4px 0 0;font-size:15px}.amsg.err{color:#9b1c1c;font-weight:600}.amsg.good{color:var(--ok);font-weight:600}
+#csv[hidden]{display:none}
+.secure{font-size:13px;color:var(--muted);margin:12px 0 0}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#0f2a4a;color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.who b{color:#fff}.who .sc{background:rgba(255,255,255,.14);border-radius:6px;padding:2px 8px;font-size:13px}.who .sp{flex:1}
+.who button{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:8px;padding:6px 12px;font:inherit;font-size:14px;cursor:pointer}.who button:hover{background:rgba(255,255,255,.12)}
+table.acc{width:100%;border-collapse:collapse;font-size:14px}table.acc th,table.acc td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}table.acc th{font-size:12px;color:var(--muted);background:var(--bg)}
+.st{display:inline-block;font-size:11.5px;font-weight:800;padding:1px 7px;border-radius:5px}.st.pending{background:#fff2dc;color:#8a5200}.st.active{background:var(--oksoft);color:var(--ok)}.st.disabled,.st.rejected{background:#eee;color:#555}
+.acc select{min-height:34px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:8px}.acc .b{font:inherit;font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;margin:2px 2px 2px 0}
+.acc .b.go{background:var(--ok);color:#fff;border-color:var(--ok)}.acc .b.no{color:#9b1c1c}
+.temp{font-family:ui-monospace,monospace;background:#fff2dc;padding:2px 6px;border-radius:5px;user-select:all}
 .hkey{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}.hkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 </style>
 <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
@@ -248,17 +266,62 @@ table.hdt th:first-child,table.hdt td:first-child{text-align:left}table.hdt th{f
 <nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><details class="dis-menu"><summary>Diseases (10)</summary><div class="dd" role="menu"><a data-dis="malaria" href="../simulated/#malaria">Malaria</a><a data-dis="pneumonia" href="../simulated/#pneumonia">Pneumonia</a><a data-dis="diarrhoea" href="../simulated/#diarrhoea">Diarrhoeal Disease</a><a data-dis="tuberculosis" href="../simulated/#tuberculosis">Tuberculosis</a><a data-dis="cholera" href="../simulated/#cholera">Cholera</a><a data-dis="measles" href="../simulated/#measles">Measles</a><a data-dis="lassa" href="../simulated/#lassa">Lassa Fever</a><a data-dis="mpox" href="../simulated/#mpox">Mpox</a><a data-dis="meningitis" href="../simulated/#meningitis">Meningitis</a><a data-dis="emerging" href="../simulated/#emerging">Emerging Outbreaks</a><a class="ebo" data-dis="ebola-replay" href="../ebola-2014/">Ebola 2014–15 replay (real data)</a><a class="all" href="../#diseases">All diseases and how to add one →</a></div></details><ul><li><a class="m" data-nav="facilities" href="../facilities/">Health Centres</a></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><a class="m" data-nav="hw" href="../report-case/">Health Workers</a></li><li><a class="m" data-nav="staff" href="../staff/"><svg width="13" height="14" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="2" y="9.5" width="16" height="11" rx="2.5"/><path d="M5.5 9.5V6.5a4.5 4.5 0 0 1 9 0v3"/></svg>Staff Inbox</a></li><li><a class="m" data-nav="partners" href="../partners/">Partners</a></li><li><a class="m" data-nav="report" href="../report/">Report a Concern</a></li></ul></div></nav><button type="button" class="tipfab" id="tipfab" aria-haspopup="dialog" aria-controls="tipsdlg"><span class="hb"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-8-5.3-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.7 12 21 12 21z"/></svg></span><span class="lb">Health Tips</span></button><div class="tipteaser" id="tipteaser" role="status"><b>Health tip</b><span></span><button type="button" class="x" aria-label="Dismiss tip">×</button></div><dialog class="tips" id="tipsdlg" aria-labelledby="tipsttl"><div class="hd"><h2 id="tipsttl">Stay Safe: Health Tips</h2><button type="button" class="close" aria-label="Close">×</button></div><div class="tpchips" role="group" aria-label="Choose a disease"></div><div class="tpstage" aria-live="polite"></div><div class="bar" aria-hidden="true"><i></i></div><div class="ctl"><button type="button" data-k="prev" aria-label="Previous tip">←</button><button type="button" data-k="play" aria-label="Pause slideshow">❚❚</button><button type="button" data-k="next" aria-label="Next tip">→</button><span class="n"></span><a class="wa" target="_blank" rel="noopener">Share</a></div><div class="ft">General health information, not medical advice. Follow guidance from the Ministry of Health and your health worker. Public health hotline <a href="tel:117">117</a> · Emergencies <a href="tel:112">112</a>.</div></dialog>
 <main class="wrap">
  <h1>Staff Inbox</h1>
- <p class="lead">For authorised surveillance staff. Reads reports sent through the Radar forms to the reporting API on Cloudflare. The staff password is kept only for this browser tab.</p>
- <section class="step">
+ <p class="lead">For authorised surveillance staff. Register for an account; the system owner checks and approves it, and sets which district you can see. Reports contain sensitive health information: do not share your password or leave the inbox open.</p>
+ <section class="step auth" id="authBox">
+  <div class="atabs" role="tablist"><button type="button" role="tab" data-t="login" aria-selected="true">Sign in</button><button type="button" role="tab" data-t="reg" aria-selected="false">Register</button><button type="button" role="tab" data-t="owner" aria-selected="false">Owner</button></div>
+  <form id="f-login" autocomplete="on">
+   <div><label class="f" for="lEmail">Work email</label><input type="email" id="lEmail" autocomplete="username" required></div>
+   <div><label class="f" for="lPw">Password</label><input type="password" id="lPw" autocomplete="current-password" required></div>
+   <button class="btn dark" type="submit">Sign in</button>
+   <p class="small muted" style="margin:0">Forgot your password? Ask the system owner to reset it; you will get a temporary password to change at sign-in. No account yet? <a href="#" data-go="reg">Register</a>.</p>
+  </form>
+  <form id="f-reg" hidden>
+   <div class="two"><div><label class="f" for="rName">Full name</label><input id="rName" autocomplete="name" required></div>
+    <div><label class="f" for="rEmail">Work email</label><input type="email" id="rEmail" autocomplete="email" required></div></div>
+   <div class="two"><div><label class="f" for="rPhone">Phone (optional)</label><input type="tel" id="rPhone" autocomplete="tel" placeholder="076 123456"></div>
+    <div><label class="f" for="rOrg">Organisation or facility</label><input id="rOrg" autocomplete="organization" required placeholder="e.g. Bo DHMT"></div></div>
+   <div class="two"><div><label class="f" for="rPos">Position</label><select id="rPos" required><option value="">Choose…</option><option>District Surveillance Officer</option><option>District Health Management Team</option><option>Health facility in-charge</option><option>Laboratory</option><option>MoHS national (NPHA / EOC)</option><option>Partner organisation</option><option>Researcher</option><option>Other</option></select></div>
+    <div><label class="f" for="rDist">District you need</label><select id="rDist"><option value="">All districts (national)</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div></div>
+   <div><label class="f" for="rWhy">Why you need access</label><textarea id="rWhy" required maxlength="500" placeholder="e.g. District surveillance officer, follow up community alerts in Kenema"></textarea></div>
+   <div><label class="f" for="rPw">Choose a password</label><input type="password" id="rPw" autocomplete="new-password" required>
+    <div class="pwm"><i id="rMeter"></i></div>
+    <ul class="rules" id="rRules"><li data-r="len">12 or more characters</li><li data-r="mix">3 of: a-z, A-Z, 0-9, symbol</li><li data-r="rep">No character 4 times in a row</li><li data-r="pers">Not your name or email</li></ul></div>
+   <div><label class="f" for="rPw2">Type the password again</label><input type="password" id="rPw2" autocomplete="new-password" required></div>
+   <label class="small" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="rAgree" style="width:20px;height:20px;min-height:0;flex:none;margin-top:2px"> I will keep report information confidential, use it only for public health work, and not share my account.</label>
+   <button class="btn dark" type="submit">Request access</button>
+  </form>
+  <form id="f-owner" hidden>
+   <div><label class="f" for="oKey">Owner key</label><input type="password" id="oKey" autocomplete="off" required></div>
+   <button class="btn dark" type="submit">Sign in as owner</button>
+   <p class="small muted" style="margin:0">For the system owner only: the ADMIN_TOKEN secret set in Cloudflare. The owner approves staff accounts and sees the security log.</p>
+  </form>
+  <form id="f-change" hidden>
+   <p style="margin:0" id="cWhy"><b>Choose a new password.</b></p>
+   <div><label class="f" for="cCur">Current (or temporary) password</label><input type="password" id="cCur" autocomplete="current-password" required></div>
+   <div><label class="f" for="cPw">New password</label><input type="password" id="cPw" autocomplete="new-password" required><div class="pwm"><i id="cMeter"></i></div>
+    <ul class="rules" id="cRules"><li data-r="len">12 or more characters</li><li data-r="mix">3 of: a-z, A-Z, 0-9, symbol</li><li data-r="rep">No character 4 times in a row</li><li data-r="pers">Not your name or email</li></ul></div>
+   <div><label class="f" for="cPw2">Type the new password again</label><input type="password" id="cPw2" autocomplete="new-password" required></div>
+   <div class="actions" style="margin:0"><button class="btn dark" type="submit">Save new password</button><button class="btn" type="button" id="cCancel">Cancel</button></div>
+  </form>
+  <p class="amsg" id="amsg" role="status" aria-live="polite"></p>
+  <p class="secure">🔒 Passwords are stored only as salted hashes. Sessions end after 30 minutes without use, after 8 hours, or when this tab is closed. Five wrong passwords lock the account for 15 minutes.</p>
+  <details class="secure"><summary>Connection settings</summary><label class="f" for="api">Reporting API address</label><input type="text" id="api" placeholder="https://…workers.dev"></details>
+ </section>
+ <section class="step" id="inbox" hidden>
+  <div class="who"><span>👤 <b id="wName"></b></span><span class="sc" id="wScope"></span><span class="sp"></span><button type="button" id="wPw">Change password</button><button type="button" id="wOut">Sign out</button></div>
   <div class="bar">
-   <div><label class="f" for="api">Reporting API address</label><input type="text" id="api" placeholder="https://…workers.dev"></div>
-   <div><label class="f" for="tok">Staff password</label><input type="password" id="tok" autocomplete="current-password"></div>
    <div><label class="f" for="kind">Report type</label><select id="kind"><option value="">All</option><option value="community">Community concerns</option><option value="case">Case reports</option><option value="confirm">Verifications</option><option value="weekly">Weekly summaries</option><option value="partner">Partner enquiries</option><option value="feedback">Forecast feedback</option></select></div>
    <div><label class="f" for="since">Since</label><input type="date" id="since"></div>
    <div><label class="f" for="dist">District</label><select id="dist"><option value="">All districts</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div>
    <div><button class="btn dark" id="load" type="button" style="width:100%">Load reports</button></div>
   </div>
   <p class="mode" id="msg" role="status"></p>
+ </section>
+ <section class="hot" id="accounts" hidden>
+  <div class="hhd"><h2>Staff Accounts</h2><button class="btn" type="button" id="accReload">Refresh</button></div>
+  <p class="small muted" style="margin:0 0 10px">Check each request before approving: is the person known to you or their DHMT, and does the email belong to their organisation? Approving gives access to reports for the district you choose. Disabling or resetting signs the person out at once.</p>
+  <div class="scroll"><table class="acc" id="accTbl"></table></div>
+  <details style="margin-top:14px"><summary><b>Security log</b> (last 300 events)</summary><div class="scroll"><table class="acc" id="audTbl"></table></div></details>
  </section>
  <div class="kpis" id="kpis"></div>
  <section class="hot" id="hot" hidden>
@@ -399,10 +462,157 @@ const RADAR = (() => {
 const $ = id => document.getElementById(id), esc = RADAR.esc;
 const DIS = Object.fromEntries([["malaria", "Malaria"], ["pneumonia", "Pneumonia"], ["diarrhoea", "Diarrhoeal Disease"], ["tuberculosis", "Tuberculosis"], ["cholera", "Cholera"], ["measles", "Measles"], ["lassa", "Lassa Fever"], ["mpox", "Mpox"], ["meningitis", "Meningitis"], ["emerging", "Emerging Outbreaks"]]);
 const SIGN = {fever_bleeding:'Fever with bleeding / sudden death', diarrhoea:'Watery diarrhoea', rash:'Fever with rash', neck:'Fever, stiff neck', breathing:'Breathing problems', fever:'Many fevers', animals:'Sick/dead animals', other:'Other'};
-$('api').value = RADAR.api || ''; try { $('tok').value = sessionStorage.getItem('radar.staff') || ''; } catch (e) {}
+$('api').value = RADAR.api || ''; try { sessionStorage.removeItem('radar.staff'); } catch (e) {}
 const d = new Date(); d.setDate(d.getDate() - 30); $('since').value = d.toISOString().slice(0,10);
-if (!RADAR.api) $('msg').textContent = 'The reporting API is not connected yet. Run the "Deploy reporting API" GitHub Action, then reload this page.';
 let rows = [];
+
+/* ---------- accounts: sign in, register, owner, change password ---------- */
+const SK = 'radar.staff.s', IDLE = 30 * 60e3;
+let S = null; try { S = JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (e) {}
+const apiBase = () => $('api').value.trim().replace(/\/$/, '');
+const amsg = (t, cls = '') => { $('amsg').textContent = t; $('amsg').className = 'amsg ' + cls; };
+async function call(path, { method = 'GET', body, auth = true } = {}) {
+  const hd = { 'Content-Type': 'application/json' }; if (auth && S) hd.Authorization = 'Bearer ' + S.token;
+  const r = await fetch(apiBase() + path, { method, headers: hd, body: body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, ok: r.ok, j };
+}
+function tab(t) {
+  for (const b of document.querySelectorAll('.atabs button')) b.setAttribute('aria-selected', String(b.dataset.t === t));
+  for (const f of ['login', 'reg', 'owner', 'change']) $('f-' + f).hidden = f !== t;
+  $('authBox').querySelector('.atabs').hidden = t === 'change'; amsg('');
+}
+document.querySelectorAll('.atabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
+document.querySelector('[data-go=reg]').onclick = e => { e.preventDefault(); tab('reg'); };
+function pwCheck(pw, name, email) {
+  const low = pw.toLowerCase(), local = (email || '').toLowerCase().split('@')[0];
+  const r = { len: pw.length >= 12, mix: [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter(x => x.test(pw)).length >= 3, rep: pw && !/(.)\1{3,}/.test(pw),
+    pers: pw && !(local.length >= 4 && low.includes(local)) && !(name || '').split(/\s+/).some(w => w.length >= 4 && low.includes(w.toLowerCase())) };
+  return r;
+}
+function meter(pwId, mId, rId, who) {
+  const run = () => { const pw = $(pwId).value, w = who(), r = pwCheck(pw, w.name, w.email);
+    document.querySelectorAll('#' + rId + ' li').forEach(li => li.classList.toggle('ok', !!r[li.dataset.r]));
+    const sc = Object.values(r).filter(Boolean).length + (pw.length >= 16 ? 1 : 0), m = $(mId);
+    m.style.width = Math.min(100, sc * 20) + '%'; m.style.background = sc >= 5 ? 'var(--ok)' : sc >= 4 ? '#c9a227' : '#c8281f'; };
+  $(pwId).addEventListener('input', run); return run;
+}
+meter('rPw', 'rMeter', 'rRules', () => ({ name: $('rName').value, email: $('rEmail').value }));
+meter('cPw', 'cMeter', 'cRules', () => ({ name: S && S.user ? S.user.name : '', email: S && S.user ? S.user.email : '' }));
+const busy = (f, on) => { const b = f.querySelector('button[type=submit]'); b.disabled = on; };
+function need() { if (!apiBase()) { amsg('The reporting API is not connected. Open "Connection settings" and enter its address.', 'err'); return false; } return true; }
+
+$('f-login').onsubmit = async e => {
+  e.preventDefault(); if (!need()) return; busy(e.target, true); amsg('Signing in…');
+  try {
+    const r = await call('/api/staff/login', { method: 'POST', auth: false, body: { email: $('lEmail').value, password: $('lPw').value } });
+    if (!r.ok) { amsg(r.j.error || 'Could not sign in (' + r.status + ').', 'err'); return; }
+    $('lPw').value = ''; start({ token: r.j.token, kind: 'staff', user: r.j.user });
+    if (r.j.must_change) changePw(true);
+  } catch (x) { amsg('Could not reach the reporting API. Check your connection.', 'err'); } finally { busy(e.target, false); }
+};
+$('f-reg').onsubmit = async e => {
+  e.preventDefault(); if (!need()) return;
+  const pw = $('rPw').value, ck = pwCheck(pw, $('rName').value, $('rEmail').value);
+  if (!Object.values(ck).every(Boolean)) { amsg('The password does not meet all the rules yet.', 'err'); $('rPw').focus(); return; }
+  if (pw !== $('rPw2').value) { amsg('The two passwords are not the same.', 'err'); $('rPw2').focus(); return; }
+  if (!$('rAgree').checked) { amsg('Please accept the confidentiality terms.', 'err'); return; }
+  busy(e.target, true); amsg('Sending your request…');
+  try {
+    const r = await call('/api/staff/register', { method: 'POST', auth: false, body: { name: $('rName').value, email: $('rEmail').value, phone: $('rPhone').value,
+      organisation: $('rOrg').value, position: $('rPos').value, district: $('rDist').value, reason: $('rWhy').value, password: pw, agree: true } });
+    if (!r.ok) { amsg(r.j.error || 'Could not register (' + r.status + ').', 'err'); const f = { name: 'rName', email: 'rEmail', organisation: 'rOrg', position: 'rPos', reason: 'rWhy', password: 'rPw' }[r.j.field]; f && $(f).focus(); return; }
+    const em = $('rEmail').value; e.target.reset(); tab('login'); $('lEmail').value = em;
+    amsg('Request received. The system owner will check and approve your account; you can sign in once it is approved.', 'good');
+  } catch (x) { amsg('Could not reach the reporting API. Check your connection.', 'err'); } finally { busy(e.target, false); }
+};
+$('f-owner').onsubmit = async e => {
+  e.preventDefault(); if (!need()) return; const k = $('oKey').value;
+  if (k.length < 16) { amsg('The owner key is at least 16 characters: the ADMIN_TOKEN secret in Cloudflare.', 'err'); return; }
+  busy(e.target, true);
+  try {
+    const r = await fetch(apiBase() + '/api/staff/me', { headers: { Authorization: 'Bearer ' + k } }), j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.owner) { amsg('This is not the owner key. Use the exact ADMIN_TOKEN secret (case-sensitive).', 'err'); return; }
+    $('oKey').value = ''; start({ token: k, kind: 'owner', user: { name: 'System owner', district: '' } });
+  } catch (x) { amsg('Could not reach the reporting API. Check your connection.', 'err'); } finally { busy(e.target, false); }
+};
+function changePw(forced) {
+  $('authBox').hidden = false; $('inbox').hidden = true; $('accounts').hidden = true; tab('change');
+  $('cWhy').innerHTML = forced ? '<b>You signed in with a temporary password.</b> Choose your own password to continue.' : '<b>Change your password.</b> Other devices signed in to your account will be signed out.';
+  $('cCancel').hidden = !!forced; S.mustChange = !!forced; save();
+}
+$('wPw').onclick = () => changePw(false);
+$('cCancel').onclick = () => show();
+$('f-change').onsubmit = async e => {
+  e.preventDefault(); const pw = $('cPw').value;
+  if (!Object.values(pwCheck(pw, S.user.name, S.user.email)).every(Boolean)) { amsg('The new password does not meet all the rules yet.', 'err'); return; }
+  if (pw !== $('cPw2').value) { amsg('The two new passwords are not the same.', 'err'); return; }
+  busy(e.target, true);
+  try {
+    const r = await call('/api/staff/password', { method: 'POST', body: { current: $('cCur').value, password: pw } });
+    if (r.status === 401) return expired();
+    if (!r.ok) { amsg(r.j.error || 'Could not change the password.', 'err'); return; }
+    e.target.reset(); S.mustChange = false; save(); show(); $('msg').textContent = 'Password changed.';
+  } catch (x) { amsg('Could not reach the reporting API.', 'err'); } finally { busy(e.target, false); }
+};
+const save = () => { try { S ? sessionStorage.setItem(SK, JSON.stringify(S)) : sessionStorage.removeItem(SK); } catch (e) {} };
+function start(s) { S = s; save(); show(); if (s.kind === 'owner') loadAccounts(); $('load').click(); }
+function show() {
+  const on = !!S && !S.mustChange; $('authBox').hidden = on; $('inbox').hidden = !on;
+  if (!on) { if (!S) tab('login'); $('accounts').hidden = true; $('hot').hidden = true; $('tbl').innerHTML = ''; $('kpis').innerHTML = ''; $('csv').hidden = true; return; }
+  $('wName').textContent = S.user.name + (S.user.email ? ' · ' + S.user.email : '');
+  $('wScope').textContent = S.kind === 'owner' ? 'Owner · all districts and partner enquiries' : 'Access: ' + (S.user.district || 'all districts');
+  $('wPw').hidden = S.kind === 'owner'; $('accounts').hidden = S.kind !== 'owner';
+  const ds = $('dist'); if (S.user.district) { ds.value = S.user.district; ds.disabled = true; } else ds.disabled = false;
+  $('kind').querySelector('[value=partner]').hidden = S.kind !== 'owner';
+  poke();
+}
+async function signOut(message, cls = '') {
+  if (S && S.kind === 'staff') call('/api/staff/logout', { method: 'POST' }).catch(() => {});
+  S = null; save(); rows = []; show(); amsg(message || 'You are signed out.', cls);
+}
+const expired = () => signOut('Your session has ended. Please sign in again.', 'err');
+$('wOut').onclick = () => signOut();
+let idleT = 0; const poke = () => { clearTimeout(idleT); if (S) idleT = setTimeout(() => signOut('Signed out after 30 minutes without activity.', 'err'), IDLE); };
+['click', 'keydown', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, poke, { passive: true }));
+
+/* ---------- owner: approve and manage staff accounts ---------- */
+const DISTS = [...$('dist').options].slice(1).map(o => o.value);
+const dsel = (v, id) => `<select data-scope="${id}" aria-label="District access"><option value="">All districts</option>${DISTS.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+const when = t => t ? new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
+async function loadAccounts() {
+  if (!S || S.kind !== 'owner') return;
+  const [a, l] = await Promise.all([call('/api/staff/accounts'), call('/api/staff/audit')]).catch(() => [{}, {}]);
+  if (a.status === 401) return expired();
+  const acc = (a.j && a.j.accounts) || [], pend = acc.filter(x => x.status === 'pending').length;
+  $('accounts').querySelector('h2').textContent = 'Staff Accounts' + (pend ? ` · ${pend} waiting for approval` : '');
+  $('accTbl').innerHTML = acc.length ? '<tr><th>Person</th><th>Organisation and reason</th><th>Status</th><th>District access</th><th>Actions</th></tr>' + acc.map(u => `<tr>
+    <td><b>${esc(u.name)}</b><br>${esc(u.email)}${u.phone ? '<br>' + esc(u.phone) : ''}<br><span class="small muted">Registered ${when(u.created_at)}<br>Last sign-in ${when(u.last_login)}</span></td>
+    <td>${esc(u.position)}<br><b>${esc(u.organisation)}</b><br><span class="small">${esc(u.reason)}</span>${u.district_requested ? `<br><span class="small muted">Asked for: ${esc(u.district_requested)}</span>` : ''}</td>
+    <td><span class="st ${esc(u.status)}">${esc(u.status)}</span>${u.locked ? '<br><span class="small" style="color:#9b1c1c">locked</span>' : ''}${u.must_change ? '<br><span class="small muted">temporary password</span>' : ''}</td>
+    <td>${dsel(u.status === 'pending' ? u.district_requested : u.district, u.id)}</td>
+    <td>${u.status === 'pending' ? `<button class="b go" data-a="approve" data-id="${u.id}">Approve</button><button class="b no" data-a="reject" data-id="${u.id}">Reject</button>`
+      : u.status === 'active' ? `<button class="b" data-a="scope" data-id="${u.id}">Save access</button><button class="b" data-a="reset" data-id="${u.id}">Reset password</button>${u.locked ? `<button class="b" data-a="unlock" data-id="${u.id}">Unlock</button>` : ''}<button class="b no" data-a="disable" data-id="${u.id}">Disable</button>`
+      : `<button class="b" data-a="enable" data-id="${u.id}">Enable</button>`}<div class="small" id="res${u.id}"></div></td></tr>`).join('')
+    : '<tr><td>No staff have registered yet. Share the Staff Inbox link with your surveillance officers so they can register.</td></tr>';
+  const ev = (l.j && l.j.events) || [];
+  const LBL = { login: 'Signed in', login_failed: 'Failed sign-in', register: 'Registered', read_reports: 'Read reports', password_changed: 'Changed password' };
+  $('audTbl').innerHTML = '<tr><th>When</th><th>Who</th><th>Event</th><th>Details</th><th>Connection</th></tr>' + ev.map(x => `<tr${x.action === 'login_failed' ? ' style="color:#9b1c1c"' : ''}><td style="white-space:nowrap">${when(x.at)}</td><td>${esc(x.actor)}</td><td>${esc(LBL[x.action] || x.action.replace('account_', 'Owner: ').replace('_', ' '))}</td><td>${esc(x.detail)}</td><td class="small muted">${esc(x.ip_hash)}</td></tr>`).join('');
+}
+$('accReload').onclick = loadAccounts;
+$('accTbl').onclick = async e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return; const id = b.dataset.id, a = b.dataset.a;
+  const scope = $('accTbl').querySelector(`[data-scope="${id}"]`).value;
+  const ask = { reject: 'Reject this registration?', disable: 'Disable this account? The person is signed out at once.', reset: 'Reset this password? You will see a temporary password to give the person (by phone, not email).' }[a];
+  if (ask && !confirm(ask)) return;
+  b.disabled = true;
+  const r = await call('/api/staff/accounts/' + id, { method: 'POST', body: { action: a, district: scope } }).catch(() => ({}));
+  if (r.status === 401) return expired();
+  if (!r.ok) { $('res' + id).textContent = (r.j && r.j.error) || 'Failed'; b.disabled = false; return; }
+  await loadAccounts();
+  if (r.j.temporary_password) $('res' + id).innerHTML = `Temporary password: <span class="temp">${esc(r.j.temporary_password)}</span><br>Shown once. Give it to the person directly; they must change it at sign-in.`;
+  else $('res' + id).textContent = 'Saved.';
+};
 const mapLink = p => p && p.gps && isFinite(p.gps.lat) && isFinite(p.gps.lon)
   ? ` · <a class="map" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${+p.gps.lat}&mlon=${+p.gps.lon}#map=16/${+p.gps.lat}/${+p.gps.lon}">📍 ${(+p.gps.lat).toFixed(4)}, ${(+p.gps.lon).toFixed(4)} (±${+p.gps.acc || '?'} m)</a>` : '';
 const ROLE = { public: 'community member', chw: 'community health worker', health_worker: 'health worker', other: 'registered user' };
@@ -441,18 +651,15 @@ function render() {
   $('csv').hidden = !list.length;
 }
 $('load').onclick = async () => {
-  const api = $('api').value.trim().replace(/\/$/, ''), tok = $('tok').value;
-  if (!api || !tok) { $('msg').textContent = 'Enter the API address and staff password.'; return; }
-  if (tok.length < 16) { $('msg').textContent = 'Staff passwords are at least 16 characters long. Check you are using the current ADMIN_TOKEN secret set in Cloudflare (Settings › Variables and secrets).'; return; }
-  try { sessionStorage.setItem('radar.staff', tok); } catch (e) {}
+  if (!S) return;
   $('msg').textContent = 'Loading…';
   try {
     const q = new URLSearchParams({ since: $('since').value || '1970-01-01', limit: 2000 }); if ($('kind').value) q.set('kind', $('kind').value);
-    const r = await fetch(`${api}/api/reports?${q}`, { headers: { Authorization: 'Bearer ' + tok } });
-    if (r.status === 401) { $('msg').textContent = 'Wrong staff password. Use the exact value of the ADMIN_TOKEN secret in Cloudflare (it is case-sensitive). If you changed it, use the new one.'; return; }
-    if (r.status === 503) { $('msg').textContent = 'The staff password is not set up on the server: in Cloudflare, add a Secret named ADMIN_TOKEN of at least 16 characters (Workers & Pages › your app › Settings › Variables and secrets), then try again.'; return; }
+    const r = await call(`/api/reports?${q}`);
+    if (r.status === 401) return S.kind === 'owner' ? signOut('The owner key is no longer accepted. If you changed ADMIN_TOKEN, sign in with the new one.', 'err') : expired();
+    if (r.status === 503) { $('msg').textContent = 'The owner key is not set up on the server: in Cloudflare, add a Secret named ADMIN_TOKEN of at least 16 characters, then try again.'; return; }
     if (!r.ok) { $('msg').textContent = 'The API returned an error (' + r.status + ').'; return; }
-    rows = (await r.json()).reports; $('msg').textContent = `Loaded ${rows.length} report${rows.length === 1 ? '' : 's'}.`;
+    rows = r.j.reports; $('msg').textContent = `Loaded ${rows.length} report${rows.length === 1 ? '' : 's'}.`;
     FAC = await RADAR.facilities('../'); addDistances(); render(); renderHot();
   } catch (e) { $('msg').textContent = 'Could not reach the API. Check the address and your connection.'; }
 };
@@ -541,7 +748,8 @@ $('csv').onclick = () => RADAR.download('radar-reports.csv', RADAR.csv(rows.filt
   .map(r => ({ ref: r.ref, kind: r.kind, created: r.created_at, status: r.status, data: r.payload,
     nearest_facility: r._near ? r._near.f.name : '', nearest_facility_type: r._near ? r._near.f.type : '', nearest_facility_km: r._near ? +r._near.km.toFixed(2) : '',
     nearest_hospital: r._hosp ? r._hosp.f.name : '', nearest_hospital_km: r._hosp ? +r._hosp.km.toFixed(2) : '' }))));
-if (RADAR.api && $('tok').value) $('load').click();
+if (!RADAR.api) amsg('The reporting API is not connected yet. Open "Connection settings" and enter its address.', 'err');
+show(); if (S && !S.mustChange) { if (S.kind === 'owner') loadAccounts(); $('load').click(); } else if (S && S.mustChange) changePw(true);
 }
 </script>
 <script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
