@@ -621,7 +621,8 @@ $('ntTest').onclick = async () => {     // System Admin: check email and SMS not
   if (r.status === 401) return expired();
   if (!r.ok) { $('ntMsg').textContent = 'Could not reach the server.'; return; }
   const d = r.j, one = (x, what, to) => !x ? '' : x.skipped ? `${what}: not set up yet (${x.skipped}).` : x.status >= 200 && x.status < 300 ? `${what}: sent to ${to}.` : `${what}: the provider refused it (${x.status}): ${x.body}`;
-  $('ntMsg').textContent = [one(d.email, 'Email', d.email_to), one(d.sms, 'Text message', d.sms_to)].filter(Boolean).join(' ');
+  const push = d.push && !d.push.skipped ? Object.entries(d.push).map(([k, v]) => one(v, k === 'ntfy' ? 'ntfy phone alert' : 'Telegram message', 'your phone')).join(' ') : one(d.push, 'Phone alerts (ntfy / Telegram)', '');
+  $('ntMsg').textContent = [one(d.email, 'Email', d.email_to), one(d.sms, 'Text message', d.sms_to), push].filter(Boolean).join(' ');
 };
 
 /* ---------- System Admin: verify health professionals ---------- */
