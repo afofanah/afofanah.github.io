@@ -367,7 +367,7 @@ label.f{margin-top:14px}
   <div class="card"><h2>About Salone Health Watch Radar</h2>
    <p class="fine" style="font-size:14px">Risk levels come from <b>Aajay-Net</b>, an AI model by Dr. Abdul Joseph Fofanah (Dr Aajay) that forecasts cases in every district 2 weeks ahead. Forecasts currently use simulated data while real surveillance data is being arranged, so treat them as a demonstration.</p>
    <p class="fine" style="font-size:14px">Salone Health Watch Radar is a research prototype, not an official Ministry of Health service. In an emergency, always call 117 or 112.</p>
-   <p class="fine" style="font-size:14px"><b>Privacy.</b> Your district and settings stay on this phone. Reports you send go to authorised surveillance staff. Location is attached only if you allow it.</p>
+   <p class="fine" style="font-size:14px"><b>Privacy.</b> Your settings stay on this phone. Reports you send go to authorised surveillance staff, and the system administrator is told when a report or a new account arrives. Once a day the app sends an anonymous signal (a random app number, your district, device type and language, never your name, phone or location) so the team can count users. Location is attached to reports only if you allow it.</p>
    <p class="fine">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). All rights reserved. <span id="ver"></span></p></div>
  </section>
 <p class="credit"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><br>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · All rights reserved</p>
@@ -1132,13 +1132,26 @@ async function renderCare() {
 RADAR.gpsAttach($('rf'));
 findMe();                     // exact position on opening (the phone asks permission the first time)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { if (store.get('alerts', false)) r.active?.postMessage('check-risk'); }).catch(() => {});
+/* anonymous daily usage signal: lets the team count users; no name, phone or location */
+function hello() {
+  try {
+    if (!RADAR.api || navigator.onLine === false) return;
+    const day = new Date().toISOString().slice(0, 10); if (store.get('helloDay', '') === day) return;
+    let id = store.get('appId', ''); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)); store.set('appId', id); }
+    const ua = navigator.userAgent, platform = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone/iPad' : /Windows/i.test(ua) ? 'Windows computer' : /Mac/i.test(ua) ? 'Mac computer' : /Linux/i.test(ua) ? 'Linux computer' : 'other';
+    const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    fetch(RADAR.api + '/api/app/hello', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, district: D && dist != null ? D.districts[dist].name : '', platform, lang: store.get('lang', 'en'), installed }) })
+      .then(r => { if (r.ok) store.set('helloDay', day); }).catch(() => {});
+  } catch (e) {}
+}
 fetch('data.json').then(r => r.json()).then(async d => {
   D = d; $('ver').textContent = 'Forecast data ' + d.generated + '.';
   if (dist == null && RADAR.geo.state === 'pending') { $('asof').textContent = 'Finding your location…'; await Promise.race([RADAR.geo.wait, new Promise(r => setTimeout(r, 8000))]); }
   setLang(lang); renderToday(); paintLoc(); chk(); rep(); setTipGroup('All'); myReps(); vaxNotify();
   renderAccount(); if (!auth() && !sess.get('authSkip', false)) showAuth(store.get('lastPhone', '') ? 'log' : 'reg'); else checkSession();
   go((location.hash.slice(1) || 'today'), false);
-  syncPrefs(); RADAR.retry().then(myReps);
+  syncPrefs(); RADAR.retry().then(myReps); hello();
 }).catch(() => { $('asof').textContent = 'Could not load the forecast. Connect to the internet once to download it.'; chk(); rep(); setTipGroup('All'); });
 }
 </script>
