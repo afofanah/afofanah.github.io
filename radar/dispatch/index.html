@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ambulance and Emergency Board · Salone Health Watch Radar</title>
+<meta name="author" content="Dr. Abdul Joseph Fofanah (Dr Aajay)">
+<style>
+/* VOICE: an operations room wall: terse labels, numbers first, nothing decorative
+   IDEA: one screen to take a call, triage it, send a unit and follow it to the hospital, with response times kept automatically
+   PICTURE: KPI strip; call-intake form (left) beside the live board of open incidents (right); units; response-time tables; closed log
+   COLOUR: triage colours only for priority (red, orange, yellow, green); navy for structure
+   LAYOUT: two columns from 1100 px, one column on tablets and phones */
+:root{color-scheme:light dark;--bg:light-dark(#faf8f4,#121314);--card:light-dark(#fff,#1b1c1e);--ink:light-dark(#16181b,#eceae6);
+ --muted:light-dark(#5d6067,#a3a6ab);--line:light-dark(#e2ddd3,#2e3033);--l0:light-dark(#ebe7df,#2a2c2f);--l1:#f2c14e;--l2:#e8743b;--l3:#b8231f;
+ --ok:light-dark(#1e7d45,#6fd39a);--oksoft:light-dark(#e3f3e9,#173326);--warn:light-dark(#fbe7ea,#3a1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+h1{font-size:clamp(30px,4.4vw,42px);line-height:1.08;margin:6px 0 10px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 16px;max-width:62ch}
+.urgent{display:flex;gap:14px;align-items:flex-start;background:var(--warn);border-left:5px solid var(--l3);border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 18px}
+.urgent b{font-size:18px}.urgent a{color:inherit;font-weight:800;white-space:nowrap}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:14px}
+.step .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;margin-right:8px;vertical-align:2px}
+.hint{color:var(--muted);font-size:15px;margin:2px 0 10px}
+label.f{display:block;font-weight:600;font-size:15px;margin:12px 0 5px}
+label.f .opt{font-weight:400;color:var(--muted)}
+input[type=text],input[type=email],input:not([type]),input[type=password],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px}
+textarea{min-height:90px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0 14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.choice{position:relative;display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;background:var(--bg);min-height:56px;line-height:1.35}
+.choice input{margin-top:3px;width:20px;height:20px;accent-color:var(--l3);flex:none}
+.choice:has(input:checked){border-color:var(--ink);background:var(--card);box-shadow:inset 0 0 0 1px var(--ink)}
+.choice small{display:block;color:var(--muted);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{border:1.5px solid var(--line);border-radius:999px;padding:0 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:var(--bg)}
+.seg label:has(input:checked){border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px}.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--l3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--l3);border-color:var(--l3);color:#fff}.btn.dark{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+.err{color:var(--l3);font-size:14px;font-weight:600;margin-top:4px;display:none}
+.invalid+.err,.invalid~.err{display:block}
+.invalid{border-color:var(--l3)!important}
+.done{background:var(--oksoft);border:1px solid var(--ok);border-radius:16px;padding:20px;margin-top:16px}
+.done .ref{font:700 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.04em;margin:4px 0 10px}
+.status{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:6px}
+.status.sent{background:var(--oksoft);color:var(--ok)}.status.saved{background:var(--l1);color:#2a1d00}
+.mode{font-size:14px;color:var(--muted);margin:10px 0 0}
+table.mine{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+table.mine th,table.mine td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.mine th{font-size:13px;color:var(--muted);font-weight:600}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.tabs button{font:inherit;font-size:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:0 16px;min-height:46px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.privacy{font-size:14px;color:var(--muted);margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+table.wk{width:100%;border-collapse:collapse}table.wk td,table.wk th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+table.wk input{min-height:42px;max-width:110px}
+.notify{background:var(--warn);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px;display:none}
+footer.copy{max-width:820px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size:14px;color:var(--muted)}
+@media print{.sitenav,.actions,.tabs{display:none}}
+.gps{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:14px;line-height:1.4;color:var(--muted)}
+.gps i{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--muted);position:relative}
+.gps i:after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--bg)}
+.gps.ok{background:var(--oksoft);border-color:var(--ok);color:var(--ink)}.gps.ok i{background:var(--ok)}.gps.ok i:after{background:var(--oksoft)}
+.gps.pending i{animation:gp 1s ease-in-out infinite alternate}@keyframes gp{to{opacity:.3}}
+.gps button{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.gps.pending i{animation:none}}
+.page{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px);display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px;align-items:start}
+.page>.wrap{max-width:none;margin:0;padding-left:0;padding-right:0}
+.side{position:sticky;top:76px;padding:24px 0 48px;display:grid;gap:14px}
+@media(max-width:1000px){.page{grid-template-columns:minmax(0,1fr);gap:0}.side{position:static;padding-top:0}}
+.sbox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.sbox h2{font-size:17px;margin:0 0 10px}
+.sbox ol{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:10px}
+.sbox ol li{counter-increment:s;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14.5px;line-height:1.4}
+.sbox ol li:before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px}
+.sbox ol li b{display:block}
+.sos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sos a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:74px;border-radius:12px;background:var(--l3);color:#fff;text-decoration:none;font-weight:800;font-size:26px;line-height:1}
+.sos a small{font-size:12px;font-weight:600;margin-top:5px;opacity:.9}
+.sos a.alt{background:#0f2a4a}
+.sbox .tl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:7px;font-size:14.5px}
+.sbox .tl li{padding-left:22px;position:relative;line-height:1.4}.sbox .tl li:before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--ok)}
+.sbox .lk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer;font-size:14.5px}
+.sbox dl{margin:0;display:grid;gap:9px}.sbox dt{font-weight:800;font-size:14.5px}.sbox dd{margin:0;font-size:13.5px;color:var(--muted);line-height:1.45}
+.sbox .note{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat3 div{background:var(--bg);border-radius:10px;padding:8px 4px}.stat3 b{display:block;font-size:24px;line-height:1.1}.stat3 span{font-size:12px;color:var(--muted)}
+.side.free{position:static}
+
+
+.sitenav{--nv:#0f2a4a;--nv2:#0b2140;--gold:#f2c14e;border-bottom:1px solid var(--nv2);background:linear-gradient(180deg,#123257,var(--nv));position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(6,20,40,.18)}
+.sitenav .in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;min-height:56px;position:relative}
+.sitenav .logo{font-weight:800;color:#fff;letter-spacing:.005em;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px;margin-right:auto}
+.sitenav .logo i{width:12px;height:12px;border-radius:50%;background:#e0362c;box-shadow:0 0 0 4px rgba(255,255,255,.16)}
+.sitenav ul{list-style:none;margin:0;padding:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.sitenav ul::-webkit-scrollbar{display:none}
+.sitenav li{flex:none}
+.sitenav a.m,.sitenav summary{display:block;padding:0 9px;line-height:44px;border-radius:8px;color:rgba(255,255,255,.8);text-decoration:none;white-space:nowrap;font-size:15px;cursor:pointer}
+.sitenav a.m:hover,.sitenav summary:hover{color:#fff;background:rgba(255,255,255,.1)}
+.sitenav a.m[data-nav=staff]{display:flex;align-items:center;gap:6px;color:#fff;border:1.5px solid rgba(255,255,255,.35);line-height:38px;margin:3px 0 3px 2px}
+.sitenav a.m[data-nav=staff]:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.sitenav a.m[data-nav=emergency]{color:#fff;border:1.5px solid #ff8a80;line-height:38px;margin:3px 0 3px 4px;font-weight:700}
+.sitenav a.m[data-nav=emergency]:hover{background:rgba(255,138,128,.16)}
+.sitenav a.m[data-nav=report]{background:#d0281f;color:#fff;font-weight:700;margin-left:4px}
+.sitenav a.m[data-nav=report]:hover{background:#b01f17;color:#fff}
+.sitenav a.m[data-nav=report][aria-current=page]{color:#fff;box-shadow:inset 0 -3px 0 #f2c14e}
+.sitenav a.m[aria-current=page],.sitenav details.on>summary{color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 var(--gold)}
+.sitenav details{position:static}.sitenav li details.hw-menu{position:static}
+.sitenav .dd.one{right:auto;max-width:calc(100vw - 32px);grid-template-columns:1fr;min-width:300px;margin-top:2px}
+.sitenav .dd.one a b{display:block;color:#fff;font-weight:700}.sitenav .dd.one a small{display:block;font-size:13px;color:rgba(255,255,255,.65);margin-top:1px}.sitenav summary{list-style:none}.sitenav summary::-webkit-details-marker{display:none}
+.sitenav summary:after{content:"";display:inline-block;width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px 8px}
+.sitenav details[open] summary:after{transform:rotate(-135deg);margin-bottom:-1px}
+.sitenav .dd{position:absolute;right:max(4vw,16px);top:100%;margin-top:6px;background:linear-gradient(180deg,#123257,var(--nv));border:1px solid rgba(255,255,255,.12);border-radius:12px;box-shadow:0 18px 40px rgba(6,20,40,.35);padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;width:min(460px,calc(100vw - 32px))}
+.sitenav .dd a{display:block;padding:10px 12px;border-radius:8px;color:rgba(255,255,255,.88);text-decoration:none;font-size:15px;line-height:1.3}
+.sitenav .dd a:hover{background:rgba(255,255,255,.1);color:#fff}
+.sitenav .dd a[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 3px 0 0 var(--gold)}
+.sitenav .dd a[aria-current=page]{font-weight:700}
+.sitenav .dd .ebo{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);margin-top:4px}
+.sitenav .dd .all{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.14);border-radius:0 0 8px 8px;margin-top:4px;color:var(--gold)}
+.sitenav a:focus-visible,.sitenav summary:focus-visible{outline:3px solid #f2c14e;outline-offset:2px}
+@media(max-width:760px){.sitenav .in{padding-bottom:4px}.sitenav ul{flex-basis:100%;margin:0 -6px;order:3}.sitenav .dd{left:16px;right:auto}}
+
+body{padding-bottom:76px}
+.tipfab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;padding:0 18px 0 12px;min-height:50px;border-radius:999px;border:0;background:#1e7d45;color:#fff;font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.tipfab:hover{background:#17663a}.tipfab:focus-visible{outline:3px solid #f2c14e;outline-offset:3px}
+.tipfab .hb{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;animation:tf-beat 2.4s ease-in-out infinite}
+.tipfab:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(30,125,69,.5);animation:tf-ring 2.4s ease-out infinite;pointer-events:none}
+@keyframes tf-beat{0%,40%,100%{transform:scale(1)}20%{transform:scale(1.16)}}
+@keyframes tf-ring{0%{box-shadow:0 0 0 0 rgba(30,125,69,.45)}70%,100%{box-shadow:0 0 0 14px rgba(30,125,69,0)}}
+.tipteaser{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:76px;z-index:40;max-width:min(300px,calc(100vw - 32px));background:var(--card,#fff);color:var(--ink,#16181b);border:1px solid var(--line,#e2ddd3);border-radius:14px;padding:12px 36px 12px 14px;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.18);transform:translateY(12px);opacity:0;transition:.35s;pointer-events:none;cursor:pointer}
+.tipteaser.show{transform:none;opacity:1;pointer-events:auto}
+.tipteaser b{display:block;color:#1e7d45;font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.tipteaser:after{content:"";position:absolute;right:34px;bottom:-7px;width:12px;height:12px;background:inherit;border-right:1px solid var(--line,#e2ddd3);border-bottom:1px solid var(--line,#e2ddd3);transform:rotate(45deg)}
+.tipteaser .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:none;color:var(--muted,#5d6067);font-size:18px;cursor:pointer;border-radius:6px}
+dialog.tips{border:0;padding:0;border-radius:20px;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card,#fff);color:var(--ink,#16181b);box-shadow:0 30px 80px rgba(0,0,0,.35);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto}
+dialog.tips::backdrop{background:rgba(10,12,14,.55);backdrop-filter:blur(2px)}
+dialog.tips[open]{animation:tp-in .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes tp-in{from{transform:translateY(24px) scale(.97);opacity:0}}
+.tips .hd{display:flex;align-items:center;gap:10px;padding:18px 20px 6px}
+.tips .hd h2{margin:0;font-size:22px;flex:1}
+.tips .close{width:40px;height:40px;border-radius:10px;border:1px solid var(--line,#e2ddd3);background:none;color:inherit;font-size:22px;cursor:pointer}
+.tips .tpchips{display:flex;gap:6px;overflow-x:auto;padding:8px 20px 4px;scrollbar-width:none}
+.tips .tpchips::-webkit-scrollbar{display:none}
+.tips .tpchips button{flex:none;border:1.5px solid var(--line,#e2ddd3);background:none;color:inherit;border-radius:999px;padding:0 13px;min-height:36px;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.tips .tpchips button[aria-pressed=true]{background:#1e7d45;border-color:#1e7d45;color:#fff}
+.tips .tpstage{position:relative;padding:10px 20px 0;min-height:250px}
+.tips .tpcard{display:grid;grid-template-columns:132px 1fr;gap:18px;align-items:start;animation:tp-card .45s cubic-bezier(.2,.8,.2,1)}
+.tips .tpcard.back{animation-name:tp-card-b}
+@keyframes tp-card{from{opacity:0;transform:translateX(40px)}}
+@keyframes tp-card-b{from{opacity:0;transform:translateX(-40px)}}
+.tips .tpart{width:132px;height:132px;border-radius:28px;background:radial-gradient(circle at 30% 25%,#e3f3e9,#c5e7d2);color:#14532d;display:grid;place-items:center;position:relative;overflow:hidden}
+.tips .tpart svg{width:96px;height:96px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;animation:tp-pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tp-pop{from{transform:scale(.6) rotate(-8deg);opacity:0}}
+.tips .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#1e7d45;margin-bottom:4px}
+.tips h3{font-size:22px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+.tips .tpcard p{margin:0 0 12px;color:var(--ink,#16181b)}
+.tips .act{display:flex;gap:10px;align-items:flex-start;background:var(--warn,#fbe7ea);border-left:4px solid #b8231f;border-radius:0 10px 10px 0;padding:10px 12px;font-size:15px;font-weight:600}
+.tips .act:before{content:"!";flex:none;width:22px;height:22px;border-radius:50%;background:#b8231f;color:#fff;display:grid;place-items:center;font-size:14px;font-weight:900;line-height:1}
+.tips .bar{height:4px;background:var(--line,#e2ddd3);border-radius:2px;margin:18px 20px 0;overflow:hidden}
+.tips .bar i{display:block;height:100%;width:0;background:#1e7d45}
+.tips .bar i.run{animation:tp-bar linear forwards}
+@keyframes tp-bar{to{width:100%}}
+.tips .ctl{display:flex;align-items:center;gap:8px;padding:12px 20px}
+.tips .ctl button,.tips .ctl a{min-height:44px;min-width:44px;border-radius:10px;border:1.5px solid var(--line,#e2ddd3);background:none;color:inherit;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;text-decoration:none}
+.tips .ctl .n{margin:0 auto;font-size:14px;color:var(--muted,#5d6067);font-variant-numeric:tabular-nums}
+.tips .ctl .wa{border-color:#1e7d45;color:#1e7d45}
+.tips .ft{border-top:1px solid var(--line,#e2ddd3);padding:12px 20px 16px;font-size:13px;color:var(--muted,#5d6067)}
+.tips .ft a{color:inherit;font-weight:700}
+/* icon animations */
+.a-mos{animation:a-mos 3s ease-in-out infinite}
+@keyframes a-mos{0%,100%{transform:translate(0,0)}25%{transform:translate(-10px,8px)}50%{transform:translate(-4px,-6px)}75%{transform:translate(-14px,2px)}}
+.a-net{animation:a-dash 6s linear infinite}@keyframes a-dash{to{stroke-dashoffset:-90}}
+.a-drop{animation:a-drop 2.2s ease-in infinite;transform-origin:48px 46px}
+@keyframes a-drop{0%{transform:translateY(-6px);opacity:.3}60%{transform:translateY(6px);opacity:1}100%{transform:translateY(6px);opacity:1}}
+.a-ripple{animation:a-rip 2.2s ease-out infinite;transform-origin:48px 72px}
+@keyframes a-rip{0%,55%{transform:scale(.4);opacity:0}70%{opacity:1}100%{transform:scale(1.2);opacity:0}}
+.a-bub{animation:a-bub 2.6s ease-in infinite;transform-box:fill-box;transform-origin:center}
+.a-bub.b2{animation-delay:.8s}.a-bub.b3{animation-delay:1.6s}
+@keyframes a-bub{0%{transform:translateY(10px) scale(.4);opacity:0}30%{opacity:1}100%{transform:translateY(-14px) scale(1.1);opacity:0}}
+.a-stir{animation:a-stir 1.6s ease-in-out infinite alternate;transform-origin:50px 58px}
+@keyframes a-stir{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.a-lid{animation:a-lid 3s ease-in-out infinite;transform-origin:24px 36px}
+@keyframes a-lid{0%,15%{transform:rotate(-24deg) translateY(-4px)}40%,100%{transform:none}}
+.a-rat{animation:a-rat 3s ease-in infinite}
+@keyframes a-rat{0%,35%{transform:none;opacity:1}90%,100%{transform:translateX(30px);opacity:0}}
+.a-ring{animation:a-ring 2s ease-in-out infinite;transform-origin:48px 46px}
+@keyframes a-ring{0%,50%,100%{transform:rotate(0)}5%,15%,25%{transform:rotate(-7deg)}10%,20%,30%{transform:rotate(7deg)}}
+.a-wave{animation:a-wave 2s ease-out infinite}
+@keyframes a-wave{0%,100%{opacity:0}10%,30%{opacity:1}50%{opacity:0}}
+.a-check{stroke-dasharray:50;stroke-dashoffset:50;animation:a-check 2.8s ease-out infinite}
+@keyframes a-check{0%,15%{stroke-dashoffset:50}45%,100%{stroke-dashoffset:0}}
+.a-breathe{animation:a-br 3.6s ease-in-out infinite;transform-origin:48px 54px}
+@keyframes a-br{0%,100%{transform:scale(.92)}50%{transform:scale(1.06)}}
+.a-mercury{stroke-dasharray:28;animation:a-merc 2.6s ease-in-out infinite alternate}
+@keyframes a-merc{from{stroke-dashoffset:22}to{stroke-dashoffset:0;stroke:#b8231f}}
+.a-halo{animation:a-spin 14s linear infinite;transform-origin:48px 48px;opacity:.5}
+@keyframes a-spin{to{transform:rotate(360deg)}}
+@media(max-width:560px){.tips .tpcard{grid-template-columns:1fr}.tips .tpart{width:100%;height:120px}.tips .tpstage{min-height:0}.tipfab .lb{display:none}.tipfab{padding:0 10px}}
+@media print{.tipfab,.tipteaser{display:none!important}}
+@media(prefers-reduced-motion:reduce){.tipfab .hb,.tipfab:after,.tips svg *,.tips .tpart svg,dialog.tips[open],.tips .tpcard{animation:none!important}.tips .bar i.run{animation:none!important;width:0}.a-check{stroke-dashoffset:0}}
+
+footer.powered{max-width:1240px;margin:28px auto 0;padding:18px max(4vw,16px) 26px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 20px;font-size:14px;color:var(--muted)}
+footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(--ink)}
+
+.wrap{max-width:1400px}
+[hidden]{display:none!important}
+:root{--nv:#0f2a4a;--red:#c8281f;--orange:#e06a1b;--yellow:#d9a400;--green:#2f8a4a}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin:8px 0 14px}
+.top h1{margin:0;font-size:clamp(26px,3vw,36px)}.top p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14.5px;color:var(--muted)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-decoration:none}
+.b.dark{background:var(--nv);border-color:var(--nv);color:#fff}.b.red{background:var(--red);border-color:var(--red);color:#fff}.b.sm{min-height:34px;padding:0 10px;font-size:13.5px}
+.b:disabled{opacity:.5;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{font-size:13.5px;color:var(--muted)}
+.kpi.p-red{border-top:5px solid var(--red)}.kpi.p-orange{border-top:5px solid var(--orange)}.kpi.p-yellow{border-top:5px solid var(--yellow)}.kpi.p-green{border-top:5px solid var(--green)}
+.cols{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1100px){.cols{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.panel h2{font-size:20px;margin:0 0 2px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.panel .sub{color:var(--muted);font-size:14.5px;margin:0 0 10px}
+label.f{display:block;font-weight:600;font-size:14.5px;margin:10px 0 4px}
+label.f .opt{font-weight:400;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.tri{display:grid;gap:4px;max-height:none}
+.tri label{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;line-height:1.3}
+.tri label:has(input:checked){border-color:var(--ink);background:var(--card)}
+.tri input{width:18px;height:18px;flex:none;margin-top:1px}
+.tri i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:4px}
+.pseg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pseg label{border:2px solid var(--line);border-radius:10px;text-align:center;padding:8px 4px;font-size:13.5px;font-weight:800;cursor:pointer;background:var(--bg)}
+.pseg input{position:absolute;opacity:0;pointer-events:none}
+.pseg label.red:has(input:checked){background:var(--red);border-color:var(--red);color:#fff}
+.pseg label.orange:has(input:checked){background:var(--orange);border-color:var(--orange);color:#fff}
+.pseg label.yellow:has(input:checked){background:var(--yellow);border-color:var(--yellow);color:#1b1400}
+.pseg label.green:has(input:checked){background:var(--green);border-color:var(--green);color:#fff}
+.sugg{font-size:13.5px;color:var(--muted);margin-top:4px}
+.msg{font-size:14.5px;margin-top:8px;font-weight:600}.msg.err{color:var(--red)}.msg.ok{color:var(--ok)}
+.board{display:grid;gap:10px}
+.inc{border:1px solid var(--line);border-left:8px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;display:grid;gap:8px}
+.inc.red{border-left-color:var(--red)}.inc.orange{border-left-color:var(--orange)}.inc.yellow{border-left-color:var(--yellow)}.inc.green{border-left-color:var(--green)}
+.inc .hd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between}
+.inc .hd b{font-size:17px}.inc .ref{font:700 13.5px ui-monospace,Menlo,monospace;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px;text-transform:uppercase;letter-spacing:.03em;color:#fff;background:var(--nv)}
+.pill.red{background:var(--red)}.pill.orange{background:var(--orange)}.pill.yellow{background:var(--yellow);color:#1b1400}.pill.green{background:var(--green)}
+.pill.st{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.inc .meta{font-size:14px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
+.inc .meta b{color:var(--ink);font-weight:700}
+.el{font:800 15px ui-monospace,Menlo,monospace}.el.late{color:var(--red)}
+.steps{display:flex;gap:3px;flex-wrap:wrap}
+.steps span{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--l0);color:var(--muted)}
+.steps span.on{background:var(--nv);color:#fff}.steps span.cur{box-shadow:0 0 0 2px var(--l1)}
+.act{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.act select,.act input{width:auto;min-height:36px;padding:4px 8px;font-size:14px;border-radius:8px}
+.act input{flex:1 1 160px}
+.flagl{font-size:13px;color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{font-size:12.5px;color:var(--muted);background:var(--bg)}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.unit{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);display:grid;gap:4px}
+.unit b{font:800 15px ui-monospace,Menlo,monospace}.unit small{color:var(--muted);font-size:13px}
+.ust{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.ust.available{background:var(--green)}.ust.busy{background:var(--orange)}.ust.out_of_service{background:#888}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;max-width:min(680px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,35,.5)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+dialog .db{padding:14px 18px;max-height:70vh;overflow:auto}
+ol.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);display:grid;gap:10px}
+ol.tl li{padding-left:12px;position:relative;font-size:14.5px}ol.tl li:before{content:"";position:absolute;left:-8px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--nv)}
+ol.tl small{display:block;color:var(--muted)}
+.gate{max-width:640px;margin:30px auto;text-align:center}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:13.5px}
+#tipfab,#tipteaser{display:none!important}  /* no health tips pop-ups on an operations screen */
+.legend div{border-left:5px solid;padding:4px 10px;background:var(--bg);border-radius:0 8px 8px 0}
+</style>
+<script src="../config.js"></script>
+</head>
+<body>
+<nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i>Salone Health Watch Radar</a><details class="dis-menu"><summary>Diseases (19)</summary><div class="dd" role="menu"><a data-dis="malaria" href="../simulated/#malaria">Malaria</a><a data-dis="pneumonia" href="../simulated/#pneumonia">Pneumonia</a><a data-dis="diarrhoea" href="../simulated/#diarrhoea">Diarrhoeal Disease</a><a data-dis="tuberculosis" href="../simulated/#tuberculosis">Tuberculosis</a><a data-dis="typhoid" href="../simulated/#typhoid">Typhoid Fever</a><a data-dis="malnutrition" href="../simulated/#malnutrition">Severe Acute Malnutrition</a><a data-dis="diabetes" href="../simulated/#diabetes">Diabetes</a><a data-dis="hypertension" href="../simulated/#hypertension">Hypertension</a><a data-dis="hiv" href="../simulated/#hiv">HIV/AIDS</a><a data-dis="hepb" href="../simulated/#hepb">Hepatitis B</a><a data-dis="hepc" href="../simulated/#hepc">Hepatitis C</a><a data-dis="hepae" href="../simulated/#hepae">Acute Hepatitis (A and E)</a><a data-dis="cholera" href="../simulated/#cholera">Cholera</a><a data-dis="measles" href="../simulated/#measles">Measles</a><a data-dis="lassa" href="../simulated/#lassa">Lassa Fever</a><a data-dis="mpox" href="../simulated/#mpox">Mpox</a><a data-dis="meningitis" href="../simulated/#meningitis">Meningitis</a><a data-dis="yellowfever" href="../simulated/#yellowfever">Yellow Fever</a><a data-dis="emerging" href="../simulated/#emerging">Emerging Outbreaks</a><a class="ebo" data-dis="ebola-replay" href="../ebola-2014/">Ebola 2014–15 replay (real data)</a><a class="all" href="../#diseases">All diseases and how to add one →</a></div></details><ul><li><a class="m" data-nav="facilities" href="../facilities/">Health Centres</a></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><details class="hw-menu"><summary>Health Workers</summary><div class="dd one" role="menu"><a data-nav2="hw" href="../report-case/"><b>Report or confirm a case</b><small>Case, lab result and weekly forms</small></a><a data-nav2="kit" href="../toolkit/"><b>Health Worker Toolkit</b><small>When to report, case definitions, IPC, contacts</small></a><a data-nav2="ems" href="../dispatch/"><b>Ambulance and Emergency Board</b><small>Log calls, triage, send units, response times</small></a><a data-nav2="pros" href="../professionals/"><b>Professionals Directory</b><small>Verified doctors, nurses, lab staff and more</small></a><a data-nav2="join" href="../professionals/#join"><b>Create your professional profile</b><small>Register, sign in and update your details</small></a></div></details></li><li><a class="m" data-nav="staff" href="../staff/"><svg width="13" height="14" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="2" y="9.5" width="16" height="11" rx="2.5"/><path d="M5.5 9.5V6.5a4.5 4.5 0 0 1 9 0v3"/></svg>Staff Inbox</a></li><li><a class="m" data-nav="partners" href="../partners/">Partners</a></li><li><a class="m" data-nav="emergency" href="../emergency/">Emergency 112</a></li><li><a class="m" data-nav="report" href="../report/">Report a Concern</a></li></ul></div></nav><button type="button" class="tipfab" id="tipfab" aria-haspopup="dialog" aria-controls="tipsdlg"><span class="hb"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-8-5.3-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.7 12 21 12 21z"/></svg></span><span class="lb">Health Tips</span></button><div class="tipteaser" id="tipteaser" role="status"><b>Health tip</b><span></span><button type="button" class="x" aria-label="Dismiss tip">×</button></div><dialog class="tips" id="tipsdlg" aria-labelledby="tipsttl"><div class="hd"><h2 id="tipsttl">Stay Safe: Health Tips</h2><button type="button" class="close" aria-label="Close">×</button></div><div class="tpchips" role="group" aria-label="Choose a disease"></div><div class="tpstage" aria-live="polite"></div><div class="bar" aria-hidden="true"><i></i></div><div class="ctl"><button type="button" data-k="prev" aria-label="Previous tip">←</button><button type="button" data-k="play" aria-label="Pause slideshow">❚❚</button><button type="button" data-k="next" aria-label="Next tip">→</button><span class="n"></span><a class="wa" target="_blank" rel="noopener">Share</a></div><div class="ft">General health information, not medical advice. Follow guidance from the Ministry of Health and your health worker. Public health hotline <a href="tel:117">117</a> · Emergencies <a href="tel:112">112</a>.</div></dialog>
+<main class="wrap">
+ <div class="top">
+  <div><h1>🚑 Ambulance and Emergency Board</h1><p>Take a call, triage it, send a unit and follow it to the hospital. Response times are recorded automatically.</p></div>
+  <div class="who" id="who" hidden><span id="wName"></span><span id="wScope"></span><a class="b sm" href="../staff/">Staff Inbox</a><button class="b sm" id="out" type="button">Sign out</button></div>
+ </div>
+
+ <section class="gate panel" id="gate">
+  <h2 style="justify-content:center">Staff sign-in needed</h2>
+  <p>This board is for approved staff: NEMS and ambulance teams, District Health Management Teams and surveillance officers. Sign in to the Staff Inbox, then come back with the <b>Ambulance board</b> button in the same browser tab.</p>
+  <p class="sub">Members of the public: for an emergency, call <a href="tel:112"><b>112</b></a>. See the <a href="../emergency/">Emergency page</a>.</p>
+  <a class="b dark" href="../staff/">Sign in to the Staff Inbox</a>
+ </section>
+
+ <div id="app" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="cols">
+   <section class="panel" aria-labelledby="hnew">
+    <h2 id="hnew">New emergency call</h2>
+    <p class="sub">Ask the questions in order. Do not record the patient's name.</p>
+    <form id="fNew" novalidate>
+     <div class="row2">
+      <div><label class="f" for="nDist">District</label><select id="nDist" required><option value="">Choose…</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div>
+      <div><label class="f" for="nPhone">Caller phone <span class="opt">(for call-back)</span></label><input id="nPhone" type="tel" inputmode="tel" placeholder="076 123456" autocomplete="off"></div>
+     </div>
+     <label class="f" for="nLoc">Location: town, street and landmark</label>
+     <input id="nLoc" placeholder="e.g. Tikonko, behind the central mosque" autocomplete="off">
+     <label class="f" for="nGps">GPS <span class="opt">(optional: latitude, longitude)</span></label>
+     <input id="nGps" placeholder="8.48410, -13.23440" autocomplete="off" inputmode="decimal">
+     <label class="f" for="nCat">Type of emergency</label>
+     <select id="nCat" required><option value="">Choose…</option></select>
+     <label class="f">Triage questions <span class="opt">(tick all that apply)</span></label>
+     <div class="tri" id="tri"></div>
+     <label class="f">Priority</label>
+     <div class="pseg" id="pseg"></div>
+     <div class="sugg" id="sugg"></div>
+     <div class="row2">
+      <div><label class="f" for="nPat">Patients</label><input id="nPat" type="number" min="1" max="500" value="1"></div>
+      <div><label class="f" for="nAge">Age group</label><select id="nAge"><option value="">–</option><option value="newborn">Newborn (under 1 month)</option><option value="child">Child</option><option value="adult">Adult</option><option value="older">Older person (60+)</option></select></div>
+     </div>
+     <label class="f" for="nSex">Sex</label><select id="nSex"><option value="">–</option><option value="f">Female</option><option value="m">Male</option></select>
+     <label class="f" for="nWhat">What happened <span class="opt">(short, no names)</span></label>
+     <input id="nWhat" maxlength="300" placeholder="e.g. heavy bleeding after home birth">
+     <label class="f" for="nNote">Note for the crew <span class="opt">(optional)</span></label>
+     <input id="nNote" maxlength="200" placeholder="e.g. road flooded, use the Bo–Kenema highway junction">
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="b red" type="submit">Log the call</button><button class="b" type="reset">Clear</button></div>
+     <div class="msg" id="nMsg" aria-live="polite"></div>
+    </form>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">What the priorities mean</summary><div class="legend" id="legend" style="margin-top:8px"></div></details>
+   </section>
+
+   <section class="panel" aria-labelledby="hboard">
+    <h2 id="hboard"><span>Open incidents <span id="openN" class="pill st"></span></span>
+     <span style="display:flex;gap:6px;align-items:center"><select id="bDist" aria-label="Filter by district" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px"><option value="">All districts</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select>
+     <button class="b sm" id="refresh" type="button">Refresh</button></span></h2>
+    <p class="sub">Most urgent first. Updates every 30 seconds. The timer shows minutes since the call.</p>
+    <div class="board" id="board"></div>
+   </section>
+  </div>
+
+  <section class="panel" style="margin-top:16px" aria-labelledby="hunits">
+   <h2 id="hunits">Units <span class="sub" id="unitSum" style="margin:0"></span></h2>
+   <p class="sub">Ambulances, motorbike ambulances, tricycles and boats. A unit becomes busy when assigned and available again when the incident is closed.</p>
+   <div class="units" id="units"></div>
+   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Add a unit</summary>
+    <form id="fUnit" class="row2" style="margin-top:6px" novalidate>
+     <div><label class="f" for="uCall">Call sign</label><input id="uCall" placeholder="AMB-BO-01" maxlength="30"></div>
+     <div><label class="f" for="uDist">District</label><select id="uDist"><option value="">Choose…</option><option>Kambia</option><option>Karene</option><option>Falaba</option><option>Port Loko</option><option>Bombali</option><option>Koinadugu</option><option>Kono</option><option>Western Area Urban</option><option>Western Area Rural</option><option>Tonkolili</option><option>Kenema</option><option>Kailahun</option><option>Moyamba</option><option>Bo</option><option>Bonthe</option><option>Pujehun</option></select></div>
+     <div><label class="f" for="uType">Type</label><select id="uType"><option value="ambulance">Ambulance</option><option value="ambulance_als">Ambulance with advanced life support</option><option value="motorbike">Motorbike ambulance</option><option value="tricycle">Tricycle ambulance</option><option value="boat">Boat ambulance</option><option value="vehicle">Other vehicle</option></select></div>
+     <div><label class="f" for="uBase">Base</label><input id="uBase" placeholder="e.g. Bo Government Hospital" maxlength="100"></div>
+     <div><label class="f" for="uCrew">Crew <span class="opt">(optional)</span></label><input id="uCrew" maxlength="160" placeholder="Paramedic and driver on duty"></div>
+     <div><label class="f" for="uPhone">Unit phone <span class="opt">(optional)</span></label><input id="uPhone" type="tel" placeholder="076 123456"></div>
+     <div style="grid-column:1/-1;display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap"><button class="b dark" type="submit">Add unit</button><span class="msg" id="uMsg"></span></div>
+    </form>
+   </details>
+  </section>
+
+  <section class="panel" style="margin-top:16px" aria-labelledby="hstats">
+   <h2 id="hstats">Response times <select id="sDays" style="width:auto;min-height:36px;padding:4px 8px;font-size:14px" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option></select></h2>
+   <p class="sub">Minutes from the call. Median is the typical time; 90th percentile shows the slowest 1 in 10. Only incidents with that step recorded are counted.</p>
+   <div class="tw"><table class="t" id="sPri"></table></div>
+   <div class="tw" style="margin-top:12px"><table class="t" id="sDist"></table></div>
+   <div class="tw" style="margin-top:12px"><table class="t" id="sCat"></table></div>
+  </section>
+
+  <section class="panel" style="margin-top:16px" aria-labelledby="hclosed">
+   <h2 id="hclosed">Closed and cancelled <span style="display:flex;gap:6px"><button class="b sm" id="loadClosed" type="button">Show last 30 days</button><button class="b sm" id="csv" type="button" hidden>Download CSV</button></span></h2>
+   <div class="tw"><table class="t" id="closed"></table></div>
+  </section>
+ </div>
+ <dialog id="dlg"><div class="dh"><b id="dT"></b><button class="b sm" type="button" onclick="this.closest('dialog').close()">Close</button></div><div class="db" id="dB"></div></dialog>
+</main>
+<footer class="copy powered"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><span>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar · All rights reserved</span></footer>
+<script>/* Shared form logic: offline-first storage, optional API submission, export and sharing.
+   Reports are kept on this device until a Radar API is configured in ../config.js (window.RADAR_API). */
+const RADAR = (() => {
+  const KEY = 'radar.reports.v1';
+  const api = (window.RADAR_API || '').replace(/\/$/, '');
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return memory; } };
+  let memory = [];
+  const save = list => { memory = list; try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} };
+  const ref = prefix => {
+    const d = new Date(), y = String(d.getFullYear()).slice(2), m = String(d.getMonth() + 1).padStart(2, '0'), day = String(d.getDate()).padStart(2, '0');
+    const r = Array.from(crypto.getRandomValues(new Uint8Array(3))).map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
+    return `${prefix}-${y}${m}${day}-${r}`;
+  };
+  /* GPS: captured automatically (the browser asks once for permission); attached to health reports, never to partner enquiries */
+  const geo = { pos: null, state: 'idle', optOut: false, wait: null, ui: [] };
+  const geoText = () => geo.optOut ? '<span>Location removed from this report.</span> <button type="button" data-g="add">Add it back</button>'
+    : geo.state === 'ok' ? `<span><b>Location attached</b> (accurate to about ${geo.pos.acc} m) to help the response team find the area.</span> <button type="button" data-g="rm">Remove</button>`
+    : geo.state === 'pending' ? '<span>Finding your location…</span>'
+    : geo.state === 'denied' ? '<span>Location not shared. That is fine: describe the place in the form.</span> <button type="button" data-g="retry">Try again</button>'
+    : geo.state === 'none' ? '<span>Location is not available on this device. Describe the place in the form.</span>'
+    : '<span>Your location will be attached automatically when you start, to help the response team find the area. Your phone will ask permission once.</span>';
+  const geoPaint = () => geo.ui.forEach(u => { u.className = 'gps ' + (geo.optOut ? 'off' : geo.state); u.innerHTML = '<i aria-hidden="true"></i><div>' + geoText() + '</div>'; });
+  function locate() {
+    if (geo.state === 'ok' || geo.state === 'pending') return geo.wait;
+    if (!('geolocation' in navigator) || !window.isSecureContext) { geo.state = 'none'; geoPaint(); return Promise.resolve(); }
+    geo.state = 'pending'; geoPaint();
+    // precise fix: keep listening (GPS improves over a few seconds) until accurate to ~30 m, or 15 s, then keep the best
+    geo.wait = new Promise(res => {
+      let best = null, done = false, id = null;
+      const finish = () => { if (done) return; done = true; if (id != null) navigator.geolocation.clearWatch(id);
+        if (best) { geo.pos = best; geo.state = 'ok'; } geoPaint(); res(); document.dispatchEvent(new CustomEvent('radar:gps')); };
+      id = navigator.geolocation.watchPosition(p => {
+        const fix = { lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6), acc: Math.round(p.coords.accuracy),
+                      at: new Date(p.timestamp).toISOString(), source: 'device' };
+        if (!best || fix.acc < best.acc) { best = fix; geo.pos = fix; geo.state = 'ok'; geoPaint(); document.dispatchEvent(new CustomEvent('radar:gps')); }
+        if (fix.acc <= 30) finish();
+      }, err => { if (!best) geo.state = err.code === 1 ? 'denied' : 'none'; finish(); },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 60000 });
+      setTimeout(finish, 15000);
+    });
+    return geo.wait;
+  }
+  function gpsAttach(form) {
+    const u = document.createElement('div'); u.setAttribute('role', 'status'); geo.ui.push(u);
+    const act = form.querySelector('.actions'); act ? act.before(u) : form.append(u);
+    u.addEventListener('click', e => { const g = e.target.dataset && e.target.dataset.g; if (!g) return;
+      if (g === 'rm') geo.optOut = true; else if (g === 'add') geo.optOut = false; else { geo.state = 'idle'; locate(); } geoPaint(); });
+    const go = () => { locate(); form.removeEventListener('focusin', go); form.removeEventListener('pointerdown', go); };
+    form.addEventListener('focusin', go); form.addEventListener('pointerdown', go);
+    geoPaint();
+    // permission already given earlier: fetch straight away, nothing to tap
+    navigator.permissions?.query({ name: 'geolocation' }).then(p => { if (p.state === 'granted') locate(); }).catch(() => {});
+  }
+  async function withGps(kind, data) {
+    if (kind === 'partner' || geo.optOut || !geo.ui.length) return data;
+    if (geo.state === 'pending') await Promise.race([geo.wait, new Promise(r => setTimeout(r, 4000))]);
+    return geo.state === 'ok' && !geo.optOut ? { ...data, gps: { ...geo.pos } } : data;
+  }
+  // logged in to the app on this phone: reports are linked to the account
+  const authToken = () => { try { return (JSON.parse(sessionStorage.getItem('radar.app.auth') || 'null') || {}).token || ''; } catch (e) { return ''; } };
+  const hdrs = () => { const t = authToken(); return t ? { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t } : { 'Content-Type': 'application/json' }; };
+  async function submit(kind, data) {
+    data = await withGps(kind, data);
+    const rec = { ref: ref({ community: 'CR', weekly: 'WK', confirm: 'VF', partner: 'PT' }[kind] || 'HC'),
+                  kind, data, created: new Date().toISOString(), status: 'saved' };
+    if (api && navigator.onLine !== false) {
+      try {
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
+                                                     body: JSON.stringify({ ref: rec.ref, kind, data }) });
+        if (r.ok) rec.status = 'sent';
+      } catch (e) { /* stays saved, retried later */ }
+    }
+    save([rec, ...load()]);
+    return rec;
+  }
+  async function retry() {
+    if (!api) return 0;
+    const list = load(); let n = 0;
+    for (const rec of list.filter(r => r.status === 'saved')) {
+      try {
+        const r = await fetch(api + '/api/reports', { method: 'POST', headers: hdrs(),
+                                                     body: JSON.stringify({ ref: rec.ref, kind: rec.kind, data: rec.data }) });
+        if (r.ok) { rec.status = 'sent'; n++; }
+      } catch (e) { break; }
+    }
+    save(list); return n;
+  }
+  const flat = (o, p = '') => Object.entries(o).reduce((a, [k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.assign(a, flat(v, p + k + '.')) : (a[p + k] = Array.isArray(v) ? v.join('; ') : v), a), {});
+  function csv(list) {
+    const rows = list.map(r => { const { ref, kind, created, status, data, ...extra } = r; return { ref, kind, created, status, ...flat(data), ...extra }; });
+    const cols = [...new Set(rows.flatMap(Object.keys))];
+    const q = v => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(','), ...rows.map(r => cols.map(c => q(r[c])).join(','))].join('\n');
+  }
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  /* Health facilities (MoHS / GRID3 national list): loaded once, used offline for nearest-facility distances */
+  let facP = null;
+  const facilities = (base = '../') => facP || (facP = fetch(base + 'facilities.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); return d; }));
+  const kmBetween = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, x))); };
+  function nearest(list, lat, lon, k = 1, test = null) {
+    const best = [];
+    for (const f of list) { if (test && !test(f)) continue; const d = kmBetween(lat, lon, f.lat, f.lon);
+      if (best.length < k || d < best[best.length - 1].km) { best.push({ f, km: d }); best.sort((a, b) => a.km - b.km); if (best.length > k) best.pop(); } }
+    return best;
+  }
+  // rough travel times: straight line x1.3 for roads and paths; walking 4.5 km/h, motorbike 25 km/h
+  const travel = km => { const w = km * 1.3 / 4.5 * 60, m = km * 1.3 / 25 * 60, t = v => v < 60 ? Math.max(1, Math.round(v / 5) * 5 || 1) + ' min' : (v / 60).toFixed(v < 600 ? 1 : 0) + ' h';
+    return { walk: t(w), moto: t(m) }; };
+  const kmTxt = km => km < 1 ? Math.round(km * 1000 / 10) * 10 + ' m' : (km < 10 ? km.toFixed(1) : Math.round(km)) + ' km';
+  return { api, load, save, submit, retry, csv, download, esc, gpsAttach, geo, facilities, nearest, kmBetween, travel, kmTxt, locate: () => { if (geo.state === 'ok' && geo.pos && Date.now() - Date.parse(geo.pos.at) > 600000) geo.state = 'idle'; return locate(); } };
+})();
+</script>
+<script>
+{
+const E = {"source":"Emergency numbers: National Communications Authority (NatCA), April 2026. First aid: summaries in line with WHO-ICRC Basic Emergency Care, IFRC International First Aid Guidelines and WHO IMCI danger signs.","numbers":[{"key":"nems","num":"112","who":"Ambulance: National Emergency Medical Service (NEMS)","what":"Medical emergencies and ambulance transport. Free from any network.","grp":"med"},{"key":"npha","num":"117","who":"National Public Health Agency (NPHA)","what":"Suspected Ebola, Lassa, cholera or other outbreaks, sudden or unexplained deaths, safe burials.","grp":"med"},{"key":"lassa","num":"118","who":"Lassa Fever Research Project","what":"Advice on suspected Lassa fever.","grp":"med"},{"key":"redcross","num":"115","who":"Sierra Leone Red Cross Society","what":"First aid volunteers and disaster support.","grp":"med"},{"key":"fire","num":"113","who":"National Fire Force","what":"Fire, people trapped, rescue. Regional stations: 300, 301 to 314.","grp":"safe"},{"key":"police","num":"900","who":"Sierra Leone Police","what":"Crime, violence, road crashes with injuries.","grp":"safe"},{"key":"ons","num":"119","who":"Office of National Security (ONS)","what":"Security threats and emergencies.","grp":"safe"},{"key":"ndma","num":"1199","who":"National Disaster Management Agency (NDMA)","what":"Floods, landslides, storms and other disasters.","grp":"safe"},{"key":"child","num":"116","who":"Ministry of Gender and Children's Affairs","what":"Child protection, abuse and violence against women and children.","grp":"help"},{"key":"traffic","num":"134","who":"Anti-Human Trafficking Agency","what":"Report human trafficking.","grp":"help"},{"key":"epa","num":"1999","who":"Environment Protection Agency (EPA)","what":"Chemical spills and pollution.","grp":"help"}],"flags":{"Anyone":["Not breathing, or breathing strangely (gasping)","Unconscious or cannot be woken","Severe bleeding that does not stop with firm pressure","Severe difficulty breathing, or blue lips","A fit (convulsion) lasting more than 5 minutes, or a first fit","Chest pain, or sudden weakness of the face, arm or leg (stroke)","Serious injury: road crash, fall from height, deep wound, large burn","Snakebite or swallowed poison, kerosene or chemicals"],"Pregnancy and birth":["Any bleeding in pregnancy, or heavy bleeding after birth","Fits, severe headache or blurred vision","Labour for more than 12 hours, or the cord or an arm comes out first","Water broke but no labour, or the baby stopped moving","Fever or very weak after birth"],"Children and newborns":["Cannot drink or breastfeed","Vomits everything","Has had a fit, or is very sleepy and hard to wake","Fast or difficult breathing, chest pulling in","Sunken eyes and very weak with diarrhoea","Newborn: cold, hot, yellow palms or soles, or not feeding"]},"call":[["Where","Your district, town or village, and a landmark: a mosque, church, school, junction or shop."],["What happened","Say it simply: \"a pregnant woman is bleeding\", \"a motorbike crash, two people hurt\"."],["How many","How many people are sick or hurt, and their ages."],["Awake and breathing?","Are they awake? Are they breathing normally? Is there heavy bleeding?"],["Your phone number","So the crew can call you back. Keep your phone on and free."],["Do not hang up first","Answer the questions and follow the instructions. Hang up only when they tell you."]],"wait":["Stay with the person. Keep them warm and lying still, unless they need to sit up to breathe.","Send someone to the main road or junction to wave the ambulance in.","Open gates and clear the path. At night, use a torch or phone light.","Collect their medicines, health card, antenatal (ANC) card or referral note.","Do not give food or drink unless the call-taker says so.","Keep your phone on. If the person gets worse, call 112 again."],"groups":{"life":"Life-saving","mother":"Pregnancy and birth","child":"Children","injury":"Injuries","outbreak":"Outbreaks"},"aid":[{"key":"cpr","title":"Not breathing: CPR","grp":"life","icon":"heart","when":"The person does not respond and is not breathing normally.","do":["Call 112 and put the phone on speaker.","Lay them on their back on a firm surface.","Push hard and fast in the centre of the chest: about 5 to 6 cm deep, 100 to 120 times a minute. Let the chest rise after each push.","If you are trained, give 2 rescue breaths after every 30 pushes. If not, keep pushing without stopping.","Child: use one or two hands, about one third of the chest depth. Baby: use two fingers in the centre of the chest.","Do not stop until help arrives, the person wakes or breathes normally, or you are too tired to continue."],"dont":["Do not leave the person to look for help if someone else can call."],"call":"112"},{"key":"recovery","title":"Unconscious but breathing","grp":"life","icon":"side","when":"The person does not respond but is breathing normally.","do":["Roll them onto their side, with the top leg bent to stop them rolling.","Tilt the head back a little so the airway stays open and vomit can drain.","Check breathing every minute. If it stops, start CPR.","Keep them warm."],"dont":["Do not give anything to eat or drink.","Do not leave them alone."],"call":"112"},{"key":"choking","title":"Choking","grp":"life","icon":"throat","when":"Cannot speak, cough or breathe after something got stuck.","do":["If they can cough, tell them to keep coughing.","Adult or child: give up to 5 firm blows between the shoulder blades, then up to 5 quick upward pushes just above the belly button. Repeat.","Baby: lay face down along your forearm and give 5 back blows, then turn over and give 5 chest pushes with two fingers. Repeat.","If they become unconscious, call 112 and start CPR."],"dont":["Do not push on the belly of a baby under 1 year.","Do not put your fingers blindly into the mouth."],"call":"112"},{"key":"bleeding","title":"Severe bleeding","grp":"life","icon":"drop","when":"Blood is flowing fast or soaking through cloth.","do":["Cover your hands with gloves or a plastic bag.","Press firmly on the wound with a clean cloth and keep pressing for at least 10 minutes.","If blood soaks through, add more cloth on top. Do not lift the first cloth.","If something is stuck in the wound, leave it in and press around it.","Lay the person down and keep them warm."],"dont":["Do not remove objects stuck in a wound.","Do not put ash, herbs or mud on the wound.","Use a tourniquet only if you are trained and pressure cannot stop bleeding from an arm or leg."],"call":"112"},{"key":"pph","title":"Bleeding in pregnancy or after birth","grp":"mother","icon":"mother","when":"Any bleeding in pregnancy, or heavy bleeding after the baby is born.","do":["Call 112 at once. Care for pregnant women is free.","Lay her down with her legs raised. Keep her warm.","After birth: firmly rub her lower belly to help the womb tighten, and put the baby to the breast.","Take her ANC card and anyone who can give blood with you."],"dont":["Do not put anything inside the vagina.","Do not give herbs or wait to see if it stops."],"call":"112"},{"key":"eclampsia","title":"Fits in pregnancy","grp":"mother","icon":"mother","when":"A pregnant woman, or a woman who recently gave birth, has a fit, severe headache or blurred vision.","do":["Call 112. This is very dangerous for mother and baby.","Lay her on her left side and move hard objects away.","Stay with her and note how long the fit lasts."],"dont":["Do not hold her down.","Do not put anything in her mouth."],"call":"112"},{"key":"birth","title":"Baby coming before help arrives","grp":"mother","icon":"baby","when":"Strong labour and the baby is being born.","do":["Call 112 and stay on the line. Wash your hands.","Put down a clean cloth. Let the baby come out on its own; support the head.","Dry the baby straight away and put it skin to skin on the mother's chest. Cover both.","If the baby does not cry or breathe, rub the back firmly and keep the baby warm.","Leave the cord until the crew arrives, or tie and cut it only with a new or boiled blade."],"dont":["Do not pull the cord or push on the belly.","Do not bathe the baby straight away."],"call":"112"},{"key":"child","title":"Very sick child","grp":"child","icon":"child","when":"A child cannot drink, vomits everything, has had a fit, is very sleepy, or breathes fast.","do":["Go to a health facility now or call 112. Care for children under 5 is free.","Keep breastfeeding or giving small sips of fluid.","With diarrhoea: give ORS (1 packet in 1 litre of clean water) in small, frequent sips on the way.","Keep a newborn warm, skin to skin with the mother."],"dont":["Do not wait to see if it gets better.","Do not give herbal enemas or medicines not from a health worker."],"call":"112"},{"key":"fits","title":"Fits (convulsions)","grp":"child","icon":"bolt","when":"Sudden shaking, stiffness or loss of consciousness.","do":["Move hard or sharp objects away and cushion the head.","Note the time the fit starts.","When the shaking stops, roll them onto their side.","A child with fever: remove extra clothes. Seek care the same day.","Call 112 if the fit lasts more than 5 minutes, happens again, is a first fit, the person is pregnant or injured, or does not wake."],"dont":["Do not hold them down.","Do not put anything in the mouth, not even a spoon.","Do not pour cold water over them."],"call":"112"},{"key":"breathing","title":"Difficulty breathing","grp":"life","icon":"lungs","when":"Struggling to breathe, wheezing, blue lips, or swelling of the face or tongue.","do":["Call 112. Help them sit up, leaning slightly forward.","If they have an asthma inhaler, help them use it.","If they have an adrenaline pen for allergy, help them use it in the outer thigh.","Loosen tight clothing. Keep them calm."],"dont":["Do not make them lie flat."],"call":"112"},{"key":"heart","title":"Chest pain or stroke","grp":"life","icon":"heart","when":"Chest pain or pressure; or sudden face droop, arm weakness or speech problems (stroke).","do":["Call 112. Note the time the signs started.","Help them sit or lie in the most comfortable position and rest.","Chest pain: if a health worker or the call-taker advises it, chew one 300 mg aspirin (not for children or people allergic to aspirin).","If they become unresponsive and stop breathing normally, start CPR."],"dont":["Do not let them walk.","Stroke: do not give food, drink or tablets by mouth."],"call":"112"},{"key":"crash","title":"Road crash and injuries","grp":"injury","icon":"car","when":"Motorbike or vehicle crash, fall, or other serious injury.","do":["Make the scene safe: warn traffic, switch off engines. Do not become a second casualty.","Call 112 (and 900 for the police).","Do not move the injured person unless there is danger such as fire or traffic.","Keep the head and neck still. Stop bleeding with firm pressure.","Support broken limbs in the position you find them."],"dont":["Do not remove a motorbike helmet unless the person is not breathing.","Do not straighten broken bones.","Do not give food or drink."],"call":"112"},{"key":"burns","title":"Burns","grp":"injury","icon":"flame","when":"Burns from fire, hot water, oil, chemicals or electricity.","do":["Cool the burn with clean, cool running water for 20 minutes.","Remove rings, watches and clothing near the burn, unless stuck to the skin.","Cover loosely with clean plastic wrap or a clean cloth.","Electricity: switch off the power before you touch the person.","Go to hospital for large burns, burns on the face, hands, genitals or of a child, and all electrical or chemical burns."],"dont":["Do not put oil, palm oil, toothpaste, eggs or ice on a burn.","Do not burst blisters."],"call":"112"},{"key":"snake","title":"Snakebite","grp":"injury","icon":"snake","when":"Bitten by a snake, even if there is no pain yet.","do":["Move away from the snake. Keep the person still and calm.","Remove rings, bracelets and tight clothing from the bitten limb.","Keep the limb still, for example with a splint.","Go to a hospital straight away: antivenom is only given in hospital.","If it is safe, take a photo of the snake from a distance."],"dont":["Do not cut, suck or burn the bite.","Do not tie a tight band or tourniquet.","Do not use black stones or herbs.","Do not try to catch or kill the snake."],"call":"112"},{"key":"poison","title":"Poisoning","grp":"injury","icon":"bottle","when":"Swallowed medicine, kerosene, bleach, pesticide or other poison.","do":["Move the person away from the poison.","On the skin or in the eyes: rinse with plenty of clean water for 15 to 20 minutes.","Take the bottle, packet or plant with you to the hospital.","If they are unconscious but breathing, lay them on their side."],"dont":["Do not make them vomit, especially after kerosene, petrol or bleach.","Do not give palm oil, milk or salt water unless a health worker says so."],"call":"112"},{"key":"drowning","title":"Drowning","grp":"injury","icon":"wave","when":"Someone has been pulled from the water.","do":["Reach or throw something that floats. Go into the water only if it is safe and you can swim.","If they are not breathing, call 112, give 5 rescue breaths if trained, then start CPR.","If they are breathing, lay them on their side and keep them warm.","Everyone who nearly drowned should be checked at a hospital."],"dont":["Do not try to push water out of the belly."],"call":"112"},{"key":"vhf","title":"Fever with bleeding, or a sudden death","grp":"outbreak","icon":"shield","when":"Possible Ebola, Lassa or Marburg: fever with bleeding, or someone died suddenly.","do":["Call 117 (NPHA). If the person needs an ambulance, call 112 and say \"fever with bleeding\" so the crew wears protection.","Keep other people away. Only one carer, with gloves or plastic bags on the hands.","Wash hands with soap or chlorine water after any contact."],"dont":["Do not touch blood, vomit, stool or other body fluids.","Do not wash, touch or move the body of someone who died. Call 117 for a safe and dignified burial."],"call":"117"},{"key":"mind","title":"Mental health crisis","grp":"life","icon":"mind","when":"Someone may hurt themselves or others, or is very confused or agitated.","do":["Stay with them, speak calmly and listen.","Remove things they could use to hurt themselves, if it is safe to do so.","Call 112 for medical help, or 900 if anyone is in danger."],"dont":["Do not leave them alone.","Do not tie them up or beat them."],"call":"112"}],"triage":[["not_breathing","Not breathing, or breathing strangely"],["unconscious","Unconscious or cannot be woken"],["bleeding","Severe bleeding that does not stop"],["fitting","Fitting now, or fit lasting more than 5 minutes"],["breathing","Severe difficulty breathing or blue lips"],["pregnant_danger","Pregnancy: bleeding, fits, cord or arm out, labour over 12 h"],["major_trauma","Major injury: crash, fall from height, deep wound, gunshot or stab"],["child_danger","Child: cannot drink, vomits everything, very sleepy, fit"],["chest_stroke","Chest pain or stroke signs"],["labour","Normal labour"],["dehydration","Severe dehydration"],["burn_large","Large burn, or burn on face or hands"],["snake_poison","Snakebite or poisoning"],["vhf","Fever with bleeding or a sudden death (suspected Ebola or Lassa): PPE, inform 117"]],"priorities":[["red","Red: emergency","Life-threatening now. Send the nearest unit immediately."],["orange","Orange: very urgent","Could become life-threatening. Send the next available unit."],["yellow","Yellow: urgent","Needs hospital care today."],["green","Green: routine","Stable referral or planned transfer."]],"categories":[["maternal","Pregnancy or childbirth"],["newborn","Newborn"],["child","Sick child"],["trauma","Injury or road crash"],["medical","Medical"],["burns","Burns"],["poison","Poisoning or snakebite"],["infectious","Suspected infectious disease"],["mental","Mental health"],["transfer","Facility referral"],["other","Other"]]};
+const $ = id => document.getElementById(id), esc = RADAR.esc;
+const SK = 'radar.staff.s', IDLE = 30 * 60e3;
+let S = null; try { S = JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (e) {}
+const API = (RADAR.api || '').replace(/\/$/, '');
+const PR = ['red', 'orange', 'yellow', 'green'], FLAGP = { not_breathing: 'red', unconscious: 'red', bleeding: 'red', fitting: 'red', breathing: 'red', pregnant_danger: 'red',
+  major_trauma: 'red', child_danger: 'red', chest_stroke: 'orange', labour: 'orange', dehydration: 'orange', burn_large: 'orange', snake_poison: 'orange', vhf: 'orange' };
+const CAT = Object.fromEntries(E.categories), PN = Object.fromEntries(E.priorities.map(p => [p[0], p[1]]));
+const STEPS = [['new', 'Call'], ['assigned', 'Assigned'], ['en_route', 'En route'], ['on_scene', 'On scene'], ['transporting', 'Transporting'], ['at_facility', 'At facility'], ['closed', 'Closed']];
+const OUT = { transported: 'Transported to facility', treated_on_scene: 'Treated on scene', refused: 'Patient refused', not_found: 'Patient not found', died: 'Died', duplicate: 'Duplicate call', other: 'Other' };
+const UT = { ambulance: 'Ambulance', ambulance_als: 'Ambulance (ALS)', motorbike: 'Motorbike', tricycle: 'Tricycle', boat: 'Boat', vehicle: 'Vehicle' };
+const TRI = Object.fromEntries(E.triage);
+let INC = [], UNITS = [], HOSP = [], CLOSED = [];
+
+async function call(path, { method = 'GET', body } = {}) {
+  const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: body ? JSON.stringify(body) : undefined });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401) { gate('Your session has ended. Please sign in again in the Staff Inbox.'); throw 401; }
+  return { ok: r.ok, status: r.status, j };
+}
+function gate(msg) {
+  S = null; try { sessionStorage.removeItem(SK); } catch (e) {}
+  $('app').hidden = true; $('who').hidden = true; $('gate').hidden = false;
+  if (msg) $('gate').querySelector('p').innerHTML = esc(msg);
+}
+const mins = (a, b = new Date().toISOString()) => a ? Math.max(0, (Date.parse(b) - Date.parse(a)) / 6e4) : null;
+const mm = m => m == null ? '–' : m < 60 ? Math.round(m) + ' min' : Math.floor(m / 60) + ' h ' + String(Math.round(m % 60)).padStart(2, '0');
+const hhmm = t => t ? new Date(t).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–';
+
+/* ---------- intake form ---------- */
+$('nCat').innerHTML += E.categories.map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+$('tri').innerHTML = E.triage.map(([k, v]) => `<label><input type="checkbox" value="${k}"><i style="background:var(--${FLAGP[k] || 'yellow'})"></i><span>${esc(v)}</span></label>`).join('');
+$('pseg').innerHTML = PR.map(p => `<label class="${p}"><input type="radio" name="pri" value="${p}">${p[0].toUpperCase() + p.slice(1)}</label>`).join('');
+$('legend').innerHTML = E.priorities.map(([k, t, d]) => `<div style="border-color:var(--${k})"><b>${esc(t)}</b><br>${esc(d)}</div>`).join('');
+let touched = false;
+function suggest() {
+  const f = [...$('tri').querySelectorAll('input:checked')].map(i => i.value);
+  const s = f.map(x => FLAGP[x]).filter(Boolean).sort((a, b) => PR.indexOf(a) - PR.indexOf(b))[0] || ($('nCat').value === 'transfer' ? 'green' : 'yellow');
+  if (!touched) $('pseg').querySelector(`[value=${s}]`).checked = true;
+  const cur = $('pseg').querySelector('input:checked')?.value;
+  $('sugg').innerHTML = `Suggested: <b>${esc(PN[s])}</b>${cur && cur !== s ? ' · you chose ' + esc(PN[cur]) : ''}${f.includes('vhf') ? ' · <b>Crew must wear full PPE. Inform 117.</b>' : ''}`;
+  return s;
+}
+$('tri').onchange = suggest; $('nCat').onchange = suggest; $('pseg').onchange = () => { touched = true; suggest(); };
+$('fNew').onreset = () => setTimeout(() => { touched = false; if (S.user.district) $('nDist').value = S.user.district; suggest(); });
+$('fNew').onsubmit = async e => {
+  e.preventDefault(); const m = $('nMsg'); m.className = 'msg';
+  let lat = null, lon = null; const g = $('nGps').value.trim();
+  if (g) { const p = g.split(/[,\s]+/).map(Number); if (p.length !== 2 || p.some(x => !isFinite(x))) { m.className = 'msg err'; m.textContent = 'GPS: enter latitude, longitude, e.g. 8.4841, -13.2344.'; return; } [lat, lon] = p; }
+  const b = { district: $('nDist').value, location: $('nLoc').value, lat, lon, caller_phone: $('nPhone').value, category: $('nCat').value,
+    flags: [...$('tri').querySelectorAll('input:checked')].map(i => i.value), priority: $('pseg').querySelector('input:checked')?.value,
+    patients: +$('nPat').value || 1, age_group: $('nAge').value, sex: $('nSex').value, complaint: $('nWhat').value, note: $('nNote').value };
+  const btn = e.target.querySelector('[type=submit]'); btn.disabled = true; m.textContent = 'Saving…';
+  try {
+    const r = await call('/api/ems/incidents', { method: 'POST', body: b });
+    if (!r.ok) { m.className = 'msg err'; m.textContent = r.j.error || 'Could not save (' + r.status + ').';
+      const f = { district: 'nDist', location: 'nLoc', caller_phone: 'nPhone', category: 'nCat' }[r.j.field]; f && $(f).focus(); return; }
+    e.target.reset(); m.className = 'msg ok'; m.textContent = `Logged ${r.j.ref} (${r.j.priority.toUpperCase()}). Now assign a unit on the board.`;
+    await loadBoard(); document.querySelector(`[data-ref="${r.j.ref}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } catch (x) { if (x !== 401) { m.className = 'msg err'; m.textContent = 'Could not reach the reporting API.'; } } finally { btn.disabled = false; }
+};
+
+/* ---------- board ---------- */
+function nextStep(s) { const i = STEPS.findIndex(x => x[0] === s); return i >= 0 && i < 5 ? STEPS[i + 1] : null; }
+function card(x) {
+  const u = UNITS.find(v => v.id === x.unit_id), el = mins(x.created_at), late = x.priority === 'red' ? el > 30 : x.priority === 'orange' ? el > 60 : el > 180;
+  const si = STEPS.findIndex(s => s[0] === x.status), nx = nextStep(x.status);
+  const avail = UNITS.filter(v => v.status === 'available' || v.id === x.unit_id).sort((a, b) => (b.district === x.district) - (a.district === x.district) || a.call_sign.localeCompare(b.call_sign));
+  const hosp = HOSP.filter(f => f.district === x.district);
+  return `<article class="inc ${x.priority}" data-ref="${x.ref}">
+   <div class="hd"><span><span class="pill ${x.priority}">${x.priority}</span> <b>${esc(CAT[x.category] || x.category)}</b> · ${esc(x.district)}</span>
+    <span><span class="el ${late ? 'late' : ''}" data-t="${x.created_at}">${mm(el)}</span> <span class="ref">${x.ref}</span></span></div>
+   <div class="meta"><span>📍 <b>${esc(x.location || '–')}</b>${x.lat != null ? ` · <a href="https://www.google.com/maps?q=${x.lat},${x.lon}" target="_blank" rel="noopener">map</a>` : ''}</span>
+    ${x.caller_phone ? `<span>☎ <a href="tel:${esc(x.caller_phone)}">${esc(x.caller_phone)}</a></span>` : ''}
+    <span>${x.patients > 1 ? `<b>${x.patients}</b> patients` : '1 patient'}${x.age_group ? ' · ' + esc(x.age_group) : ''}${x.sex ? ' · ' + (x.sex === 'f' ? 'female' : 'male') : ''}</span>
+    ${x.complaint ? `<span>${esc(x.complaint)}</span>` : ''}</div>
+   ${x.flags.length ? `<div class="flagl">${x.flags.map(f => esc(TRI[f] || f)).join(' · ')}</div>` : ''}
+   <div class="steps">${STEPS.slice(0, 6).map(([k, l], i) => `<span class="${i <= si ? 'on' : ''} ${i === si ? 'cur' : ''}" title="${x.times[k] ? hhmm(x.times[k]) : ''}">${l}${x.times[k] && i ? ' ' + mm(mins(x.created_at, x.times[k])) : ''}</span>`).join('')}</div>
+   <div class="act">
+    <select data-a="unit" aria-label="Unit"><option value="">${u ? 'Remove unit' : 'Assign a unit…'}</option>${avail.map(v => `<option value="${v.id}" ${v.id === x.unit_id ? 'selected' : ''}>${esc(v.call_sign)} · ${esc(v.district)}${v.base ? ' · ' + esc(v.base) : ''}</option>`).join('')}</select>
+    ${nx && (x.unit_id || nx[0] === 'assigned') ? `<button class="b sm dark" data-a="next" data-s="${nx[0]}" ${!x.unit_id ? 'disabled title="Assign a unit first"' : ''}>${esc(nx[1])} ✓</button>` : ''}
+    <button class="b sm" data-a="more">Details</button>
+   </div>
+   <div class="act">
+    <input data-a="dest" list="hl-${x.ref}" placeholder="Destination hospital" value="${esc(x.destination || '')}"><datalist id="hl-${x.ref}">${hosp.map(f => `<option value="${esc(f.name)}">`).join('')}</datalist>
+    <select data-a="pri" aria-label="Priority">${PR.map(p => `<option value="${p}" ${p === x.priority ? 'selected' : ''}>${p}</option>`).join('')}</select>
+    <select data-a="out" aria-label="Outcome"><option value="">Outcome…</option>${Object.entries(OUT).map(([k, v]) => `<option value="${k}" ${k === x.outcome ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+    <button class="b sm" data-a="close">Close</button><button class="b sm" data-a="cancel">Cancel call</button>
+   </div>
+   <div class="msg" data-m></div>
+  </article>`;
+}
+function draw() {
+  const f = $('bDist').value, l = INC.filter(x => !f || x.district === f).sort((a, b) => PR.indexOf(a.priority) - PR.indexOf(b.priority) || a.created_at.localeCompare(b.created_at));
+  $('openN').textContent = l.length;
+  $('board').innerHTML = l.map(card).join('') || '<div class="empty">No open incidents. New calls appear here.</div>';
+  const by = p => INC.filter(x => x.priority === p).length, ua = UNITS.filter(u => u.status === 'available').length, ub = UNITS.filter(u => u.status === 'busy').length;
+  const waiting = INC.filter(x => x.status === 'new').length;
+  $('kpis').innerHTML = PR.map(p => `<div class="kpi p-${p}"><b>${by(p)}</b><span>open ${p}</span></div>`).join('') +
+    `<div class="kpi"><b>${waiting}</b><span>waiting for a unit</span></div><div class="kpi"><b>${ua}</b><span>units available</span></div><div class="kpi"><b>${ub}</b><span>units on a call</span></div>` +
+    `<div class="kpi"><b id="kScene">–</b><span>median call to scene (30 days)</span></div>`;
+  $('unitSum').textContent = `· ${ua} available, ${ub} busy, ${UNITS.length - ua - ub} out of service`;
+  $('units').innerHTML = UNITS.map(u => `<div class="unit"><div><span class="ust ${u.status}"></span><b>${esc(u.call_sign)}</b> <small>${esc(UT[u.type] || u.type)}</small></div>
+    <small>${esc(u.district)}${u.base ? ' · ' + esc(u.base) : ''}${u.phone ? ` · <a href="tel:${esc(u.phone)}">${esc(u.phone)}</a>` : ''}</small>${u.crew ? `<small>${esc(u.crew)}</small>` : ''}
+    <small>${u.status === 'busy' ? `On <b>${esc(u.incident_ref)}</b>` : u.status === 'available' ? 'Available' : 'Out of service'}</small>
+    <div class="act">${u.status !== 'busy' ? `<button class="b sm" data-u="${u.id}" data-s="${u.status === 'available' ? 'out_of_service' : 'available'}">${u.status === 'available' ? 'Out of service' : 'Back in service'}</button>` : ''}
+    ${S.kind === 'owner' && u.status !== 'busy' ? `<button class="b sm" data-del="${u.id}">Remove</button>` : ''}</div></div>`).join('') || '<div class="empty">No units yet. Add the ambulances in your district below.</div>';
+}
+async function loadBoard() {
+  const [a, b] = await Promise.all([call('/api/ems/incidents?status=open'), call('/api/ems/units')]);
+  if (a.ok) INC = a.j.incidents; if (b.ok) UNITS = b.j.units; draw();
+}
+$('bDist').onchange = draw; $('refresh').onclick = () => loadBoard().catch(() => {});
+async function upd(ref, body, el) {
+  const m = el.querySelector('[data-m]'); m.className = 'msg'; m.textContent = 'Saving…';
+  try { const r = await call('/api/ems/incidents/' + ref, { method: 'PUT', body });
+    if (!r.ok) { m.className = 'msg err'; m.textContent = r.j.error || 'Could not save.'; return false; }
+    await loadBoard(); loadStats(); return true;
+  } catch (x) { if (x !== 401) { m.className = 'msg err'; m.textContent = 'Could not reach the reporting API.'; } return false; }
+}
+$('board').addEventListener('change', e => {
+  const c = e.target.closest('[data-ref]'); if (!c) return; const a = e.target.dataset.a, ref = c.dataset.ref;
+  if (a === 'unit') upd(ref, { unit_id: e.target.value ? +e.target.value : null }, c);
+  else if (a === 'pri') upd(ref, { priority: e.target.value }, c);
+  else if (a === 'dest') upd(ref, { destination: e.target.value }, c);
+  else if (a === 'out') upd(ref, { outcome: e.target.value }, c);
+});
+$('board').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-a]'), c = e.target.closest('[data-ref]'); if (!b || !c) return; const ref = c.dataset.ref, a = b.dataset.a;
+  if (a === 'next') upd(ref, { status: b.dataset.s }, c);
+  else if (a === 'close') { const o = c.querySelector('[data-a=out]').value; if (!o) { const m = c.querySelector('[data-m]'); m.className = 'msg err'; m.textContent = 'Choose the outcome first.'; c.querySelector('[data-a=out]').focus(); return; } upd(ref, { status: 'closed', outcome: o }, c); }
+  else if (a === 'cancel') { if (confirm('Cancel this call? The unit will be released.')) upd(ref, { status: 'cancelled', outcome: c.querySelector('[data-a=out]').value || 'duplicate' }, c); }
+  else if (a === 'more') details(ref);
+});
+async function details(ref) {
+  const r = await call('/api/ems/incidents/' + ref); if (!r.ok) return;
+  const x = r.j.incident; $('dT').textContent = `${ref} · ${CAT[x.category] || x.category} · ${x.district}`;
+  $('dB').innerHTML = `<p><span class="pill ${x.priority}">${x.priority}</span> <span class="pill st">${esc(x.status.replace('_', ' '))}</span> ${r.j.unit ? '· Unit <b>' + esc(r.j.unit.call_sign) + '</b>' : ''} ${x.destination ? '· to <b>' + esc(x.destination) + '</b>' : ''}</p>
+    <table class="t">${STEPS.map(([k, l]) => x.times[k] ? `<tr><td>${l}</td><td>${hhmm(x.times[k])}</td><td class="n">${k === 'new' ? '' : '+' + mm(mins(x.created_at, x.times[k]))}</td></tr>` : '').join('')}</table>
+    <h3 style="font-size:16px;margin:14px 0 8px">Timeline</h3><ol class="tl">${r.j.log.map(l => `<li>${esc(l.action)}: ${esc(l.detail)}<small>${hhmm(l.at)} · ${esc(l.actor)}</small></li>`).join('')}</ol>
+    <form id="noteF" style="display:flex;gap:6px;margin-top:12px"><input id="noteI" maxlength="200" placeholder="Add a note to the timeline"><button class="b sm dark">Add</button></form>`;
+  $('noteF').onsubmit = async ev => { ev.preventDefault(); const v = $('noteI').value.trim(); if (!v) return; await call('/api/ems/incidents/' + ref, { method: 'PUT', body: { note: v } }); details(ref); };
+  if (!$('dlg').open) $('dlg').showModal();
+}
+
+/* ---------- units ---------- */
+$('units').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.u) { const r = await call('/api/ems/units/' + b.dataset.u, { method: 'PUT', body: { status: b.dataset.s } }); if (!r.ok) alert(r.j.error || 'Could not update'); }
+  if (b.dataset.del && confirm('Remove this unit from the board?')) { const r = await call('/api/ems/units/' + b.dataset.del, { method: 'DELETE' }); if (!r.ok) alert(r.j.error || 'Could not remove'); }
+  loadBoard();
+});
+$('fUnit').onsubmit = async e => {
+  e.preventDefault(); const m = $('uMsg'); m.className = 'msg';
+  const r = await call('/api/ems/units', { method: 'POST', body: { call_sign: $('uCall').value, district: $('uDist').value, type: $('uType').value, base: $('uBase').value, crew: $('uCrew').value, phone: $('uPhone').value } });
+  if (!r.ok) { m.className = 'msg err'; m.textContent = r.j.error || 'Could not add.'; return; }
+  e.target.reset(); if (S.user.district) $('uDist').value = S.user.district; m.className = 'msg ok'; m.textContent = 'Unit added.'; loadBoard();
+};
+
+/* ---------- statistics ---------- */
+async function loadStats() {
+  const r = await call('/api/ems/stats?days=' + $('sDays').value); if (!r.ok) return; const s = r.j;
+  const hd = '<tr><th>{0}</th><th class="n">Calls</th><th class="n">Reached</th><th class="n">Call to unit assigned (median)</th><th class="n">Call to scene (median)</th><th class="n">Call to scene (90th pct.)</th><th class="n">Scene to facility (median)</th><th class="n">Call to facility (median)</th></tr>';
+  const row = (l, m) => `<tr><td>${l}</td><td class="n">${m.n}</td><td class="n">${m.reached}</td><td class="n">${mm(m.assign_med)}</td><td class="n">${mm(m.scene_med)}</td><td class="n">${mm(m.scene_p90)}</td><td class="n">${mm(m.scene_to_facility_med)}</td><td class="n">${mm(m.call_to_facility_med)}</td></tr>`;
+  $('sPri').innerHTML = hd.replace('{0}', 'Priority') + PR.map(p => row(`<span class="pill ${p}">${p}</span>`, s.by_priority[p])).join('') + row('<b>All</b>', s.overall);
+  const D = Object.entries(s.by_district);
+  $('sDist').innerHTML = D.length ? hd.replace('{0}', 'District') + D.sort((a, b) => b[1].n - a[1].n).map(([d, m]) => row(esc(d), m)).join('') : '';
+  const C = Object.entries(s.by_category).sort((a, b) => b[1] - a[1]), O = Object.entries(s.by_outcome).filter(([k]) => k).sort((a, b) => b[1] - a[1]);
+  $('sCat').innerHTML = C.length ? `<tr><th>Type of emergency</th><th class="n">Calls</th><th>Outcome</th><th class="n">Calls</th></tr>` +
+    Array.from({ length: Math.max(C.length, O.length) }, (_, i) => `<tr><td>${C[i] ? esc(CAT[C[i][0]] || C[i][0]) : ''}</td><td class="n">${C[i] ? C[i][1] : ''}</td><td>${O[i] ? esc(OUT[O[i][0]] || O[i][0]) : ''}</td><td class="n">${O[i] ? O[i][1] : ''}</td></tr>`).join('') : '<tr><td>No calls in this period yet.</td></tr>';
+  if ($('sDays').value === '30' && $('kScene')) $('kScene').textContent = mm(s.overall.scene_med);
+}
+$('sDays').onchange = () => loadStats().catch(() => {});
+$('loadClosed').onclick = async () => {
+  const r = await call('/api/ems/incidents?status=closed&days=30'); if (!r.ok) return; CLOSED = r.j.incidents;
+  $('closed').innerHTML = `<tr><th>Ref</th><th>Call</th><th>Priority</th><th>Type</th><th>District</th><th>Outcome</th><th>Destination</th><th class="n">Call to scene</th><th class="n">Call to facility</th></tr>` +
+    CLOSED.map(x => `<tr><td class="ref"><a href="#" data-d="${x.ref}">${x.ref}</a></td><td>${hhmm(x.created_at)}</td><td><span class="pill ${x.priority}">${x.priority}</span></td><td>${esc(CAT[x.category] || x.category)}</td><td>${esc(x.district)}</td>
+      <td>${esc(x.status === 'cancelled' ? 'Cancelled' : OUT[x.outcome] || '–')}</td><td>${esc(x.destination || '–')}</td><td class="n">${mm(mins(x.times.new, x.times.on_scene) ?? null)}</td><td class="n">${x.times.at_facility ? mm(mins(x.times.new, x.times.at_facility)) : '–'}</td></tr>`).join('');
+  $('csv').hidden = !CLOSED.length;
+};
+$('closed').onclick = e => { const a = e.target.closest('[data-d]'); if (a) { e.preventDefault(); details(a.dataset.d); } };
+$('csv').onclick = () => {
+  const cols = ['ref', 'created_at', 'district', 'priority', 'category', 'status', 'outcome', 'destination', 'patients', 'age_group', 'sex', 'flags', 'call_to_assigned_min', 'call_to_scene_min', 'call_to_facility_min'];
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, r2 = v => v == null ? '' : Math.round(v * 10) / 10;
+  const lines = [cols.join(','), ...CLOSED.map(x => [x.ref, x.created_at, x.district, x.priority, x.category, x.status, x.outcome, x.destination, x.patients, x.age_group, x.sex, x.flags.join(' '),
+    r2(x.times.assigned ? mins(x.times.new, x.times.assigned) : null), r2(x.times.on_scene ? mins(x.times.new, x.times.on_scene) : null), r2(x.times.at_facility ? mins(x.times.new, x.times.at_facility) : null)].map(q).join(','))];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' })); a.download = `ambulance-incidents-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+};
+
+/* ---------- start ---------- */
+let idleT = 0; const poke = () => { clearTimeout(idleT); if (S) idleT = setTimeout(() => { if (S && S.kind === 'staff') fetch(API + '/api/staff/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + S.token } }).catch(() => {}); gate('Signed out after 30 minutes without activity.'); }, IDLE); };
+['click', 'keydown', 'scroll', 'touchstart'].forEach(ev => addEventListener(ev, poke, { passive: true }));
+$('out').onclick = () => { if (S && S.kind === 'staff') fetch(API + '/api/staff/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + S.token } }).catch(() => {}); gate('You are signed out.'); };
+setInterval(() => document.querySelectorAll('.el[data-t]').forEach(e => { e.textContent = mm(mins(e.dataset.t)); }), 15000);
+if (S && S.token && !S.mustChange && API) {
+  $('gate').hidden = true; $('app').hidden = false; $('who').hidden = false;
+  $('wName').textContent = S.user.name; $('wScope').textContent = S.kind === 'owner' ? '· System Admin · all districts' : '· ' + (S.user.district || 'all districts');
+  if (S.user.district) for (const id of ['nDist', 'uDist', 'bDist']) { $(id).value = S.user.district; $(id).disabled = true; }
+  suggest(); poke();
+  RADAR.facilities('../').then(d => { if (d) HOSP = d.list.filter(f => f.type === 'Hospital' || f.type === 'CHC'); draw(); });
+  loadBoard().then(loadStats).catch(() => {});
+  setInterval(() => { if (S && !document.hidden && !document.querySelector('.inc :focus')) loadBoard().catch(() => {}); }, 30000);
+} else if (!API) $('gate').querySelector('p').textContent = 'The reporting API is not connected on this site, so the board cannot load.';
+}
+</script>
+<script>{const here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
+if(/\/reports\//.test(p))k='reports';else if(/\/partners\//.test(p))k='partners';else if(/\/staff\//.test(p))k='staff';else if(/\/report-case\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(/\/facilities\//.test(p))k='facilities';else if(/\/professionals\//.test(p))k='pros';else if(/\/toolkit\//.test(p))k='kit';else if(/\/emergency\//.test(p))k='emergency';else if(/\/dispatch\//.test(p))k='ems';else if(p.includes('/ebola-2014')){k='disease';dis='ebola-replay'}
+else if(p.includes('/simulated')){k='disease';dis=h||document.body.dataset.disease||null}else if(h==='how')k='how';
+document.querySelectorAll('.sitenav a.m').forEach(a=>a.dataset.nav===k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+document.querySelectorAll('.sitenav .dd a[data-dis]').forEach(a=>a.dataset.dis===dis?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+const dm=document.querySelector('.sitenav details.dis-menu');if(dm)dm.classList.toggle('on',k==='disease');
+const hm=document.querySelector('.sitenav details.hw-menu');if(hm)hm.classList.toggle('on',k==='hw'||k==='pros'||k==='kit'||k==='ems');
+document.querySelectorAll('.sitenav .dd a[data-nav2]').forEach(a=>a.dataset.nav2===k&&!(k==='pros'&&h==='join')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+here();addEventListener('hashchange',here);addEventListener('radar:disease',here);
+document.addEventListener('click',e=>{document.querySelectorAll('.sitenav details[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.dd a'))d.removeAttribute('open')})});
+const hwd=document.querySelector('.sitenav details.hw-menu');if(hwd)hwd.addEventListener('toggle',()=>{if(!hwd.open)return;const dd=hwd.querySelector('.dd'),nav=document.querySelector('.sitenav'),r=hwd.querySelector('summary').getBoundingClientRect();
+dd.style.left=Math.max(16,Math.min(r.left,innerWidth-dd.offsetWidth-16))-nav.getBoundingClientRect().left+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sitenav details[open]').forEach(d=>d.removeAttribute('open'))})}</script><script>{const T=[{"g": "Malaria", "d": ["malaria"], "i": "<path d=\"M14 70h68M20 70v10M76 70v10\" /><path d=\"M20 70V44q28-34 56 0v26\" class=\"a-net\" stroke-dasharray=\"4 5\"/><rect x=\"26\" y=\"58\" width=\"44\" height=\"12\" rx=\"4\"/><circle cx=\"38\" cy=\"54\" r=\"5\"/><g class=\"a-mos\"><path d=\"M84 30l-6 3M84 30l-5-4\" /><circle cx=\"86\" cy=\"30\" r=\"2.5\" fill=\"currentColor\"/><\/g>", "t": "Sleep Under a Treated Net Every Night", "b": "Mosquitoes that carry malaria bite at night. Everyone should sleep under an insecticide-treated net, above all children under 5 and pregnant women. Tuck it in and mend holes.", "a": "Fever? Get a malaria test at a health facility within 24 hours."}, {"g": "Malaria", "d": ["malaria"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Remove Standing Water Around the Home", "b": "Empty and cover buckets, tyres, pots and cans so mosquitoes cannot breed. Clear blocked drains and cut tall grass near houses.", "a": "Pregnant women: attend antenatal visits for malaria prevention medicine."}, {"g": "Cholera & Diarrhoea", "d": ["cholera", "diarrhoea"], "i": "<path d=\"M26 82V52q0-6 6-6t6 6v-12q0-6 6-6t6 6v-4q0-6 6-6t6 6v18q8-6 12 0L60 82z\"/><circle cx=\"24\" cy=\"30\" r=\"5\" class=\"a-bub b1\"/><circle cx=\"36\" cy=\"20\" r=\"3.5\" class=\"a-bub b2\"/><circle cx=\"70\" cy=\"22\" r=\"4.5\" class=\"a-bub b3\"/><circle cx=\"80\" cy=\"38\" r=\"3\" class=\"a-bub b1\"/>", "t": "Wash Hands With Soap and Water", "b": "Wash after using the toilet, after cleaning a child, before cooking and before eating. Ash can be used if there is no soap.", "a": "Use a latrine and keep it clean. Never defecate near water sources."}, {"g": "Cholera & Diarrhoea", "d": ["cholera", "diarrhoea"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Drink Safe Water", "b": "Boil drinking water or treat it with chlorine tablets. Store it in a clean, covered container and pour, do not dip. Eat food cooked well and served hot.", "a": "Many people with sudden watery diarrhoea nearby? Call 117."}, {"g": "Cholera & Diarrhoea", "d": ["cholera", "diarrhoea"], "i": "<path d=\"M28 34h40l-5 48H33z\"/><path d=\"M30 50h36\" /><path d=\"M58 14l-8 44\" class=\"a-stir\"/><circle cx=\"42\" cy=\"66\" r=\"2\" class=\"a-bub b2\"/><circle cx=\"52\" cy=\"72\" r=\"2\" class=\"a-bub b3\"/>", "t": "Start ORS at the First Sign of Diarrhoea", "b": "Oral rehydration solution replaces lost water and salts. Give small, frequent sips. Children should also get zinc for 10 to 14 days, and keep breastfeeding.", "a": "Go to a clinic now if the person is very weak, cannot drink, or has blood in the stool."}, {"g": "Lassa Fever", "d": ["lassa"], "i": "<rect x=\"28\" y=\"38\" width=\"40\" height=\"44\" rx=\"6\"/><path d=\"M34 52h28M34 62h28\" stroke-dasharray=\"3 4\"/><rect x=\"24\" y=\"26\" width=\"48\" height=\"10\" rx=\"3\" class=\"a-lid\"/><g class=\"a-rat\"><path d=\"M70 84q6-8 14-4 4 2 2 4z\"/><path d=\"M70 84q-8 0-10-4\"/><circle cx=\"82\" cy=\"80\" r=\"1\" fill=\"currentColor\"/><\/g>", "t": "Keep Rats Away From Food", "b": "Lassa fever spreads from rats. Store grain and food in sealed containers, keep the house clean, block holes, and do not dry food on the ground or eat rats.", "a": "Fever that does not improve with malaria treatment? Tell the health worker you may have had contact with rats."}, {"g": "Emerging Outbreaks", "d": ["emerging", "ebola"], "i": "<path d=\"M30 52V30q0-5 5-5t5 5v16-24q0-5 5-5t5 5v24-20q0-5 5-5t5 5v22-14q0-5 5-5t5 5v30q0 20-22 20-14 0-20-12l-8-14q-3-6 3-8 4-1 7 4z\"/><circle cx=\"48\" cy=\"48\" r=\"40\" class=\"a-halo\" stroke-dasharray=\"8 6\"/>", "t": "Do Not Touch the Bodies of the Dead", "b": "Some dangerous diseases, such as Ebola, spread through the blood and body fluids of sick or dead people. Do not wash or touch the body of someone who died suddenly of an unexplained illness.", "a": "Call 117 for a safe and dignified burial and to report sudden deaths."}, {"g": "Emerging Outbreaks", "d": ["emerging", "ebola"], "i": "<g class=\"a-ring\"><rect x=\"32\" y=\"14\" width=\"32\" height=\"64\" rx=\"7\"/><path d=\"M44 70h8\"/><text x=\"48\" y=\"48\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"currentColor\" stroke=\"none\">117<\/text><\/g><path d=\"M72 30q6 8 0 16M78 24q11 14 0 28\" class=\"a-wave\"/><path d=\"M24 30q-6 8 0 16M18 24q-11 14 0 28\" class=\"a-wave\"/>", "t": "Report Unusual Illness Early: Call 117", "b": "Fever with bleeding, several people sick at once, or unexplained deaths in a family or village should be reported straight away. Early reports stop outbreaks.", "a": "Medical emergency: call 112. You can also use Report a Concern on this site."}, {"g": "Measles", "d": ["measles"], "i": "<path d=\"M48 12l30 10v22c0 20-14 32-30 40-16-8-30-20-30-40V22z\"/><path d=\"M34 48l10 10 18-20\" class=\"a-check\"/>", "t": "Give Children Both Measles Vaccine Doses", "b": "Measles spreads very easily and can kill. Two doses of measles vaccine protect children for life. Check the child's vaccination card and catch up on missed doses.", "a": "Fever with rash, cough and red eyes? Keep the child home and visit a health facility."}, {"g": "Pneumonia", "d": ["pneumonia"], "i": "<g class=\"a-breathe\"><path d=\"M48 16v26M48 42q-6 4-10 0M48 42q6 4 10 0\"/><path d=\"M38 34q-14 2-18 24-2 16 8 18 10 2 12-8z\"/><path d=\"M58 34q14 2 18 24 2 16-8 18-10 2-12-8z\"/><\/g>", "t": "Know the Danger Signs of Pneumonia", "b": "Fast or difficult breathing, or the chest pulling in when breathing, are danger signs in a child. Keep babies away from cooking smoke, breastfeed, and keep vaccinations up to date.", "a": "A child with fast or difficult breathing needs a health facility today."}, {"g": "Tuberculosis", "d": ["tuberculosis"], "i": "<g class=\"a-breathe\"><path d=\"M48 16v26M48 42q-6 4-10 0M48 42q6 4 10 0\"/><path d=\"M38 34q-14 2-18 24-2 16 8 18 10 2 12-8z\"/><path d=\"M58 34q14 2 18 24 2 16-8 18-10 2-12-8z\"/><\/g>", "t": "A Cough for Two Weeks Needs a TB Test", "b": "Coughing for two weeks or more, night sweats, fever or weight loss can be TB. TB can be cured, and testing and treatment are free in Sierra Leone.", "a": "On treatment? Take every dose to the end, even when you feel better."}, {"g": "Mpox", "d": ["mpox"], "i": "<path d=\"M30 52V30q0-5 5-5t5 5v16-24q0-5 5-5t5 5v24-20q0-5 5-5t5 5v22-14q0-5 5-5t5 5v30q0 20-22 20-14 0-20-12l-8-14q-3-6 3-8 4-1 7 4z\"/><circle cx=\"48\" cy=\"48\" r=\"40\" class=\"a-halo\" stroke-dasharray=\"8 6\"/>", "t": "Avoid Close Contact With a Rash", "b": "Mpox spreads through close skin-to-skin contact, including sexual contact, and through shared bedding, towels and clothes. Cover sores and wash hands often.", "a": "New rash or sores with fever? Get tested and avoid close contact until checked."}, {"g": "Meningitis", "d": ["meningitis"], "i": "<path d=\"M42 18a6 6 0 0 1 12 0v40a12 12 0 1 1-12 0z\"/><path d=\"M48 66V40\" class=\"a-mercury\" stroke-width=\"5\"/><path d=\"M62 26h8M62 36h6M62 46h8\"/>", "t": "Sudden Fever With a Stiff Neck Is an Emergency", "b": "Meningitis can kill within a day. Warning signs are sudden high fever, stiff neck, severe headache, confusion, or a rash that does not fade when pressed.", "a": "Go to a hospital immediately. Take part in meningitis vaccination campaigns."}, {"g": "Typhoid Fever", "d": ["typhoid"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Typhoid Spreads Through Dirty Water and Food", "b": "Drink boiled or treated water, wash fruit and vegetables with safe water, eat food cooked well and served hot, and wash hands with soap after the toilet and before eating.", "a": "Fever for 3 days or more with stomach pain or headache? Get checked at a clinic and finish all the medicine."}, {"g": "Malnutrition", "d": ["malnutrition"], "i": "<path d=\"M14 48h68q-4 30-34 30T14 48z\"/><path d=\"M30 86h36\"/><path d=\"M36 38q-5-7 0-14M48 38q-5-8 0-18M60 38q-5-7 0-14\" class=\"a-wave\"/>", "t": "Feed Young Children Well and Check Their Arm", "b": "Breastfeed only for the first 6 months. Then add soft family foods such as beans, fish, eggs, groundnut paste and green leaves several times a day, and keep breastfeeding to 2 years.", "a": "Thin arm, swollen feet, or a child who will not eat? Go to the clinic: treatment with special food is free."}, {"g": "Diabetes", "d": ["diabetes"], "i": "<path d=\"M48 82S14 62 14 38a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 24-34 44-34 44z\"/><path d=\"M22 50h14l5-11 7 22 6-15 4 4h16\" class=\"a-check\"/>", "t": "Know Your Blood Sugar", "b": "Diabetes often has no signs at first. Great thirst, passing urine often, tiredness, sores that heal slowly or weight loss can be signs. Eat less sugar and sweet drinks, more vegetables, and stay active.", "a": "On diabetes medicine? Take it every day, never run out, and check your feet daily."}, {"g": "Hypertension", "d": ["hypertension"], "i": "<path d=\"M48 82S14 62 14 38a17 17 0 0 1 34-6 17 17 0 0 1 34 6c0 24-34 44-34 44z\"/><path d=\"M22 50h14l5-11 7 22 6-15 4 4h16\" class=\"a-check\"/>", "t": "Check Your Blood Pressure", "b": "High blood pressure usually has no signs but can cause stroke and heart and kidney disease. Use less salt and stock cubes, avoid tobacco, limit alcohol and stay active. Adults should have it checked at every clinic visit.", "a": "Sudden weak face, arm or leg, or trouble speaking? Call 112 now: it may be a stroke."}, {"g": "Yellow Fever", "d": ["yellowfever"], "i": "<path d=\"M48 12l30 10v22c0 20-14 32-30 40-16-8-30-20-30-40V22z\"/><path d=\"M34 48l10 10 18-20\" class=\"a-check\"/>", "t": "One Yellow Fever Vaccine Protects for Life", "b": "Yellow fever is spread by mosquitoes. One dose of vaccine, given to babies at 9 months, protects for life. Check your vaccination card, sleep under a net and cover water containers.", "a": "Fever with yellow eyes or skin? Go to a health facility now."}, {"g": "HIV/AIDS", "d": ["hiv"], "i": "<path d=\"M48 14c-9 0-14 7-14 15 0 10 7 18 14 26 7-8 14-16 14-26 0-8-5-15-14-15z\" class=\"a-check\"/><path d=\"M42 50L24 82M54 50l18 32\"/>", "t": "Know Your HIV Status", "b": "HIV testing is free and private at government health facilities. Treatment is free and lets people live long, healthy lives and protects their partners and babies. Use condoms and never share needles.", "a": "Pregnant? Test at your antenatal visit: treatment stops HIV passing to your baby."}, {"g": "Hepatitis B", "d": ["hepb"], "i": "<path d=\"M48 12l30 10v22c0 20-14 32-30 40-16-8-30-20-30-40V22z\"/><path d=\"M34 48l10 10 18-20\" class=\"a-check\"/>", "t": "Protect Babies From Hepatitis B", "b": "Hepatitis B is common in Sierra Leone and often passes from mother to baby. Pregnant women should be tested, and babies need all their hepatitis B vaccine doses from 6 weeks. Adults can be tested and vaccinated too.", "a": "Tested positive? See a health worker: some people need daily medicine to protect the liver."}, {"g": "Hepatitis C", "d": ["hepc"], "i": "<path d=\"M30 52V30q0-5 5-5t5 5v16-24q0-5 5-5t5 5v24-20q0-5 5-5t5 5v22-14q0-5 5-5t5 5v30q0 20-22 20-14 0-20-12l-8-14q-3-6 3-8 4-1 7 4z\"/><circle cx=\"48\" cy=\"48\" r=\"40\" class=\"a-halo\" stroke-dasharray=\"8 6\"/>", "t": "Hepatitis C Can Be Cured", "b": "Hepatitis C spreads through blood: shared needles, razors and unsterile tools. It often has no signs for years. A test finds it, and 12 weeks of tablets can cure it.", "a": "Never share needles, razors or toothbrushes. Ask for a test if you were ever exposed to blood."}, {"g": "Hepatitis A and E", "d": ["hepae"], "i": "<path d=\"M48 12c10 14 18 24 18 34a18 18 0 0 1-36 0c0-10 8-20 18-34z\" class=\"a-drop\"/><path d=\"M22 72h52l-6 14H28z\"/><ellipse cx=\"48\" cy=\"72\" rx=\"20\" ry=\"3\" class=\"a-ripple\"/>", "t": "Yellow Eyes or Skin Needs a Health Worker", "b": "Hepatitis A and E spread through dirty water and food, like cholera. Drink boiled or treated water, wash hands with soap and use a latrine. Several people with yellow eyes in one area should be reported.", "a": "Pregnant woman with yellow eyes or skin? Go to a hospital today: hepatitis E can be severe."}],dlg=document.getElementById('tipsdlg'),fab=document.getElementById('tipfab');
+if(dlg&&fab){const stage=dlg.querySelector('.tpstage'),chips=dlg.querySelector('.tpchips'),bar=dlg.querySelector('.bar i'),
+num=dlg.querySelector('.n'),wa=dlg.querySelector('.wa'),play=dlg.querySelector('[data-k=play]'),
+calm=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=9000;
+const groups=['All',...new Set(T.map(t=>t.g))];let g='All',list=T,i=0,auto=!calm,timer=null;
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+chips.innerHTML=groups.map(x=>`<button type="button" aria-pressed="false">${esc(x)}</button>`).join('');
+const setGroup=x=>{g=groups.includes(x)?x:'All';list=g==='All'?T:T.filter(t=>t.g===g);i=0;
+ chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===g))};
+const show=(dir)=>{const t=list[i];stage.innerHTML=`<div class="tpcard${dir<0?' back':''}"><div class="tpart" aria-hidden="true"><svg viewBox="0 0 96 96">${t.i}</svg></div>
+<div><span class="tag">${esc(t.g)}</span><h3>${esc(t.t)}</h3><p>${esc(t.b)}</p><div class="act">${esc(t.a)}</div></div></div>`;
+ num.textContent=`${i+1} / ${list.length}`;
+ wa.href='https://wa.me/?text='+encodeURIComponent(`${t.t}. ${t.b} ${t.a} (Salone Health Watch Radar) ${location.origin+location.pathname}`);
+ bar.classList.remove('run');void bar.offsetWidth;clearTimeout(timer);
+ if(auto){bar.style.animationDuration=DUR+'ms';bar.classList.add('run');timer=setTimeout(()=>go(1),DUR)}};
+const go=d=>{i=(i+d+list.length)%list.length;show(d)};
+const setAuto=v=>{auto=v;play.textContent=v?'❚❚':'▶';play.setAttribute('aria-label',v?'Pause slideshow':'Play slideshow');show(0)};
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b){setGroup(b.textContent);show(1);b.scrollIntoView({block:'nearest',inline:'nearest'})}});
+dlg.querySelector('[data-k=prev]').onclick=()=>go(-1);dlg.querySelector('[data-k=next]').onclick=()=>go(1);
+play.onclick=()=>setAuto(!auto);dlg.querySelector('.close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>clearTimeout(timer));
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1)});
+const pageDisease=()=>{const p=location.pathname;if(p.includes('/ebola-2014'))return'ebola';
+ if(p.includes('/simulated'))return location.hash.slice(1)||document.body.dataset.disease||'';return''};
+const open=(startGroup)=>{const d=pageDisease(),m=T.find(t=>t.d.includes(d));setGroup(startGroup||(m?m.g:'All'));
+ if(!startGroup&&!m)i=Math.floor(Math.random()*list.length);
+ if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');show(1);hideTeaser(true)};
+fab.addEventListener('click',()=>open());
+const tz=document.getElementById('tipteaser');let tzTip=null;
+const hideTeaser=(forever)=>{tz.classList.remove('show');if(forever)try{sessionStorage.setItem('radar.tipseen','1')}catch(e){}};
+tz.querySelector('.x').onclick=e=>{e.stopPropagation();hideTeaser(true)};
+tz.addEventListener('click',()=>{if(tzTip){open(tzTip.g);i=list.indexOf(tzTip);show(1)}});
+let seen=false;try{seen=sessionStorage.getItem('radar.tipseen')==='1'}catch(e){}
+if(!seen&&!/\/staff\//.test(location.pathname)){setTimeout(()=>{if(dlg.open)return;const d=pageDisease();
+ const pool=T.filter(t=>t.d.includes(d));tzTip=(pool.length?pool:T)[Math.floor(Math.random()*(pool.length||T.length))];
+ tz.querySelector('span').textContent=tzTip.t+'. Tap for more.';tz.classList.add('show');
+ setTimeout(()=>hideTeaser(true),9000)},4000)}}}</script>
+</body>
+</html>
