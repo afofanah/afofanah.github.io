@@ -323,6 +323,9 @@ label.f{margin-top:14px}
   <div id="alertAsk"></div>
   <div id="vaxNext"></div>
   <div id="dlist"></div>
+  <div class="card" id="useAsk" hidden style="border:1.5px solid #2b5a9b;margin:10px 0"><h2 style="font-size:16px;margin:0 0 4px">Help the Radar team see where the app is used</h2>
+   <p class="fine" style="margin:0 0 10px">When you open the app, it can send your location (not your name or phone number) to the Salone Health Watch Radar team. This helps us plan support for your area. You can change this any time in Help.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="mini dark" type="button" data-share="yes">Yes, share my location</button><button class="mini" type="button" data-share="no">No, thank you</button></div></div>
   <button class="sosbar" type="button" data-go="sos"><i>112</i><span><b>Medical emergency? Call 112</b><small>Free ambulance (NEMS) · share your location · first aid</small></span></button>
   <div class="qa"><button class="r" type="button" data-go="report">Report a concern<small>Takes about 1 minute</small></button><a class="n" href="tel:117">Call 117<small>Free public health hotline</small></a></div>
   <p class="fine" id="todayNote"></p>
@@ -407,6 +410,7 @@ label.f{margin-top:14px}
   <div class="callrow d" style="margin:6px 0 14px"><a href="tel:117">117<small>Public health hotline</small></a><a href="tel:112">112<small>Emergency services</small></a></div>
   <div class="card" style="padding:4px 16px">
    <button class="lk" type="button" data-go="sos"><span>Emergency and first aid<small>Call 112, share your location, first aid while you wait</small></span></button>
+   <button class="lk" type="button" id="useToggle"><span>Share my location with the Radar team<small id="useState">Off</small></span></button>
    <button class="lk" type="button" id="clinicBtn"><span>Find a health facility near me<small>Nearest hospitals, CHCs, CHPs and MCHPs, works offline</small></span></button>
    <button class="lk" type="button" id="distBtn2"><span>Change my district<small id="distNow"></small></span></button>
    <label class="lk nochev" style="cursor:default"><span>Alert me when risk rises<small id="alertState">Notifications on this phone</small></span><span class="sw" style="flex:none"><input type="checkbox" id="alertSw"><i></i></span></label>
@@ -418,7 +422,7 @@ label.f{margin-top:14px}
   <div class="card"><h2>About Salone Health Watch Radar</h2>
    <p class="fine" style="font-size:14px">Risk levels come from <b>Aajay-Net</b>, an AI model by Dr. Abdul Joseph Fofanah (Dr Aajay) that forecasts cases in every district 2 weeks ahead. Forecasts currently use simulated data while real surveillance data is being arranged, so treat them as a demonstration.</p>
    <p class="fine" style="font-size:14px">Salone Health Watch Radar is a research prototype, not an official Ministry of Health service. In an emergency, always call 117 or 112.</p>
-   <p class="fine" style="font-size:14px"><b>Privacy.</b> Your settings stay on this phone. When you tap Call 112 or 117, your location (and your phone number if you are logged in) is sent to the emergency board so responders can find you; you can turn this off on the Emergency screen. Reports you send go to authorised surveillance staff, and the system administrator is told when a report or a new account arrives. Once a day the app sends an anonymous signal (a random app number, your district, device type and language, never your name, phone or location) so the team can count users. Location is attached to reports only if you allow it.</p>
+   <p class="fine" style="font-size:14px"><b>Privacy.</b> Your settings stay on this phone. When you tap Call 112 or 117, your location (and your phone number if you are logged in) is sent to the emergency board so responders can find you; you can turn this off on the Emergency screen. Reports you send go to authorised surveillance staff, and the system administrator is told when a report or a new account arrives. When you open the app (at most every 6 hours) it sends a signal with a random app number, your district, device type and language, so the team knows the app is being used. If you said yes to sharing your location, it also sends your GPS position and the nearest health centre; you can turn this off in Help. It never sends your name or phone number. The approximate area of your internet connection is also visible to the team. Location is attached to reports only if you allow it.</p>
    <p class="fine">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay). All rights reserved. <span id="ver"></span></p></div>
  </section>
 <p class="credit"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><br>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · All rights reserved</p>
@@ -1267,25 +1271,45 @@ RADAR.gpsAttach($('rf'));
 findMe();                     // exact position on opening (the phone asks permission the first time)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { if (store.get('alerts', false)) r.active?.postMessage('check-risk'); }).catch(() => {});
 /* anonymous daily usage signal: lets the team count users; no name, phone or location */
-function hello() {
+/* Usage signal: sent when the app is opened, at most every 6 hours per phone. Location (GPS, nearest health centre, district) only
+   if the person said yes on the Today screen; otherwise just the district they chose. Never their name or phone number. */
+const HELLO_GAP = 6 * 36e5;
+const shareUse = () => store.get('shareUse', '');
+function paintUse() {
+  const v = shareUse(), ask = $('useAsk'), loc = $('loc'); if (loc && ask.previousElementSibling !== loc) loc.after(ask); ask.hidden = v !== '' || !RADAR.api;
+  if ($('useState')) $('useState').textContent = v === 'yes' ? 'On: your location is sent when you open the app' : 'Off: only your district is sent';
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-share]'); if (!b) return; store.set('shareUse', b.dataset.share); paintUse();
+  if (b.dataset.share === 'yes') { toast('Thank you. Your location will be shared when you open the app.'); if (!RADAR.geo.pos) findMe(true).then(() => hello(true)); else hello(true); } });
+$('useToggle').onclick = () => { const on = shareUse() !== 'yes'; store.set('shareUse', on ? 'yes' : 'no'); paintUse(); toast(on ? 'Location sharing is on.' : 'Location sharing is off.'); if (on) { if (!RADAR.geo.pos) findMe(true).then(() => hello(true)); else hello(true); } };
+async function hello(upgrade = false) {
   try {
     if (!RADAR.api || navigator.onLine === false) return;
-    const day = new Date().toISOString().slice(0, 10); if (store.get('helloDay', '') === day) return;
+    const share = shareUse() === 'yes', g = share ? RADAR.geo.pos : null, last = store.get('helloAt', 0);
+    if (!upgrade && Date.now() - last < HELLO_GAP) return;
+    if (upgrade && (!g || store.get('helloGps', false) && Date.now() - last < HELLO_GAP)) return;
     let id = store.get('appId', ''); if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 14)); store.set('appId', id); }
     const ua = navigator.userAgent, platform = /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone/iPad' : /Windows/i.test(ua) ? 'Windows computer' : /Mac/i.test(ua) ? 'Mac computer' : /Linux/i.test(ua) ? 'Linux computer' : 'other';
     const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    fetch(RADAR.api + '/api/app/hello', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, district: D && dist != null ? D.districts[dist].name : '', platform, lang: store.get('lang', 'en'), installed }) })
-      .then(r => { if (r.ok) store.set('helloDay', day); }).catch(() => {});
+    const body = { id, district: D && dist != null ? D.districts[dist].name : '', platform, lang: store.get('lang', 'en'), installed, share, upgrade };
+    if (g) {
+      const F = await RADAR.facilities('../').catch(() => null), n = F ? RADAR.nearest(F.list, g.lat, g.lon, 1)[0] : null;
+      Object.assign(body, { lat: +g.lat.toFixed(5), lon: +g.lon.toFixed(5), acc: g.acc,
+        near: n ? (n.km < 1 ? 'at ' : `about ${RADAR.kmTxt(n.km)} from `) + n.f.name : '', place: n && n.km < 60 ? n.f.district : '' });
+    }
+    const r = await fetch(RADAR.api + '/api/app/hello', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.ok) { store.set('helloAt', Date.now()); store.set('helloGps', !!g); }
   } catch (e) {}
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && D) hello(); });
 fetch('data.json').then(r => r.json()).then(async d => {
   D = d; $('ver').textContent = 'Forecast data ' + d.generated + '.';
   if (dist == null && RADAR.geo.state === 'pending') { $('asof').textContent = 'Finding your location…'; await Promise.race([RADAR.geo.wait, new Promise(r => setTimeout(r, 8000))]); }
   setLang(lang); renderToday(); paintLoc(); chk(); rep(); setTipGroup('All'); myReps(); vaxNotify();
   renderAccount(); if (!auth() && !sess.get('authSkip', false)) showAuth(store.get('lastPhone', '') ? 'log' : 'reg'); else checkSession();
   go((location.hash.slice(1) || 'today'), false);
-  syncPrefs(); RADAR.retry().then(myReps); hello();
+  syncPrefs(); RADAR.retry().then(myReps); paintUse(); hello();
+  if (RADAR.geo.state === 'pending') RADAR.geo.wait.then(() => hello(true));
 }).catch(() => { $('asof').textContent = 'Could not load the forecast. Connect to the internet once to download it.'; chk(); rep(); setTipGroup('All'); });
 }
 </script>
