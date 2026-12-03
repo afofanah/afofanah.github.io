@@ -246,6 +246,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .modelbar{margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.5;max-width:90ch}.modelbar b{color:var(--ink)}
 .livebar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.45}
 .livebar[hidden]{display:none}
+.clipb{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1.5px solid #b8231f;color:#b8231f;border-radius:10px;font-weight:700;font-size:14px;text-decoration:none}.clipb:hover{background:#b8231f;color:#fff}.clipb[hidden]{display:none}
 .livebar .dot{display:inline-flex;align-items:center;gap:7px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12.5px;padding:2px 10px 2px 8px;border-radius:999px}
 .livebar .dot i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:lv 1.6s infinite}
 .livebar .on{background:#e5f4e4;color:#1e7d45}.livebar .stale{background:#f9eeda;color:#8a5a00}.livebar .stale i{animation:none}
@@ -307,7 +308,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
    <h2 id="maptitle">Risk by district</h2>
    <span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="seg" id="viewseg" hidden role="group" aria-label="Map level"><button type="button" data-v="d" aria-pressed="true" style="min-height:36px;font-size:14px">Districts</button><button type="button" data-v="c" aria-pressed="false" style="min-height:36px;font-size:14px">Chiefdoms</button></span>
-   <label class="small" id="linkslbl"><input type="checkbox" id="showlinks" checked style="width:auto;min-height:0;vertical-align:-2px"> Show main travel links</label></span>
+   <a class="clipb" id="clipb" hidden href="../nexus/" title="Make a video clip of this forecast, week by week">🎥 Video clip</a><label class="small" id="linkslbl"><input type="checkbox" id="showlinks" checked style="width:auto;min-height:0;vertical-align:-2px"> Show main travel links</label></span>
   </div>
   <div class="fig" id="map"><svg id="mapsvg" role="img" aria-label="Tile map of Sierra Leone districts coloured by forecast risk"></svg></div>
   <div class="legend" id="legend"></div>
@@ -684,6 +685,7 @@ function render(){
  $('maptitle').textContent=titleCase(`${NAMES[dis]} risk by ${S.view==='c'?'chiefdom':'district'}, ${S.h} week${S.h>1?'s':''} ahead`);
  renderOutlook();
  renderLook();
+ {const cb=$('clipb');if(cb){cb.hidden=!D.simulated;cb.href=`../nexus/#disease=${dis}&h=${S.h}${S.view==='c'?'&level=chiefdoms':''}&record=1`}}
  drawMap();
  const n=S.sel,d=D.districts[n];
  $('dname').textContent=`${d.district}: ${NAMES[dis]}`;
@@ -753,6 +755,7 @@ function cRow(f,c,o,k,h){ // chiefdom c at dashboard origin o, horizon index h -
 function drawChiefMap(svg,W,Hh){
  $('tilenote').hidden=true;$('linkslbl').hidden=true;
  const dis=D.diseases[S.k],f=CD[dis];
+ if(CM&&(CM.district_only||[]).includes(dis)){svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" fill="var(--muted)">To protect privacy, ${esc(NAMES[dis])} is shown by district only.</text>`;$('cpanel').hidden=true;return}
  if(!CM||f===undefined){svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" fill="var(--muted)">Loading chiefdoms…</text>`;cLoad(dis).then(render);return}
  if(!f){svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" fill="var(--muted)">Chiefdom data not available.</text>`;return}
  const h=S.h-1,o=S.o,k=S.k,rows=CM.names.map((_,c)=>cRow(f,c,o,k,h));

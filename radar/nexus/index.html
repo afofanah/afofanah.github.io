@@ -331,6 +331,25 @@ table.m tr.on th{color:var(--vi)}table.m td.on{outline:2px solid var(--vi);outli
 .note{font-size:13.5px;color:var(--muted);margin-top:12px;max-width:110ch}
 :fullscreen .nx,.nx:fullscreen{background:var(--bg);padding:12px}
 .nx:fullscreen .stage{height:calc(100vh - 120px)}
+.ib.rec{border-color:#b8231f;color:#b8231f}.ib.rec:hover{background:#b8231f;color:#fff}
+.recd{border:none;border-radius:16px;padding:0;width:min(560px,94vw);box-shadow:0 20px 60px #0006;color:var(--ink);background:var(--card,#fff)}
+.recd::backdrop{background:#0b1626aa}
+.recd form{padding:18px 20px}
+.recd .rh{display:flex;justify-content:space-between;align-items:center;gap:10px}.recd h2{margin:0;font-size:20px}
+.recd .x{all:unset;cursor:pointer;font-size:18px;padding:4px 8px;border-radius:8px}.recd .x:hover{background:var(--l0,#eee)}
+.recd .rp{font-size:14px;color:var(--muted);margin:6px 0 12px}
+.recd .rg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.recd label{font-size:13px;font-weight:700;display:flex;flex-direction:column;gap:4px}
+.recd select{min-height:40px;border:1px solid var(--line);border-radius:10px;padding:0 8px;font:inherit;font-weight:400;background:var(--card,#fff);color:var(--ink)}
+.recd .rq{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.recd .rq button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer;width:auto}
+.recd .rq button:hover{border-color:var(--ink)}
+.recd .rlen{font-size:13px;color:var(--muted);margin:10px 0 0}
+.recd .rbar{height:8px;border-radius:4px;background:var(--l0,#eee);overflow:hidden;margin-top:10px}.recd .rbar i{display:block;height:100%;width:0;background:#b8231f;transition:width .3s}
+.recd .rst{font-size:14px;margin:8px 0 0;min-height:1.2em}
+.recd video{width:100%;border-radius:10px;margin-top:10px;background:#000;max-height:46vh}
+.recd .ra{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.recd .ra .ib{width:auto;text-decoration:none;display:inline-flex;align-items:center}
+.recd .ib.go{background:#b8231f;border-color:#b8231f;color:#fff}
+.recd .rnote{font-size:12px;color:var(--muted);margin:12px 0 0}
+@media(max-width:520px){.recd .rg{grid-template-columns:1fr}}
 </style>
 <script src="../config.js"></script>
 </head>
@@ -346,6 +365,7 @@ table.m tr.on th{color:var(--vi)}table.m td.on{outline:2px solid var(--vi);outli
    <button class="ib" id="tour" type="button" title="Walk through the four steps">▶ Tour</button>
    <button class="ib" id="wall" type="button" title="Dark display for big screens">☾ Display</button>
    <button class="ib" id="fs" type="button" title="Full screen">⛶ Full screen</button>
+   <button class="ib rec" id="recb" type="button" title="Record the weeks as a video clip to download or share">🎥 Video clip</button>
   </div>
  </div>
  <div class="stage">
@@ -376,6 +396,30 @@ table.m tr.on th{color:var(--vi)}table.m td.on{outline:2px solid var(--vi);outli
   <div class="mxw"><table class="m" id="mx"></table></div>
  </section>
  <p class="note" id="note">Aajay-Net forecasts at district level: health centres sit inside their district and share its forecast. Travel links are the district travel graph the model passes signals along; learned links come from each of its three graph networks (one per disease group), read from the saved model. Simulated data for development; not for clinical or operational decisions.</p>
+<dialog class="recd" id="recd" aria-labelledby="rech">
+ <form method="dialog" id="recf">
+  <div class="rh"><h2 id="rech">🎥 Make a video clip</h2><button class="x" value="cancel" aria-label="Close">✕</button></div>
+  <p class="rp">Plays the forecast week by week and saves it as a video for briefings, slides or WhatsApp. It uses the disease, level (districts or chiefdoms) and weeks-ahead currently shown on the map.</p>
+  <div class="rg">
+   <label>From week<select id="rfrom"></select></label>
+   <label>To week<select id="rto"></select></label>
+   <label>Speed<select id="rspd"><option value="1300">Slow (1.3 s a week)</option><option value="800" selected>Normal (0.8 s a week)</option><option value="450">Fast (0.45 s a week)</option></select></label>
+   <label>Shape<select id="rsize"><option value="1280x720">Wide 1280×720 (slides, YouTube)</option><option value="1920x1080">Full HD 1920×1080 (big screens)</option><option value="1080x1080">Square 1080×1080 (WhatsApp, social)</option><option value="1080x1350">Portrait 1080×1350 (phones)</option></select></label>
+  </div>
+  <div class="rq"><button type="button" data-n="8">Last 8 weeks</button><button type="button" data-n="12">12 weeks</button><button type="button" data-n="26">26 weeks</button><button type="button" data-n="52">1 year</button></div>
+  <p class="rlen" id="rlen"></p>
+  <div class="rbar" id="rbar" hidden><i id="rbari"></i></div>
+  <p class="rst" id="rst" aria-live="polite"></p>
+  <video id="rvid" controls playsinline hidden></video>
+  <div class="ra">
+   <button type="button" class="ib go" id="rgo">● Record</button>
+   <button type="button" class="ib" id="rstop" hidden>■ Stop</button>
+   <a class="ib go" id="rdl" hidden download>⬇ Download</a>
+   <button type="button" class="ib" id="rshare" hidden>Share…</button>
+  </div>
+  <p class="rnote">Keep this tab open while it records. Clips show only what is public on this page and carry the "Simulated data" and "not an official MoHS service" notices.</p>
+ </form>
+</dialog>
 </main>
 <footer class="copy powered"><span class="pw1">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></span><span>© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay) · Salone Health Watch Radar · All rights reserved</span></footer>
 <script>/* Shared form logic: offline-first storage, optional API submission, export and sharing.
@@ -570,7 +614,8 @@ const LAYERS = [['fac', 'Health centres', 'All 1,527 hospitals, CHCs, CHPs, MCHP
 /* ---------- geometry ---------- */
 const cv = $('cv'), cx = cv.getContext('2d'), wrap = $('cwrap');
 let W = 0, Hh = 0, dpr = 1, view = { s: 1, x: 0, y: 0 }, base = null;
-function size() { const r = wrap.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; Hh = r.height; cv.width = W * dpr; cv.height = Hh * dpr; fit(); draw(); }
+let dprMin = 1;
+function size() { const r = wrap.getBoundingClientRect(); dpr = Math.min(4, Math.max(Math.min(2, devicePixelRatio || 1), dprMin)); W = r.width; Hh = r.height; cv.width = W * dpr; cv.height = Hh * dpr; fit(); draw(); }
 function fit() {
   if (!F) return; const pts = F.list.concat(D.lat.map((a, i) => ({ lat: a, lon: D.lon[i] })));
   const la = pts.map(p => p.lat), lo = pts.map(p => p.lon), c = Math.cos(8.5 * Math.PI / 180);
@@ -788,8 +833,10 @@ const cRow = (c, h) => { const f = CD[dis().key], o = f.origins.indexOf(D.weeks[
 const cNow = c => { const f = CD[dis().key], s = f.obs[c], i = Math.round((new Date(D.weeks[wi]) - new Date(f.obs_from)) / 6048e5); const v = s.slice(Math.max(0, i - 3), i + 1).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
 const cHist = c => { const f = CD[dis().key], i = Math.round((new Date(D.weeks[wi]) - new Date(f.obs_from)) / 6048e5); return f.obs[c].slice(Math.max(0, i - 11), i + 1); };
 let cdi = [], cFac = [], cXY = [];
+const dOnly = () => !!(CM && (CM.district_only || []).includes(dis().key));
 function loadC() {
   const d = dis().key;
+  if (dOnly()) { setMode('d'); $('cap').innerHTML = `<b>${esc(dis().label)}: districts only</b>To protect privacy, ${esc(dis().label)} is never shown below district level.`; return Promise.resolve(null); }
   const meta = CM ? Promise.resolve(CM) : fetch('chiefdoms.json').then(r => r.json()).then(m => { CM = m; cdi = m.district.map(x => D.names.indexOf(x));
     cFac = F.list.map(f => f.chiefdom == null ? -1 : f.chiefdom); return m; });
   return meta.then(() => CD[d] ? CD[d] : fetch('c/' + d + '.json').then(r => r.json()).then(x => (CD[d] = x)))
@@ -798,6 +845,7 @@ function loadC() {
 function setMode(m) {
   mode = m; sel = null; selF = null; $('lvseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
   $('mx').closest('.mx').hidden = false;
+  if (m === 'c' && dOnly()) { loadC(); return; }
   if (m === 'c') { $('cap').innerHTML = '<b>Loading chiefdoms…</b>'; loadC().then(() => { setStep(step); all(); }); } else { setStep(step); all(); }
 }
 $('lvseg').onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m !== mode) { stopTour(); setMode(b.dataset.m); } };
@@ -900,6 +948,107 @@ function detailC() {
 $('p-hot').addEventListener('click', e => { const li = e.target.closest('[data-c]'); if (!li) return; e.stopPropagation(); sel = +li.dataset.c; selF = null; tab('sel'); all(); }, true);
 $('p-sel').addEventListener('click', e => { const a = e.target.closest('[data-cj]'); if (!a) return; e.preventDefault(); e.stopPropagation(); sel = +a.dataset.cj; selF = null; all(); }, true);
 /* ---------- load ---------- */
+/* ---------- video clip recorder ---------- */
+const REC = { on: false, stop: false, url: '' };
+const recMime = () => { if (!window.MediaRecorder) return '';
+  for (const m of ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) if (MediaRecorder.isTypeSupported(m)) return m; return ''; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function recOpts() {
+  const w = D.weeks.map((x, i) => `<option value="${i}">${wkDate(i)}</option>`).join('');
+  $('rfrom').innerHTML = w; $('rto').innerHTML = w; recQuick(12);
+  if (innerWidth < 700) $('rsize').value = '1080x1080';
+}
+function recQuick(n) { $('rto').value = wi; $('rfrom').value = Math.max(0, wi - n + 1); recLen(); }
+function recLen() { const a = +$('rfrom').value, b = +$('rto').value, n = Math.abs(b - a) + 1, sec = Math.round((n * +$('rspd').value + 2600) / 1000);
+  $('rlen').textContent = `${n} week${n > 1 ? 's' : ''} · about ${sec} seconds · ${dis().label}, ${mode === 'c' ? 'chiefdoms' : 'districts'}, forecast ${hz} week${hz > 1 ? 's' : ''} ahead`; }
+function recTop() { // top 5 hotspots for the week being shown
+  if (mode === 'c' && CM && CD[dis().key]) return CM.names.map((nm, c) => ({ nm: nm + ' (' + CM.district[c] + ')', r: cRow(c, hz) })).filter(x => x.r).map(x => ({ nm: x.nm, lv: x.r.lv, mid: x.r.mid }))
+    .sort((a, b) => b.lv - a.lv || b.mid - a.mid).slice(0, 5);
+  return D.names.map((nm, i) => ({ nm, ...fcRow(dis().key, wi, i, hz) })).sort((a, b) => b.lv - a.lv || b.mid - a.mid).slice(0, 5);
+}
+const nfmt = v => v == null ? '–' : v >= 1000 ? Math.round(v).toLocaleString('en') : v >= 10 ? String(Math.round(v)) : (+v).toFixed(1);
+function recPaint(g, VW, VH, prog, a, b) {
+  const dark = document.body.classList.contains('wall'), bg = dark ? '#0e1726' : '#f8f6f1', ink = dark ? '#eef2f8' : '#14233a', mut = dark ? '#9fb0c8' : '#5b6574', card = dark ? '#16223a' : '#ffffff', line = dark ? '#2a3a56' : '#e3ddd1';
+  const sq = VW / VH < 1.3, u = VW / (sq ? 1080 : 1280), F = (px, wt = 600) => `${wt} ${Math.round(px * u)}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`;
+  g.fillStyle = bg; g.fillRect(0, 0, VW, VH);
+  // header
+  const hh = 92 * u; g.fillStyle = '#0f2a4a'; g.fillRect(0, 0, VW, hh); g.fillStyle = '#e8b931'; g.fillRect(0, hh - 4 * u, VW, 4 * u);
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = F(30, 800);
+  g.fillText(`${dis().label}: forecast risk by ${mode === 'c' ? 'chiefdom' : 'district'}`, 28 * u, 42 * u, VW * .66);
+  g.font = F(17, 500); g.fillStyle = '#c9d6ea'; g.fillText(`Sierra Leone · ${hz} week${hz > 1 ? 's' : ''} ahead · forecast made ${wkDate(wi)}`, 28 * u, 72 * u, VW * .66);
+  g.textAlign = 'right'; g.fillStyle = '#e8b931'; g.font = F(14, 800); g.fillText('WEEK OF', VW - 28 * u, 34 * u);
+  g.fillStyle = '#fff'; g.font = F(28, 800); g.fillText(wkDate(wi, hz), VW - 28 * u, 68 * u);
+  // layout
+  const fh = 74 * u, sideW = sq ? 0 : 360 * u, listH = sq ? (VH / VW > 1.1 ? 330 : 250) * u : 0;
+  const mx0 = 0, my0 = hh, mw = VW - sideW, mh = VH - hh - fh - listH;
+  // map
+  const cw = cv.width, ch = cv.height, sc = Math.min(mw / cw, mh / ch), dw = cw * sc, dh = ch * sc;
+  g.drawImage(cv, mx0 + (mw - dw) / 2, my0 + (mh - dh) / 2, dw, dh);
+  // hotspots + legend
+  const top = recTop(), px = sq ? 28 * u : mw + 8 * u, py = sq ? my0 + mh + 6 * u : my0 + 22 * u, pw = sq ? VW - 56 * u : sideW - 32 * u;
+  g.fillStyle = card; g.strokeStyle = line; g.lineWidth = 1.5 * u;
+  const ph = sq ? listH - 12 * u : mh - 44 * u; g.beginPath(); g.roundRect(px, py, pw, ph, 14 * u); g.fill(); g.stroke();
+  g.textAlign = 'left'; g.fillStyle = ink; g.font = F(19, 800); g.fillText('Where to look first', px + 18 * u, py + 34 * u);
+  const cols = sq ? 2 : 1, rowH = sq ? 40 * u : 50 * u, colW = (pw - 36 * u) / cols;
+  top.forEach((t, i) => { const c = cols === 2 ? (i < 3 ? 0 : 1) : 0, r = cols === 2 ? (i < 3 ? i : i - 3) : i, x = px + 18 * u + c * colW, y = py + 70 * u + r * rowH;
+    g.fillStyle = LC[t.lv]; g.beginPath(); g.arc(x + 9 * u, y - 6 * u, 8 * u, 0, 7); g.fill();
+    g.fillStyle = ink; g.font = F(17, 700); g.fillText(`${i + 1}. ${t.nm}`, x + 26 * u, y, colW - 40 * u);
+    g.fillStyle = mut; g.font = F(14, 500); g.fillText(`${LV[t.lv]} · about ${nfmt(t.mid)} cases`, x + 26 * u, y + 19 * u, colW - 40 * u); });
+  // legend
+  const ly = sq ? py + ph - 22 * u : py + 70 * u + 5 * rowH + 20 * u;
+  let lx = px + 18 * u; g.font = F(14, 600);
+  const leg = (col, txt, dash) => { if (lx + g.measureText(txt).width + 40 * u > px + pw) { if (sq) return; lx = px + 18 * u; legY += 26 * u; }
+    if (dash != null) { g.strokeStyle = col; g.lineWidth = 3 * u; g.setLineDash(dash ? [6 * u, 4 * u] : []); g.beginPath(); g.moveTo(lx, legY - 5 * u); g.lineTo(lx + 20 * u, legY - 5 * u); g.stroke(); g.setLineDash([]); lx += 26 * u; }
+    else { g.fillStyle = col; g.beginPath(); g.arc(lx + 7 * u, legY - 5 * u, 7 * u, 0, 7); g.fill(); lx += 20 * u; }
+    g.fillStyle = mut; g.fillText(txt, lx, legY); lx += g.measureText(txt).width + 16 * u; };
+  let legY = ly; if (!sq) { g.fillStyle = ink; g.font = F(15, 800); g.fillText('Risk level', lx, legY); legY += 26 * u; g.font = F(14, 600); }
+  [3, 2, 1, 0].forEach(L => leg(LC[L], LV[L])); if (!sq) { lx = px + 18 * u; legY += 26 * u; } if (lay.travel) leg('#2b5a9b', 'Travel link', 0); if (lay.learned && mode === 'd') leg('#6d4fc2', 'Learned link', 1);
+  // footer: progress + notices
+  const fy = VH - fh; g.fillStyle = line; g.fillRect(28 * u, fy + 14 * u, VW - 56 * u, 6 * u); g.fillStyle = '#b8231f'; g.fillRect(28 * u, fy + 14 * u, (VW - 56 * u) * prog, 6 * u);
+  g.textAlign = 'left'; g.fillStyle = mut; g.font = F(13, 600); g.fillText(wkDate(a), 28 * u, fy + 38 * u); g.textAlign = 'right'; g.fillText(wkDate(b), VW - 28 * u, fy + 38 * u);
+  g.textAlign = 'center'; g.font = F(13, 500); g.fillText('Simulated data for development · Not an official MoHS service · Powered by Dr Aajay · Aajay-Net · © 2026 Dr. Abdul Joseph Fofanah', VW / 2, fy + 62 * u, VW - 56 * u);
+  g.fillStyle = ink; g.font = F(15, 800); g.fillText('Nexus · Aajay-Net', VW / 2, fy + 38 * u);
+}
+async function recRun() {
+  const mime = recMime(), rcv = document.createElement('canvas');
+  if (!mime || !rcv.captureStream) { $('rst').textContent = 'This browser cannot record video. Please use a recent Chrome, Edge, Firefox or Safari.'; return; }
+  let a = +$('rfrom').value, b = +$('rto').value; if (a > b) [a, b] = [b, a];
+  const [VW, VH] = $('rsize').value.split('x').map(Number), spd = +$('rspd').value, keep = wi;
+  if (playT) $('play').click(); stopTour(); setStep(3);
+  if (mode === 'c') await loadC();
+  REC.on = true; REC.stop = false; if (REC.url) URL.revokeObjectURL(REC.url);
+  ['rgo', 'rdl', 'rshare', 'rvid'].forEach(x => $(x).hidden = true); $('rstop').hidden = false; $('rbar').hidden = false;
+  $('recf').querySelectorAll('select,.rq button').forEach(x => x.disabled = true);
+  const sq = VW / VH < 1.3, u = VW / (sq ? 1080 : 1280); dprMin = Math.min(4, (VW - (sq ? 0 : 360 * u)) * 1.05 / Math.max(1, W)); size();
+  rcv.width = VW; rcv.height = VH; const g = rcv.getContext('2d'), stream = rcv.captureStream(30);
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: VW >= 1900 ? 8e6 : 5e6 }), chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data); const done = new Promise(r => rec.onstop = r);
+  let prog = 0, live = true; const loop = () => { if (!live) return; recPaint(g, VW, VH, prog, a, b); requestAnimationFrame(loop); };
+  rec.start(500); loop();
+  for (let w = a; w <= b && !REC.stop; w++) {
+    wi = w; $('wk').value = w; all(); prog = b > a ? (w - a) / (b - a) : 1;
+    $('rbari').style.width = (100 * (w - a + 1) / (b - a + 1)) + '%'; $('rst').textContent = `Recording week ${w - a + 1} of ${b - a + 1}…`;
+    await sleep(w === a ? spd + 1300 : w === b ? spd + 1300 : spd);
+  }
+  live = false; rec.stop(); stream.getTracks().forEach(t => t.stop()); await done;
+  dprMin = 1; size(); wi = keep; $('wk').value = keep; all(); REC.on = false;
+  $('recf').querySelectorAll('select,.rq button').forEach(x => x.disabled = false); $('rstop').hidden = true; $('rbar').hidden = true; $('rgo').hidden = false; $('rgo').textContent = '● Record again';
+  if (REC.stop && !chunks.length) { $('rst').textContent = 'Stopped.'; return; }
+  const type = mime.split(';')[0], ext = type === 'video/mp4' ? 'mp4' : 'webm', blob = new Blob(chunks, { type });
+  REC.url = URL.createObjectURL(blob); const name = `nexus_${dis().key}_${mode === 'c' ? 'chiefdoms' : 'districts'}_${D.weeks[a]}_to_${D.weeks[b]}.${ext}`;
+  $('rvid').src = REC.url; $('rvid').hidden = false; $('rdl').href = REC.url; $('rdl').download = name; $('rdl').hidden = false;
+  const file = new File([blob], name, { type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { $('rshare').hidden = false; $('rshare').onclick = () => navigator.share({ files: [file], title: `${dis().label} forecast · Nexus · Aajay-Net` }).catch(() => {}); }
+  $('rst').innerHTML = `Ready: <b>${esc(name)}</b> (${(blob.size / 1048576).toFixed(1)} MB${ext === 'webm' ? '; WebM plays in Chrome, Firefox and VLC; PowerPoint and WhatsApp prefer MP4, which Safari and Chrome on most phones produce' : ''}).`;
+}
+$('recb').onclick = () => { if (!D) return; recOpts(); $('rst').textContent = ''; $('recd').showModal(); };
+$('recf').querySelector('.rq').onclick = e => { const b = e.target.closest('[data-n]'); if (b) recQuick(+b.dataset.n); };
+['rfrom', 'rto', 'rspd'].forEach(x => $(x).onchange = recLen);
+$('rgo').onclick = () => recRun();
+$('rstop').onclick = () => { REC.stop = true; };
+$('recd').addEventListener('cancel', e => { if (REC.on) e.preventDefault(); });
+$('recd').addEventListener('close', () => { if (REC.on) REC.stop = true; });
+
 Promise.all([fetch('data.json').then(r => r.json()), RADAR.facilities('../'), fetch('chiefdoms.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, f, cm]) => {
   D = d; F = f; if (cm) { CM = cm; cdi = cm.district.map(x => D.names.indexOf(x)); cFac = F.list.map(x => x.chiefdom == null ? -1 : x.chiefdom); } else $('lvseg').hidden = true; prep();
   $('dis').innerHTML = ['A', 'B', 'C'].map(g => `<optgroup label="${esc(D.groups[g].name)}">${D.diseases.map((x, i) => x.group === g ? `<option value="${i}">${esc(x.label)}</option>` : '').join('')}</optgroup>`).join('');
@@ -910,7 +1059,9 @@ Promise.all([fetch('data.json').then(r => r.json()), RADAR.facilities('../'), fe
   try { if (localStorage.getItem(W_KEY)) setWall(true); } catch (e) {}
   size(); setStep(3); all();
   if (q.get('district')) { const i = D.names.indexOf(q.get('district')); if (i >= 0) { sel = i; tab('sel'); all(); } }
+  const qh = +q.get('h'); if (qh >= 1 && qh <= D.horizons) $('hz').querySelector(`[data-h="${qh}"]`)?.click();
   if (q.get('level') === 'chiefdoms') setMode('c');
+  if (q.get('record')) setTimeout(() => $('recb').click(), q.get('level') === 'chiefdoms' ? 900 : 300);
 }).catch(() => { $('cap').innerHTML = '<b>Could not load</b>The network data did not load. Check your connection and reload the page.'; });
 }
 </script>
