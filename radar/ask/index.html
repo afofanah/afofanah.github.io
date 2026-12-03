@@ -303,6 +303,24 @@ footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(-
 .ibtn:hover{border-color:var(--ink)}.ibtn.go{background:var(--nv);border-color:var(--nv);color:#fff}.ibtn.go:disabled{opacity:.45;cursor:default}
 .ibtn.rec{background:var(--er);border-color:var(--er);color:#fff;animation:pl 1.4s infinite}
 @keyframes pl{50%{box-shadow:0 0 0 6px rgba(179,38,30,.25)}}
+.langs{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.lseg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lseg button{border:none;background:none;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;padding:5px 14px;cursor:pointer;width:auto;min-height:32px}
+.lseg button[aria-pressed=true]{background:var(--nv);color:#fff}
+.vhint{font-size:13px;color:var(--muted)}.vhint.on{color:var(--er);font-weight:700}
+.fu{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.fu small{width:100%;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.fu .chip{font-size:13.5px;padding:5px 11px;min-height:32px;background:var(--card)}
+.rate{border:2px solid var(--gold);background:var(--card)!important}
+.rate h3{margin:0 0 4px;font-size:18px}.rate p{color:var(--muted);margin:0 0 8px;font-size:14.5px}
+.stars{display:flex;gap:4px;margin:4px 0 8px}.stars button{border:none;background:none;font-size:32px;line-height:1;cursor:pointer;color:var(--line);padding:2px;width:auto;min-height:40px;transition:transform .1s}
+.stars button.on{color:#e8a317}.stars button:hover{transform:scale(1.12)}.stars button:focus-visible{outline:2px solid var(--ink);border-radius:6px}
+.slabel{font-size:14px;font-weight:700;min-height:1.3em;margin-bottom:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tags button{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:4px 11px;font:inherit;font-size:13.5px;cursor:pointer;width:auto;min-height:32px}
+.tags button[aria-pressed=true]{border-color:var(--nv);background:var(--nv);color:#fff}
+.rate textarea{min-height:60px;font-size:15px;margin-bottom:8px}
+.rate .acts{display:flex;gap:8px;flex-wrap:wrap}.rate .acts button{width:auto}
+.btn2{border:none;border-radius:10px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--nv);color:#fff;min-height:40px}
+.btn2.ghost{background:none;color:var(--ink);border:1.5px solid var(--line)}
 .comp .fine{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted);margin-top:6px}
 /* side */
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:14px}
@@ -334,12 +352,13 @@ footer.powered .pw1{font-size:15px;color:var(--ink)}footer.powered b{color:var(-
   <section class="chat" aria-label="Chat with Aajay-Net">
    <div class="ctop">
     <div class="who"><span class="av" aria-hidden="true"></span><div><b>Aajay-Net</b><small id="sub">Answers from the published forecast</small></div></div>
-    <button class="tbtn" id="newc" type="button" title="Start a new conversation">＋ New chat</button>
+    <div style="display:flex;gap:6px"><button class="tbtn" id="endc" type="button" title="Finish and rate this conversation">★ End &amp; rate</button><button class="tbtn" id="newc" type="button" title="Start a new conversation">＋ New chat</button></div>
    </div>
    <div class="log" id="log" aria-live="polite" aria-relevant="additions"></div>
    <div class="comp">
+    <div class="langs"><span>Language:</span><div class="lseg" role="group" aria-label="Answer language"><button type="button" data-l="en" aria-pressed="true">English</button><button type="button" data-l="kri" aria-pressed="false">Krio</button></div><span class="vhint" id="vhint" aria-live="polite"></span></div>
     <form id="f" autocomplete="off">
-     <button class="ibtn" type="button" id="mic" title="Speak your question" aria-label="Speak your question" hidden>🎤</button>
+     <button class="ibtn" type="button" id="mic" title="Speak your question (English or Krio)" aria-label="Speak your question" hidden>🎤</button>
      <textarea id="q" rows="1" maxlength="1000" placeholder="Ask a question, e.g. Malaria forecast for Bo this week" aria-label="Your question"></textarea>
      <button class="ibtn go" type="submit" id="send" aria-label="Send" title="Send">➤</button>
      <button class="ibtn" type="button" id="stop" aria-label="Stop" title="Stop" hidden>■</button>
@@ -542,11 +561,11 @@ import * as A from './core.js';
 const $ = id => document.getElementById(id);
 const API = (window.RADAR_API || '').replace(/\/$/, '');
 const BASE = '../', KEY = 'radar.ask.v1';
-let KB = null, AI = false, busy = null, hist = [];
+let KB = null, AI = false, busy = null, hist = [], LANG = 'en', answers = 0, rated = false, idleT = null, prompted = false;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const SUG = ['Which districts are on alert this week?', 'What is the malaria forecast for Bo?', 'How do I protect my family from cholera?',
   'What are the danger signs in a child with fever?', 'What do the risk levels mean?', 'How accurate is Aajay-Net?',
-  'What is the forecast for my chiefdom?', 'How do I report a case?', 'Wetin de happen na Freetown dis wik?'];
+  'What is the forecast for my chiefdom?', 'How do I report a case?', 'Wetin de happen na Freetown dis wik?', 'Aw a go protect mi pikin dɛn frɔm malaria?'];
 
 /* ---------- markdown-lite: bold, italics, lists, site links only ---------- */
 function md(s) {
@@ -581,13 +600,14 @@ function meta(d, text, how, m) {
     if (b.dataset.r) { box.querySelectorAll('[data-r]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       if (API) fetch(API + '/api/ask/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ rating: +b.dataset.r, disease: k || '', district: n }) }).catch(() => {}); }
     if ('copy' in b.dataset) navigator.clipboard && navigator.clipboard.writeText(text.replace(/\[([^\]]+)\]\(page:[^)]*\)/g, '$1').replace(/\*\*/g, '')).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); });
-    if ('say' in b.dataset) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\[([^\]]+)\]\(page:[^)]*\)/g, '$1').replace(/[*_#]/g, '')); u.lang = 'en-GB'; u.rate = .95; speechSynthesis.speak(u); }
+    if ('say' in b.dataset) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\[([^\]]+)\]\(page:[^)]*\)/g, '$1').replace(/[*_#]/g, '')); const vs = speechSynthesis.getVoices(), pref = LANG === 'kri' ? ['en-NG', 'en-GH', 'en-ZA', 'en-GB'] : ['en-GB', 'en-NG', 'en-US']; const v = pref.map(l => vs.find(x => x.lang.replace('_', '-') === l)).find(Boolean); if (v) u.voice = v; u.lang = v ? v.lang : 'en-GB'; u.rate = .95; speechSynthesis.speak(u); }
   };
   d.querySelector('.b').appendChild(box);
 }
 function save() { try { sessionStorage.setItem(KEY, JSON.stringify(hist.slice(-20))); } catch {} }
 function welcome() {
-  const d = add('bot welcome', `<h2>Kushe! How can I help?</h2><p>I answer from the Aajay-Net forecast for the week of <b>${A.day(KB.targets[0])}</b> and the next 3 weeks, for every district, chiefdom and disease. You can write in English or Krio.</p><div class="chips">${SUG.slice(0, 6).map(s => `<button type="button" class="chip">${esc(s)}</button>`).join('')}</div>`);
+  const chips = `<div class="chips">${SUG.slice(0, 6).map(s => `<button type="button" class="chip">${esc(s)}</button>`).join('')}</div>`;
+  const d = add('bot welcome', (LANG === 'kri' ? `<h2>Kushe! Wetin a go help yu wit?</h2><p>A de ansa frɔm di Aajay-Net forecast fɔ di wik we bigin <b>${A.day(KB.targets[0])}</b> an di nekst 3 wik, fɔ ɔl distrikt, chiefdom an sik. Yu kin rayt ɔ tɔk na Krio ɔ Inglish.</p>` : `<h2>Kushe! How can I help?</h2><p>I answer from the Aajay-Net forecast for the week of <b>${A.day(KB.targets[0])}</b> and the next 3 weeks, for every district, chiefdom and disease. You can type or speak in English or Krio.</p>`) + chips);
   d.querySelector('.chips').onclick = e => { const c = e.target.closest('.chip'); if (c) ask(c.textContent); };
 }
 
@@ -601,12 +621,14 @@ async function ask(q) {
   const history = hist.slice(-6);
   hist.push({ role: 'user', content: q }); save();
   let text = '', how = 'quick';
-  const done = () => { busy = null; $('send').hidden = false; $('stop').hidden = true; hist.push({ role: 'assistant', content: text }); save(); meta(d, text, how, m); $('log').scrollTop = $('log').scrollHeight; };
-  const local = () => { text = A.quick(KB, q, ctx()); ans.innerHTML = md(text); how = 'quick'; };
+  let follow = null;
+  const done = () => { busy = null; $('send').hidden = false; $('stop').hidden = true; hist.push({ role: 'assistant', content: text }); save(); meta(d, text, how, m);
+    fu(d, follow || A.followUps(KB, m, q)); answers++; armRate(); $('log').scrollTop = $('log').scrollHeight; };
+  const local = () => { text = A.quick(KB, q, ctx()) + (LANG === 'kri' ? '\n\n_(Kwik ansa na Inglish. Di AI de ansa na Krio we i de wok.)_' : ''); ans.innerHTML = md(text); how = 'quick'; };
   if (!AI) { setTimeout(() => { local(); done(); }, 250); return; }
   const ac = new AbortController(); busy = ac; $('send').hidden = true; $('stop').hidden = false;
   try {
-    const r = await fetch(API + '/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac.signal, body: JSON.stringify({ q, history, ctx: ctx() }) });
+    const r = await fetch(API + '/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ac.signal, body: JSON.stringify({ q, history, ctx: ctx(), lang: LANG }) });
     if (!r.ok || (r.headers.get('Content-Type') || '').includes('application/json')) {
       const j = await r.json().catch(() => ({})); local();
       if (j.reason === 'limit') text += '\n\n_You have asked a lot of questions; for a while you will get quick answers._';
@@ -622,6 +644,7 @@ async function ask(q) {
         let o; try { o = JSON.parse(ev); } catch { continue; }
         if (o.t) { text += o.t; how = 'ai'; ans.innerHTML = md(text); $('log').scrollTop = $('log').scrollHeight; }
         if (o.error) failed = true;
+        if (o.follow) follow = o.follow;
       }
     }
     if (failed && !text) local();
@@ -633,23 +656,117 @@ async function ask(q) {
   done();
 }
 
+/* ---------- follow-up questions ---------- */
+function fu(d, list) {
+  if (!list || !list.length) return;
+  const box = document.createElement('div'); box.className = 'fu';
+  box.innerHTML = `<small>${LANG === 'kri' ? 'Yu kin aks bak' : 'You could also ask'}</small>` + list.map(x => `<button type="button" class="chip">${esc(x)}</button>`).join('');
+  box.onclick = e => { const c = e.target.closest('.chip'); if (c) ask(c.textContent); };
+  d.querySelector('.b').appendChild(box);
+}
+
+/* ---------- end-of-chat rating ---------- */
+const SL = ['', 'Poor', 'Not good', 'OK', 'Good', 'Excellent'], SLK = ['', 'I nɔ fayn', 'I nɔ tu fayn', 'I ɔkay', 'I fayn', 'I fayn bad bad'];
+const GOOD = [['accurate', 'Accurate'], ['clear', 'Easy to understand'], ['useful', 'Useful advice'], ['fast', 'Fast'], ['krio', 'Good Krio']];
+const BAD = [['wrong', 'Wrong or missing information'], ['not_understood', 'Did not understand me'], ['too_long', 'Too long'], ['slow', 'Slow'], ['krio', 'Krio needs work']];
+function armRate() {
+  clearTimeout(idleT);
+  if (rated || prompted || answers < 1) return;
+  idleT = setTimeout(() => { if (!busy && !rated && !prompted) rateCard(false); }, answers >= 3 ? 25000 : 60000);   // after a pause, invite a rating once
+}
+function rateCard(ending, then) {
+  if (rated) { then && then(); return; }
+  prompted = true; clearTimeout(idleT); document.querySelectorAll('.msg.rate-m').forEach(x => x.remove());
+  const k = LANG === 'kri';
+  const d = add('bot rate-m', `<div class="rq-wrap"><h3>${k ? 'Aw Aajay-Net du tide?' : 'How did Aajay-Net do?'}</h3>
+   <p>${k ? 'Gi am stars frɔm 1 te 5. Dis go ɛp wi mek am bɛtɛ.' : 'Rate this conversation from 1 to 5 stars. It helps us make the answers better.'}</p>
+   <div class="stars" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="false" data-s="${i}" aria-label="${i} star${i > 1 ? 's' : ''}">★</button>`).join('')}</div>
+   <div class="slabel" aria-live="polite"></div><div class="tags" hidden></div>
+   <textarea maxlength="300" placeholder="${k ? 'Eni ɔda tin? (nɔ rayt nem ɔ fon nɔmba)' : 'Anything else? (optional; no names or phone numbers)'}" hidden></textarea>
+   <div class="acts"><button type="button" class="btn2" data-send disabled>${k ? 'Sɛn' : 'Send rating'}</button><button type="button" class="btn2 ghost" data-skip>${ending ? (k ? 'Lɛf am, bigin nyu chat' : 'Skip and start a new chat') : (k ? 'Nɔ naw' : 'Not now')}</button></div></div>`);
+  const b = d.querySelector('.b'); b.classList.add('rate');
+  let stars = 0; const tags = new Set();
+  const paint = n => b.querySelectorAll('[data-s]').forEach(x => { x.classList.toggle('on', +x.dataset.s <= n); x.setAttribute('aria-checked', String(+x.dataset.s === stars)); });
+  b.querySelector('.stars').addEventListener('mouseover', e => { const x = e.target.closest('[data-s]'); if (x) paint(+x.dataset.s); });
+  b.querySelector('.stars').addEventListener('mouseleave', () => paint(stars));
+  b.onclick = e => {
+    const st = e.target.closest('[data-s]'), tg = e.target.closest('[data-t]');
+    if (st) { stars = +st.dataset.s; paint(stars); b.querySelector('.slabel').textContent = (k ? SLK : SL)[stars];
+      const list = stars >= 4 ? GOOD : stars <= 2 ? BAD : [...GOOD.slice(0, 2), ...BAD.slice(0, 3)]; tags.clear();
+      const t = b.querySelector('.tags'); t.hidden = false; t.innerHTML = `<span style="width:100%;font-size:13px;color:var(--muted)">${stars >= 4 ? (k ? 'Wetin yu lɛk?' : 'What went well?') : (k ? 'Wetin wi fɔ mek bɛtɛ?' : 'What could be better?')}</span>` + list.map(([v, l]) => `<button type="button" data-t="${v}" aria-pressed="false">${l}</button>`).join('');
+      b.querySelector('textarea').hidden = false; b.querySelector('[data-send]').disabled = false; }
+    if (tg) { const on = tg.getAttribute('aria-pressed') !== 'true'; tg.setAttribute('aria-pressed', String(on)); on ? tags.add(tg.dataset.t) : tags.delete(tg.dataset.t); }
+    if (e.target.closest('[data-skip]')) { d.remove(); then && then(); }
+    if (e.target.closest('[data-send]') && stars) {
+      rated = true;
+      const body = { stars, tags: [...tags], comment: A.scrub(b.querySelector('textarea').value), answers, ai: AI, lang: LANG };
+      if (API) fetch(API + '/api/ask/rate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+      b.innerHTML = `<h3>${k ? 'Tɛnki! 🙏' : 'Thank you! 🙏'}</h3><p style="margin:0 0 10px">${k ? 'Wi dɔn gɛt yu rating.' : 'Your rating was received'} (${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}).${stars <= 2 ? (k ? ' Wi go wok fɔ mek am bɛtɛ.' : ' We will use it to improve the answers.') : ''}</p>
+        <div class="acts"><button type="button" class="btn2" data-new>${k ? 'Bigin nyu chat' : 'Start a new chat'}</button><button type="button" class="btn2 ghost" data-keep>${k ? 'Kɔntinyu' : 'Keep chatting'}</button></div>`;
+      b.onclick = e2 => { if (e2.target.closest('[data-new]')) reset(); if (e2.target.closest('[data-keep]')) $('q').focus(); };
+      if (then) setTimeout(then, 1400);
+    }
+  };
+  $('log').scrollTop = $('log').scrollHeight;
+}
+function reset() { if (busy) busy.abort(); clearTimeout(idleT); hist = []; answers = 0; rated = false; prompted = false; save(); $('log').innerHTML = ''; welcome(); $('q').focus(); }
+
+/* ---------- language ---------- */
+function setLang(l, quiet) {
+  LANG = l === 'kri' ? 'kri' : 'en'; try { localStorage.setItem('radar.ask.lang', LANG); } catch {}
+  document.querySelectorAll('.lseg [data-l]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.l === LANG)));
+  $('q').placeholder = LANG === 'kri' ? 'Aks yu kwɛstyɔn, lɛk: Wetin na di malaria forecast fɔ Bo dis wik?' : 'Ask a question, e.g. Malaria forecast for Bo this week';
+  if (!quiet && !hist.length) { $('log').innerHTML = ''; welcome(); }
+}
+document.querySelector('.lseg').onclick = e => { const b = e.target.closest('[data-l]'); if (b) setLang(b.dataset.l); };
+
+/* ---------- voice: built-in speech recognition, or a short recording sent to Whisper ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const vh = (t, on) => { $('vhint').textContent = t || ''; $('vhint').classList.toggle('on', !!on); };
+function voiceSetup() {
+  const canRec = !!(navigator.mediaDevices && window.MediaRecorder && AI && API);
+  if (!SR && !canRec) return;
+  $('mic').hidden = false;
+  let on = false, sr = null, mr = null, chunks = [], t0 = 0, tick = null;
+  const stopUI = () => { on = false; $('mic').classList.remove('rec'); $('mic').textContent = '🎤'; clearInterval(tick); };
+  const filled = () => { grow(); $('q').focus(); vh(LANG === 'kri' ? 'Chek di wɔd dɛn, dɔn prɛs ➤' : 'Check the words, then press ➤'); setTimeout(() => vh(''), 6000); };
+  $('mic').onclick = async () => {
+    if (on) { sr ? sr.stop() : mr && mr.state === 'recording' && mr.stop(); return; }
+    if (SR) {                                   // Chrome, Edge, Safari: live speech recognition
+      sr = new SR(); sr.lang = LANG === 'kri' ? 'en-NG' : 'en-GB'; sr.interimResults = true; sr.maxAlternatives = 1;
+      sr.onstart = () => { on = true; $('mic').classList.add('rec'); $('mic').textContent = '■'; vh(LANG === 'kri' ? 'A de lisin… tɔk naw' : 'Listening… speak now', true); };
+      sr.onresult = e => { $('q').value = [...e.results].map(r => r[0].transcript).join(' '); grow(); };
+      sr.onerror = e => { vh(e.error === 'not-allowed' ? 'Microphone blocked: allow it in your browser settings.' : 'Could not hear you; please try again.'); };
+      sr.onend = () => { stopUI(); if ($('q').value.trim()) filled(); };
+      try { sr.start(); } catch { stopUI(); }
+      return;
+    }
+    try {                                       // other browsers: record up to 30 s and transcribe on the server
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg'].find(x => MediaRecorder.isTypeSupported(x)) || '';
+      mr = new MediaRecorder(stream, type ? { mimeType: type } : {}); chunks = [];
+      mr.ondataavailable = e => e.data.size && chunks.push(e.data);
+      mr.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop()); stopUI(); vh(LANG === 'kri' ? 'A de rayt wetin yu se…' : 'Writing down what you said…', true);
+        try {
+          const r = await fetch(API + '/api/ask/voice', { method: 'POST', headers: { 'Content-Type': mr.mimeType || 'audio/webm' }, body: new Blob(chunks, { type: mr.mimeType }) });
+          const j = await r.json(); if (j.text) { $('q').value = j.text; filled(); } else vh(j.error || 'Could not hear you; please try again.');
+        } catch { vh('Voice is not available right now; please type.'); }
+      };
+      mr.start(); on = true; t0 = Date.now(); $('mic').classList.add('rec'); $('mic').textContent = '■';
+      tick = setInterval(() => { const s = Math.round((Date.now() - t0) / 1000); vh(`● ${s}s · ${LANG === 'kri' ? 'prɛs ■ we yu dɔn' : 'tap ■ when you finish'}`, true); if (s >= 30) mr.stop(); }, 250);
+    } catch { vh('Microphone blocked: allow it in your browser settings.'); }
+  };
+}
+
 /* ---------- composer ---------- */
 const grow = () => { const t = $('q'); t.style.height = 'auto'; t.style.height = Math.min(160, t.scrollHeight) + 'px'; $('cnt').textContent = `${t.value.length}/1000`; };
 $('q').addEventListener('input', grow);
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('f').requestSubmit(); } });
 $('f').onsubmit = e => { e.preventDefault(); ask($('q').value); };
 $('stop').onclick = () => busy && busy.abort();
-$('newc').onclick = () => { if (busy) busy.abort(); hist = []; save(); $('log').innerHTML = ''; welcome(); $('q').focus(); };
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SR) {
-  const sr = new SR(); sr.lang = 'en-GB'; sr.interimResults = true; let on = false;
-  $('mic').hidden = false;
-  $('mic').onclick = () => { if (on) { sr.stop(); return; } try { sr.start(); } catch {} };
-  sr.onstart = () => { on = true; $('mic').classList.add('rec'); };
-  sr.onend = () => { on = false; $('mic').classList.remove('rec'); };
-  sr.onresult = e => { $('q').value = [...e.results].map(r => r[0].transcript).join(' '); grow(); if (e.results[e.results.length - 1].isFinal) $('f').requestSubmit(); };
-}
-
+$('newc').onclick = () => answers && !rated ? rateCard(true, reset) : reset();
+$('endc').onclick = () => answers ? rateCard(true) : reset();
 /* ---------- side panel ---------- */
 function side() {
   const C = KB.chiefdoms;
@@ -686,7 +803,10 @@ function side() {
   if (API) try { const s = await (await fetch(API + '/api/ask/status')).json(); AI = !!s.ai; } catch { AI = false; }
   $('mode').className = 'pill ' + (AI ? 'ai' : 'qa'); $('mode').innerHTML = AI ? '<i></i>AI on' : 'Quick answers';
   $('sub').textContent = AI ? 'AI answers from the published forecast' : 'Quick answers from the published forecast';
+  try { setLang(localStorage.getItem('radar.ask.lang') || (/^kri/.test(navigator.language) ? 'kri' : 'en'), true); } catch { setLang('en', true); }
+  voiceSetup();
   try { hist = JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch { hist = []; }
+  answers = hist.filter(x => x.role === 'assistant').length;
   if (hist.length) hist.forEach(x => { if (x.role === 'user') add('me', esc(x.content)); else { const d = add('bot', `<div class="ans">${md(x.content)}</div>`); } });
   else welcome();
   const q0 = new URLSearchParams(location.search).get('q'); if (q0) ask(q0);
