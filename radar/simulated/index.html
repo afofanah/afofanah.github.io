@@ -211,8 +211,26 @@ tr.best td{font-weight:700}
 details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(max-width:600px){table{font-size:13px}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.tile{transition:fill .35s ease}}
-.hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:clamp(16px,3vw,40px);align-items:end}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:clamp(16px,3vw,40px);align-items:start}
+.side{display:flex;flex-direction:column;gap:12px;margin-top:8px}
 @media(max-width:900px){.hd{grid-template-columns:minmax(0,1fr)}}
+.look{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 10px}
+.look .oh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.look .oh b{font-size:15px}.look .oh span{font-size:12px;color:var(--muted)}
+.look .cap{font-size:12.5px;color:var(--muted);margin:2px 0 8px}
+.look ol{list-style:none;margin:0;padding:0}
+.look li button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 8px;align-items:center;width:100%;padding:6px 6px;border-radius:10px}
+.look li button:hover,.look li button:focus-visible{background:var(--l0)}.look li button:focus-visible{outline:2px solid var(--ink)}
+.look li button[aria-current=true]{background:var(--l0)}
+.look .rk{font-size:12px;font-weight:800;color:var(--muted);text-align:center}
+.look .nm{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look .pl{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;justify-self:end}
+.look .br{grid-column:2/4;position:relative;height:7px;border-radius:4px;background:var(--l0);overflow:visible}
+.look .br i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.look .br u{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.look .mt{grid-column:2/4;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px}.look .mt>span:last-child{white-space:nowrap}
+.look .mt .up{color:#9b1c1c;font-weight:700}.look .mt .dn{color:#1e6b3e;font-weight:700}
+.look .ins{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-size:12.5px;line-height:1.45}
+.look .key{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.look .key i{display:inline-block;width:14px;height:7px;border-radius:3px;background:var(--l2)}.look .key .k2{opacity:.35}.look .key .k3{width:2px;height:12px;background:var(--ink);opacity:.55;border-radius:0}
 .outlook{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 12px}
 .outlook .oh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.outlook .oh b{font-size:15px}.outlook .oh span{font-size:12px;color:var(--muted)}
 .outlook .big{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px;flex-wrap:wrap}
@@ -227,6 +245,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .outlook .rl b{color:var(--ink)}
 .modelbar{margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.5;max-width:90ch}.modelbar b{color:var(--ink)}
 .livebar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.45}
+.livebar[hidden]{display:none}
 .livebar .dot{display:inline-flex;align-items:center;gap:7px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12.5px;padding:2px 10px 2px 8px;border-radius:999px}
 .livebar .dot i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:lv 1.6s infinite}
 .livebar .on{background:#e5f4e4;color:#1e7d45}.livebar .stale{background:#f9eeda;color:#8a5a00}.livebar .stale i{animation:none}
@@ -271,7 +290,8 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
  <div class="livebar" id="livebar" hidden></div>
  <div class="modelbar" id="modelbar"></div>
  </div>
- <aside class="outlook" id="outlook" aria-label="National outlook"></aside></div>
+ <div class="side"><section class="look" id="look" aria-label="Where to look first"></section>
+ <aside class="outlook" id="outlook" aria-label="National outlook"></aside></div></div>
  <div class="controls">
   <div class="chips" role="group" aria-label="Disease" id="dis"></div>
   <div class="seg" role="group" aria-label="Weeks ahead" id="hor"></div>
@@ -448,6 +468,36 @@ function renderOutlook(){
  <div class="rb" role="img" aria-label="Districts by risk">${seg}</div>
  <div class="rl">${[3,2,1,0].map(L=>`<span><s style="background:${COL[L]}"></s>${LV[L]} <b>${cnt[L]}</b></span>`).join('')}</div>`;
 }
+/* ---------- where to look first ---------- */
+function renderLook(){
+ const el=$('look');if(!el)return;const k=S.k,o=S.o,h=S.h-1,t0=D.start+o,dis=D.diseases[k];
+ const rows=[];for(let n=0;n<N;n++){const e=fq(o,k,n,h,1)||0,hi=fq(o,k,n,h,2)||0,th=thr(o,k,n,h),L=lvl(o,k,n,h);
+  const rec=[0,1].map(i=>obs(k,n,t0-i)).filter(v=>v!=null),last=rec.length?rec.reduce((a,b)=>a+b,0)/rec.length:null;
+  const r4=[0,1,2,3].map(i=>obs(k,n,t0-i)||0).reduce((a,b)=>a+b,0);
+  const ch=last!=null&&Math.max(last,e)>=5&&last>0?Math.round(100*(e-last)/last):null;
+  rows.push({n,e,hi,th,L,ch,r4,rUp:th>0?hi/th:0})}
+ const top=[...rows].sort((a,b)=>b.L-a.L||b.rUp-a.rUp||b.r4-a.r4).slice(0,5),anyAlert=rows.some(x=>x.L>=2);
+ const rare=Math.max(...rows.map(x=>x.hi))<1;
+ const tot=rows.reduce((a,x)=>a+x.e,0),share=tot>=10?Math.round(100*[...rows].sort((a,b)=>b.e-a.e).slice(0,3).reduce((a,x)=>a+x.e,0)/tot):0;
+ const rise=rows.filter(x=>x.ch!=null&&x.ch>=15).sort((a,b)=>b.ch-a.ch)[0];
+ const when=LIVE&&S.o===O-1&&S.h===1?'this week':`${S.h} wk ahead`;
+ const cap=anyAlert?'Ranked by risk. A district is on alert when its likely range reaches the alert level.':
+  rare?'No cases are expected anywhere, but any single case needs action. These districts had the most recent cases or the closest forecasts.':
+  'No district is forecast to reach its alert level. These are the closest.';
+ el.innerHTML=`<div class="oh"><b>Where to Look First</b><span>${esc(NAMES[dis])} · ${when}</span></div>
+ <p class="cap">${cap}</p>
+ <ol>${top.map((x,i)=>{const d=D.districts[x.n].district,sc=v=>Math.min(100,x.th>0?50*v/x.th:0);
+  const num=rare?(x.r4?`${Math.round(x.r4)} case${Math.round(x.r4)===1?'':'s'} in the last 4 weeks`:'no recent cases'):`${fmt(x.e)} expected, up to ${fmt(x.hi)} · alert at ${fmt(x.th)}`;
+  const tr=x.ch==null?'':x.ch>=15?`<span class="up">▲ ${x.ch}%</span>`:x.ch<=-15?`<span class="dn">▼ ${-x.ch}%</span>`:'<span>● steady</span>';
+  const c=x.L?COL[x.L]:'var(--muted)';
+  return `<li><button type="button" data-n="${x.n}" aria-current="${x.n===S.sel}" title="Show ${esc(d)}">
+   <span class="rk">${i+1}</span><span class="nm">${esc(d)}</span><span class="pl" style="background:${COL[x.L]};color:${INK[x.L]}">${LV[x.L]}</span>
+   <span></span><span class="br"><i style="width:${sc(x.hi)}%;background:${c};opacity:.35"></i><i style="width:${sc(x.e)}%;background:${c}"></i><u title="Alert level"></u></span>
+   <span></span><span class="mt"><span>${num}</span>${tr}</span></button></li>`}).join('')}</ol>
+ <div class="key"><i class="k1"></i>expected <i class="k2"></i>likely range <i class="k3"></i>alert level${rows.some(x=>x.ch!=null)?' · ▲▼ change vs the last 2 weeks':''}</div>
+ <div class="ins">${share?`<b>${share}%</b> of expected ${esc(NAMES[dis].toLowerCase())} cases are in 3 districts. `:''}${rise?`Fastest rise: <b>${esc(D.districts[rise.n].district)}</b> (▲ ${rise.ch}%).`:rare?'Report every suspected case at once.':'No district is rising sharply.'}</div>`;
+}
+$('look').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;S.sel=+b.dataset.n;S.picked=true;S.chief=null;render();$('dname').scrollIntoView({behavior:'smooth',block:'start'})});
 /* ---------- model version, freshness, recent accuracy ---------- */
 const EXPERT={stgnn:'graph network (travel links)',stgnn_no_graph:'district-only network',seasonal:'usual seasonal pattern',nb_regression:'regression with rainfall and temperature',persistence:"last week's count"};
 const ECOL={stgnn:'#0f2a4a',stgnn_no_graph:'#5b7fa8',seasonal:'#1e7d45',nb_regression:'#b5541f',persistence:'#9aa0a6'};
@@ -633,6 +683,7 @@ function render(){
  $('sub').textContent=`Nationwide: about ${fmt(Math.round(nat[1]))} new cases expected in the week of ${dateTxt(tgt)} (district ranges add up to ${fmt(Math.round(nat[0]))}–${fmt(Math.round(nat[2]))}). `+(alertN?'On alert: '+names.slice(0,6).join(', ')+(names.length>6?` and ${names.length-6} more`:'')+'. ':'')+`Forecast made in the week of ${dateTxt(wkDate)}.`;
  $('maptitle').textContent=titleCase(`${NAMES[dis]} risk by ${S.view==='c'?'chiefdom':'district'}, ${S.h} week${S.h>1?'s':''} ahead`);
  renderOutlook();
+ renderLook();
  drawMap();
  const n=S.sel,d=D.districts[n];
  $('dname').textContent=`${d.district}: ${NAMES[dis]}`;
