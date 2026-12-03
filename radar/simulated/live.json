@@ -1,0 +1,17 @@
+{
+ "live": true,
+ "source": "demo",
+ "as_of": "2026-11-23",
+ "this_week": "2026-11-30",
+ "updated": "2026-12-03 12:22 UTC",
+ "next_update": "2026-12-07",
+ "first_live_forecast": "2026-11-23",
+ "weeks_published": 1,
+ "scores": {
+  "overall": {
+   "n": 0
+  },
+  "by_horizon": {},
+  "by_disease": {}
+ }
+}

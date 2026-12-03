@@ -226,6 +226,11 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .outlook .rl s{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;text-decoration:none;vertical-align:0}
 .outlook .rl b{color:var(--ink)}
 .modelbar{margin-top:10px;font-size:13.5px;color:var(--muted);line-height:1.5;max-width:90ch}.modelbar b{color:var(--ink)}
+.livebar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;line-height:1.45}
+.livebar .dot{display:inline-flex;align-items:center;gap:7px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12.5px;padding:2px 10px 2px 8px;border-radius:999px}
+.livebar .dot i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:lv 1.6s infinite}
+.livebar .on{background:#e5f4e4;color:#1e7d45}.livebar .stale{background:#f9eeda;color:#8a5a00}.livebar .stale i{animation:none}
+@keyframes lv{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.livebar .dot i{animation:none}}
 .modelbar .ver{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;font-weight:800;font-size:12px;margin-right:6px}
 .casedef{margin:8px 0 0}
 .why{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
@@ -258,6 +263,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
  <div style="margin-top:8px"><span class="sim" id="simtag">REAL DATA</span> <span class="muted small" id="gen"></span></div>
  <h1 id="headline">Loading forecast…</h1>
  <p class="muted" id="sub" style="margin:0;max-width:75ch"></p>
+ <div class="livebar" id="livebar" hidden></div>
  <div class="modelbar" id="modelbar"></div>
  </div>
  <aside class="outlook" id="outlook" aria-label="National outlook"></aside></div>
@@ -470,6 +476,22 @@ function renderModelBar(){
   (cn?`Track record, last ${Math.min(26,o-h)||0} weeks (${S.h}-week forecasts): real count inside the 80% range <b>${Math.round(100*cov/cn)}%</b> of the time, average error <b>${fmt(err/cn)}</b> cases per district. `:'Track record: not enough scored weeks yet at this point. ')+
   `Inputs: ${esc(m.inputs.join(', '))}. Built ${dateTxt(D.generated)}${o===O-1?` from data ending ${dateTxt(D.weeks[T-1])}`:''}.`;
 }
+
+/* ---------- live status (results/<run>/live.json, written by the weekly live update) ---------- */
+let LIVE=null;
+fetch('live.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.as_of===D.weeks[T-1]){LIVE=j;renderLive();render()}}).catch(()=>{});
+function renderLive(){
+ const el=$('livebar');if(!LIVE||!el)return;
+ const age=Math.floor((Date.now()-Date.parse(LIVE.as_of+'T00:00:00Z'))/864e5),fresh=age<=15,sc=LIVE.scores&&LIVE.scores.overall||{n:0};
+ const th=new Date(Date.parse(LIVE.this_week+'T00:00:00Z'));
+ el.hidden=false;
+ el.innerHTML=`<span class="dot ${fresh?'on':'stale'}"><i></i>${fresh?'Live':'Not updated'}</span>`+
+  `<span>Forecast for <b>this week (${dateTxt(LIVE.this_week)})</b> and the next 3 weeks, from data to the week of <b>${dateTxt(LIVE.as_of)}</b>. Updated ${esc(LIVE.updated)}; next update ${dateTxt(LIVE.next_update)}.</span>`+
+  `<span>${sc.n?`Live track record since ${dateTxt(LIVE.first_live_forecast)}: <b>${fmt(sc.n)}</b> published forecasts checked, <b>${Math.round(sc.inside_80*100)}%</b> inside their 80% range, average error <b>${fmt(sc.mae)}</b> cases.`:'Live track record: published forecasts are checked as each week\'s reports arrive.'}</span>`+
+  (LIVE.source==='demo'?'<span class="small muted">Demonstration: simulated reports arrive one week at a time.</span>':'');
+ // "+1 wk" is this week when the dashboard shows the latest forecast
+ document.querySelectorAll('#hor button').forEach(b=>{if(+b.dataset.h===1)b.title='This week';});
+}
 /* ---------- why this forecast ---------- */
 const mean=a=>{a=a.filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 function renderWhy(){
@@ -594,7 +616,7 @@ function render(){
  $('wklabel').textContent='Forecast made '+dateTxt(wkDate);
  const ls=Array.from({length:N},(_,n)=>lvl(o,k,n,h)),alertN=ls.filter(v=>v>=2).length,names=D.districts.filter((d,n)=>ls[n]>=2).map(d=>d.district);
  const nat=[0,0,0];for(let i=0;i<N;i++)for(let q=0;q<3;q++)nat[q]+=fq(o,k,i,h,q)||0;
- $('headline').textContent=titleCase(`${D.country||'Sierra Leone'}: ${alertN} of ${N} districts on ${(PHRASE[dis]||dis)} alert ${S.h} week${S.h>1?'s':''} ahead`);
+ $('headline').textContent=titleCase(`${D.country||'Sierra Leone'}: ${alertN} of ${N} districts on ${(PHRASE[dis]||dis)} alert ${LIVE&&S.o===O-1&&S.h===1?'this week':`${S.h} week${S.h>1?'s':''} ahead`}`);
  $('sub').textContent=`Nationwide: about ${fmt(Math.round(nat[1]))} new cases expected in the week of ${dateTxt(tgt)} (district ranges add up to ${fmt(Math.round(nat[0]))}–${fmt(Math.round(nat[2]))}). `+(alertN?'On alert: '+names.slice(0,6).join(', ')+(names.length>6?` and ${names.length-6} more`:'')+'. ':'')+`Forecast made in the week of ${dateTxt(wkDate)}.`;
  $('maptitle').textContent=titleCase(`${NAMES[dis]} risk by ${S.view==='c'?'chiefdom':'district'}, ${S.h} week${S.h>1?'s':''} ahead`);
  renderOutlook();
