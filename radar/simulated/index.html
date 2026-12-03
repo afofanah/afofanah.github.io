@@ -185,6 +185,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--l1);outline-off
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 #map{min-height:clamp(380px,52vw,620px)}
+#viewseg[hidden],#cpanel[hidden],#tilenote[hidden],#linkslbl[hidden]{display:none!important}
+.cg{cursor:pointer}.cg:hover path{filter:brightness(.93)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.cgrid button{all:unset;cursor:pointer;border-radius:12px;padding:10px 12px;display:grid;gap:2px;min-height:74px;box-sizing:border-box}
+.cgrid button b{font-size:14.5px;line-height:1.2}.cgrid button span{font-size:12px;opacity:.85}.cgrid button strong{font-size:20px;font-variant-numeric:tabular-nums}
+.cgrid button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+.cnote{font-size:13.5px;color:var(--muted);margin:10px 0 0}
 .tg{cursor:pointer}.tg:hover rect{filter:brightness(.94)}.tg:focus{outline:none}.tg:focus-visible rect{stroke:var(--l1);stroke-width:3}#chart{min-height:260px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
@@ -268,11 +275,13 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
  <section class="card">
   <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
    <h2 id="maptitle">Risk by district</h2>
-   <label class="small"><input type="checkbox" id="showlinks" checked style="width:auto;min-height:0;vertical-align:-2px"> Show main travel links</label>
+   <span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span class="seg" id="viewseg" hidden role="group" aria-label="Map level"><button type="button" data-v="d" aria-pressed="true" style="min-height:36px;font-size:14px">Districts</button><button type="button" data-v="c" aria-pressed="false" style="min-height:36px;font-size:14px">Chiefdoms</button></span>
+   <label class="small" id="linkslbl"><input type="checkbox" id="showlinks" checked style="width:auto;min-height:0;vertical-align:-2px"> Show main travel links</label></span>
   </div>
   <div class="fig" id="map"><svg id="mapsvg" role="img" aria-label="Tile map of Sierra Leone districts coloured by forecast risk"></svg></div>
   <div class="legend" id="legend"></div>
-  <p class="small muted" style="margin:6px 0 0">Tiles are placed roughly where each district lies (north at top). Click a district for its forecast. On small screens tiles show district codes (e.g. WAU = Western Area Urban); full names are in the list below.</p>
+  <div id="cpanel" hidden></div>
+  <p class="small muted" id="tilenote" style="margin:6px 0 0">Tiles are placed roughly where each district lies (north at top). Click a district for its forecast. On small screens tiles show district codes (e.g. WAU = Western Area Urban); full names are in the list below.</p>
   <h3 style="margin-top:14px">Districts ranked by risk</h3>
   <div class="scroll"><table class="rank" id="rank"></table></div>
  </section>
@@ -361,6 +370,8 @@ function fitName(name,maxW,f0,forceCode){ // largest font (>=12px) that fits in 
  return {lines:[c],f,code:true}}
 function drawMap(){
  const svg=$('mapsvg'),W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;
+ if(S.view==='c'){drawChiefMap(svg,W,Hh);return}
+ $('cpanel').hidden=true;$('tilenote').hidden=false;$('linkslbl').hidden=false;
  const cols=Math.max(...D.districts.map(d=>d.tile_x))+1,rows=Math.max(...D.districts.map(d=>d.tile_y))+1;
  const gap=Math.max(6,Math.min(12,W/70)),s=Math.min((W-gap*(cols-1))/cols,(Hh-gap*(rows-1))/rows),ox=(W-(s*cols+gap*(cols-1)))/2,oy=(Hh-(s*rows+gap*(rows-1)))/2;
  const pos=D.districts.map(d=>[ox+d.tile_x*(s+gap),oy+d.tile_y*(s+gap)]);
@@ -585,7 +596,7 @@ function render(){
  const nat=[0,0,0];for(let i=0;i<N;i++)for(let q=0;q<3;q++)nat[q]+=fq(o,k,i,h,q)||0;
  $('headline').textContent=titleCase(`${D.country||'Sierra Leone'}: ${alertN} of ${N} districts on ${(PHRASE[dis]||dis)} alert ${S.h} week${S.h>1?'s':''} ahead`);
  $('sub').textContent=`Nationwide: about ${fmt(Math.round(nat[1]))} new cases expected in the week of ${dateTxt(tgt)} (district ranges add up to ${fmt(Math.round(nat[0]))}–${fmt(Math.round(nat[2]))}). `+(alertN?'On alert: '+names.slice(0,6).join(', ')+(names.length>6?` and ${names.length-6} more`:'')+'. ':'')+`Forecast made in the week of ${dateTxt(wkDate)}.`;
- $('maptitle').textContent=titleCase(`${NAMES[dis]} risk by district, ${S.h} week${S.h>1?'s':''} ahead`);
+ $('maptitle').textContent=titleCase(`${NAMES[dis]} risk by ${S.view==='c'?'chiefdom':'district'}, ${S.h} week${S.h>1?'s':''} ahead`);
  renderOutlook();
  drawMap();
  const n=S.sel,d=D.districts[n];
@@ -637,7 +648,58 @@ wk.oninput=()=>{S.o=+wk.value;render()};
 $('prev').onclick=()=>{S.o=Math.max(0,S.o-1);wk.value=S.o;render()};
 $('next').onclick=()=>{S.o=Math.min(O-1,S.o+1);wk.value=S.o;render()};
 $('showlinks').onchange=drawMap;
-$('mapsvg').addEventListener('click',e=>{const g=e.target.closest('[data-n]');if(g){S.sel=+g.dataset.n;S.picked=true;render()}});
+
+/* ---------- chiefdom view (simulated dashboard only: uses ../nexus/chiefdoms.json and ../nexus/c/<disease>.json) ---------- */
+S.view='d';S.chief=null;
+let CM=null;const CD={};
+const cLoad=d=>CD[d]?Promise.resolve(CD[d]):fetch('../nexus/c/'+d+'.json').then(r=>r.ok?r.json():null).then(x=>(CD[d]=x)).catch(()=>null);
+fetch('../nexus/chiefdoms.json').then(r=>r.ok?r.json():null).then(m=>{
+ if(!m)return;const names=D.districts.map(d=>d.district);
+ if(!m.district.every(x=>names.includes(x)))return;               // a different district set (e.g. the 2014 replay)
+ CM=m;CM.dix=m.district.map(x=>names.indexOf(x));$('viewseg').hidden=false;
+}).catch(()=>{});
+$('viewseg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.dataset.v===S.view)return;S.view=b.dataset.v;
+ $('viewseg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ if(S.view==='c')cLoad(D.diseases[S.k]).then(render);else render()});
+function cRow(f,c,o,k,h){ // chiefdom c at dashboard origin o, horizon index h -> {mid,lo,hi,L} or null
+ const oi=f.origins.indexOf(D.weeks[D.start+o]);if(oi<0)return null;const i=c*H+h;
+ return {mid:f.exp[oi][i],lo:f.lo[oi][i],hi:f.hi[oi][i],L:f.level==='chiefdom'?+f.lvl[oi][i]:lvl(o,k,CM.dix[c],h)}}
+function drawChiefMap(svg,W,Hh){
+ $('tilenote').hidden=true;$('linkslbl').hidden=true;
+ const dis=D.diseases[S.k],f=CD[dis];
+ if(!CM||f===undefined){svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" fill="var(--muted)">Loading chiefdoms…</text>`;cLoad(dis).then(render);return}
+ if(!f){svg.innerHTML=`<text x="${W/2}" y="${Hh/2}" text-anchor="middle" fill="var(--muted)">Chiefdom data not available.</text>`;return}
+ const h=S.h-1,o=S.o,k=S.k,rows=CM.names.map((_,c)=>cRow(f,c,o,k,h));
+ // projection: fit all chiefdom outlines into the box (north up)
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const cs=Math.cos(8.5*Math.PI/180);
+ CM.shape.forEach(rs=>rs.forEach(r=>r.forEach(([lo,la])=>{x0=Math.min(x0,lo*cs);x1=Math.max(x1,lo*cs);y0=Math.min(y0,la);y1=Math.max(y1,la)})));
+ const pad=10,sc=Math.min((W-2*pad)/(x1-x0),(Hh-2*pad)/(y1-y0)),ox=(W-(x1-x0)*sc)/2,oy=(Hh-(y1-y0)*sc)/2;
+ const P=(lo,la)=>`${(ox+(lo*cs-x0)*sc).toFixed(1)},${(oy+(y1-la)*sc).toFixed(1)}`;
+ const path=rs=>rs.map(r=>'M'+r.map(([lo,la])=>P(lo,la)).join('L')+'Z').join('');
+ let out='';
+ CM.shape.forEach((rs,c)=>{const r=rows[c],L=r?r.L:0,inSel=CM.dix[c]===S.sel,on=c===S.chief;
+  out+=`<g class="cg" data-c="${c}" data-n="${CM.dix[c]}"><path d="${path(rs)}" fill="${r?COL[L]:'var(--line)'}" fill-opacity="${inSel||S.sel==null?1:.55}" stroke="${on?'var(--ink)':'var(--card)'}" stroke-width="${on?3:.8}" fill-rule="evenodd"><title>${esc(CM.names[c])} (${esc(CM.district[c])}): ${r?LV[L]+', about '+fmt(r.mid)+' cases':'no forecast this week'}</title></path></g>`});
+ // district outlines, the selected district on top
+ if(CM.dshape){for(const [d,rs] of Object.entries(CM.dshape)){const n=D.districts.findIndex(x=>x.district===d);if(n===S.sel)continue;
+   out+=`<path d="${rs.map(r=>'M'+r.map(([la,lo])=>P(lo,la)).join('L')+'Z').join('')}" fill="none" stroke="var(--ink)" stroke-opacity=".35" stroke-width="1.2" pointer-events="none"/>`}
+  const sd=D.districts[S.sel]&&CM.dshape[D.districts[S.sel].district];
+  if(sd)out+=`<path d="${sd.map(r=>'M'+r.map(([la,lo])=>P(lo,la)).join('L')+'Z').join('')}" fill="none" stroke="var(--ink)" stroke-width="3" pointer-events="none"/>`}
+ // numbers on the selected district's chiefdoms
+ CM.names.forEach((nm,c)=>{if(CM.dix[c]!==S.sel||!rows[c])return;const [x,y]=P(CM.lon[c],CM.lat[c]).split(',').map(Number),L=rows[c].L;
+  out+=`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${INK[L]}" pointer-events="none" style="paint-order:stroke;stroke:${COL[L]};stroke-width:3px">${fmt(rows[c].mid)}</text>`});
+ svg.innerHTML=out;
+ // panel: the selected district's chiefdoms as tiles
+ const n=S.sel,list=CM.names.map((_,c)=>c).filter(c=>CM.dix[c]===n),any=rows.some(Boolean);
+ const ord=list.sort((a,b)=>((rows[b]||{}).L||0)-((rows[a]||{}).L||0)||((rows[b]||{}).mid||0)-((rows[a]||{}).mid||0));
+ const acc=(CM.accuracy||{})[dis]||{},lev=f.level;
+ $('cpanel').hidden=false;
+ $('cpanel').innerHTML=!any?`<p class="cnote">Chiefdom forecasts cover the last ${f.origins.length} weeks. Move the week slider to a forecast made from ${dateTxt(f.origins[0])} onwards.</p>`:
+  `<h3 style="margin:14px 0 2px">Chiefdoms in ${esc(D.districts[n].district)}</h3><p class="cnote" style="margin:0">${lev==='chiefdom'?`Forecast at chiefdom level; the chiefdoms add up to the district forecast.${acc.split_gain_vs_population!=null?` On the test year the chiefdom split was ${Math.round(acc.split_gain_vs_population*100)}% more accurate than splitting by population.`:''}`:'Forecast at district level (too few cases per chiefdom); chiefdoms show the district\'s risk and the expected split.'} Click any chiefdom on the map to switch district.</p>
+  <div class="cgrid">${ord.map(c=>{const r=rows[c];if(!r)return'';return `<button type="button" data-cc="${c}" aria-pressed="${c===S.chief}" style="background:${COL[r.L]};color:${INK[r.L]}"><b>${esc(CM.names[c])}</b><span>${LV[r.L]}</span><strong>${fmt(r.mid)}</strong><span>${fmt(r.lo)}–${fmt(r.hi)} cases</span></button>`}).join('')}</div>
+  <p class="cnote">Risk by chiefdom: the district's alert level, one step higher where the chiefdom is forecast to carry at least 15% more than its usual share of the district's cases, one step lower at 13% less. 165 areas (chiefdoms before 2017 plus Western Area wards); <a href="../nexus/#level=chiefdoms&disease=${dis}">see them on the Nexus network</a>.</p>`;
+}
+$('cpanel').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;S.chief=+b.dataset.cc;S.picked=true;render()});
+$('mapsvg').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){S.chief=+c.dataset.c;S.sel=+c.dataset.n;S.picked=true;render();return}const g=e.target.closest('[data-n]');if(g){S.sel=+g.dataset.n;S.picked=true;S.chief=null;render()}});
 $('mapsvg').addEventListener('keydown',e=>{if(e.key==='Enter'){const g=e.target.closest('[data-n]');if(g){S.sel=+g.dataset.n;S.picked=true;render()}}});
 $('rank').addEventListener('click',e=>{const r=e.target.closest('[data-n]');if(r){S.sel=+r.dataset.n;S.picked=true;render()}});
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
