@@ -230,6 +230,11 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:600;min-height:32px}
 .livebar .dot{display:inline-flex;align-items:center;gap:7px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12.5px;padding:2px 10px 2px 8px;border-radius:999px}
 .livebar .dot i{width:9px;height:9px;border-radius:50%;background:currentColor;animation:lv 1.6s infinite}
 .livebar .on{background:#e5f4e4;color:#1e7d45}.livebar .stale{background:#f9eeda;color:#8a5a00}.livebar .stale i{animation:none}
+.livebar details{flex-basis:100%;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.livebar summary{cursor:pointer;font-weight:700;color:var(--accent,#0b5394);list-style:none}
+.livebar summary::-webkit-details-marker{display:none}.livebar summary::before{content:"ⓘ ";}
+.livebar summary::after{content:" ▾";font-size:12px}.livebar details[open] summary::after{content:" ▴"}
+.livebar ol{margin:8px 0 2px;padding-left:22px}.livebar ol li{margin:4px 0}
 @keyframes lv{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.livebar .dot i{animation:none}}
 .modelbar .ver{display:inline-block;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;font-weight:800;font-size:12px;margin-right:6px}
 .casedef{margin:8px 0 0}
@@ -488,7 +493,15 @@ function renderLive(){
  el.innerHTML=`<span class="dot ${fresh?'on':'stale'}"><i></i>${fresh?'Live':'Not updated'}</span>`+
   `<span>Forecast for <b>this week (${dateTxt(LIVE.this_week)})</b> and the next 3 weeks, from data to the week of <b>${dateTxt(LIVE.as_of)}</b>. Updated ${esc(LIVE.updated)}; next update ${dateTxt(LIVE.next_update)}.</span>`+
   `<span>${sc.n?`Live track record since ${dateTxt(LIVE.first_live_forecast)}: <b>${fmt(sc.n)}</b> published forecasts checked, <b>${Math.round(sc.inside_80*100)}%</b> inside their 80% range, average error <b>${fmt(sc.mae)}</b> cases.`:'Live track record: published forecasts are checked as each week\'s reports arrive.'}</span>`+
-  (LIVE.source==='demo'?'<span class="small muted">Demonstration: simulated reports arrive one week at a time.</span>':'');
+  (LIVE.source==='demo'?'<span class="small muted">Demonstration: simulated reports arrive one week at a time.</span>':'')+
+  `<details id="livehow"><summary>How the weekly forecast works</summary><ol>
+   <li><b>Every Monday</b>, the reports for the week that has just ended are collected ${LIVE.source==='demo'?'(here, simulated reports released one week at a time; real reports will come from the national DHIS2)':'from the national DHIS2'}. Weeks that have not happened yet are never used.</li>
+   <li><b>Aajay-Net is retrained</b> on all weeks so far: past cases in every district, the seasonal pattern, rainfall and temperature, and how strongly districts are linked by travel.</li>
+   <li><b>It forecasts this week and the next 3 weeks</b> for every district and disease, with a likely number of cases and an 80% range. District forecasts are then shared out to chiefdoms so that the chiefdom figures add up to the district total.</li>
+   <li><b>Risk levels</b> (Low to Very high) compare the forecast with each district's usual level and alert threshold, so an alert means more cases than normal are expected.</li>
+   <li><b>Every forecast is saved exactly as published.</b> When that week's reports arrive, it is checked against the real count. That gives the live track record, which cannot be changed after the fact.</li>
+   <li><b>The website is rebuilt and published</b> automatically. If no update runs for more than two weeks, the badge changes from <b>Live</b> to <b>Not updated</b>.</li>
+  </ol><p class="small muted" style="margin:6px 0 0">Forecasts support, and do not replace, surveillance and clinical judgement. This is not an official Ministry of Health service.</p></details>`;
  // "+1 wk" is this week when the dashboard shows the latest forecast
  document.querySelectorAll('#hor button').forEach(b=>{if(+b.dataset.h===1)b.title='This week';});
 }
