@@ -60,6 +60,7 @@ html{scroll-padding-top:80px}
 .sitenav .nv-burger i{position:relative;width:18px;height:2px;background:currentColor;border-radius:2px}.sitenav .nv-burger i:before,.sitenav .nv-burger i:after{content:"";position:absolute;left:0;width:18px;height:2px;background:currentColor;border-radius:2px}
 .sitenav .nv-burger i:before{top:-6px}.sitenav .nv-burger i:after{top:6px}
 .sitenav.open .nv-burger i{background:transparent}.sitenav.open .nv-burger i:before{top:0;transform:rotate(45deg)}.sitenav.open .nv-burger i:after{top:0;transform:rotate(-45deg)}
+.sitenav button,#tipfab,[id^=tip] button{width:auto}.sitenav .nv-burger{min-height:0;font-size:14.5px}
 .sitenav a:focus-visible,.sitenav summary:focus-visible,.sitenav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sitenav .nv-main .nv-mc{display:none}
 @media(max-width:1499px){.sitenav .logo small{display:none}}
@@ -349,7 +350,7 @@ footer{font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
 <footer class="band"><div class="wrap">
  <p style="margin:0 0 6px;color:var(--ink);font-size:16px">Powered by <b>Dr Aajay</b> · <b>Aajay-Net</b></p>
  <p style="margin:0 0 6px;color:var(--ink);font-weight:600">© 2026 Dr. Abdul Joseph Fofanah (Dr Aajay)</p>
- Salone Health Watch Radar · All rights reserved · Data: OCHA ROWCA sub-national Ebola time series and WHO patient database; simulated data is labelled. Built 2026-12-02.
+ Salone Health Watch Radar · All rights reserved · Data: OCHA ROWCA sub-national Ebola time series and WHO patient database; simulated data is labelled. Built 2026-12-03.
 </div></footer>
 <script>{const nav=document.querySelector('.sitenav'),here=()=>{const p=location.pathname,h=location.hash.slice(1);let k='home',dis=null;
 if(/\/reports\//.test(p))k='reports';else if(/\/partners\//.test(p))k='partners';else if(/\/staff\//.test(p))k='staff';else if(/\/report-case\//.test(p))k='hw';else if(/\/report\//.test(p))k='report';else if(/\/facilities\//.test(p))k='facilities';else if(/\/professionals\//.test(p))k=h==='join'?'join':'pros';else if(/\/toolkit\//.test(p))k='kit';else if(/\/emergency\//.test(p))k='emergency';else if(/\/dispatch\//.test(p))k='ems';else if(/\/nexus\//.test(p))k='nexus';else if(p.includes('/ebola-2014')){k='disease';dis='ebola-replay'}

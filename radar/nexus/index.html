@@ -146,6 +146,7 @@ footer.copy{max-width:820px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size
 .sitenav .nv-burger i{position:relative;width:18px;height:2px;background:currentColor;border-radius:2px}.sitenav .nv-burger i:before,.sitenav .nv-burger i:after{content:"";position:absolute;left:0;width:18px;height:2px;background:currentColor;border-radius:2px}
 .sitenav .nv-burger i:before{top:-6px}.sitenav .nv-burger i:after{top:6px}
 .sitenav.open .nv-burger i{background:transparent}.sitenav.open .nv-burger i:before{top:0;transform:rotate(45deg)}.sitenav.open .nv-burger i:after{top:0;transform:rotate(-45deg)}
+.sitenav button,#tipfab,[id^=tip] button{width:auto}.sitenav .nv-burger{min-height:0;font-size:14.5px}
 .sitenav a:focus-visible,.sitenav summary:focus-visible,.sitenav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sitenav .nv-main .nv-mc{display:none}
 @media(max-width:1499px){.sitenav .logo small{display:none}}
@@ -337,8 +338,9 @@ table.m tr.on th{color:var(--vi)}table.m td.on{outline:2px solid var(--vi);outli
 <nav class="sitenav" aria-label="Main menu"><div class="in"><a class="logo" href="../"><i></i><span>Salone Health Watch Radar<small>Early warning · Sierra Leone</small></span></a><ul class="nv-main" id="mainmenu"><li><details class="dis-menu"><summary>Diseases</summary><div class="dd dis" role="menu"><div class="nv-hd">19 diseases monitored</div><a data-dis="malaria" href="../simulated/#malaria">Malaria</a><a data-dis="pneumonia" href="../simulated/#pneumonia">Pneumonia</a><a data-dis="diarrhoea" href="../simulated/#diarrhoea">Diarrhoeal Disease</a><a data-dis="tuberculosis" href="../simulated/#tuberculosis">Tuberculosis</a><a data-dis="typhoid" href="../simulated/#typhoid">Typhoid Fever</a><a data-dis="malnutrition" href="../simulated/#malnutrition">Severe Acute Malnutrition</a><a data-dis="diabetes" href="../simulated/#diabetes">Diabetes</a><a data-dis="hypertension" href="../simulated/#hypertension">Hypertension</a><a data-dis="hiv" href="../simulated/#hiv">HIV/AIDS</a><a data-dis="hepb" href="../simulated/#hepb">Hepatitis B</a><a data-dis="hepc" href="../simulated/#hepc">Hepatitis C</a><a data-dis="hepae" href="../simulated/#hepae">Acute Hepatitis (A and E)</a><a data-dis="cholera" href="../simulated/#cholera">Cholera</a><a data-dis="measles" href="../simulated/#measles">Measles</a><a data-dis="lassa" href="../simulated/#lassa">Lassa Fever</a><a data-dis="mpox" href="../simulated/#mpox">Mpox</a><a data-dis="meningitis" href="../simulated/#meningitis">Meningitis</a><a data-dis="yellowfever" href="../simulated/#yellowfever">Yellow Fever</a><a data-dis="emerging" href="../simulated/#emerging">Emerging Outbreaks</a><div class="nv-ft"><a data-dis="ebola-replay" href="../ebola-2014/">Ebola 2014–15 replay (real data) →</a><a href="../#diseases">All diseases →</a></div></div></details></li><li><a class="m" data-nav="facilities" href="../facilities/">Health Centres</a></li><li><a class="m" data-nav="reports" href="../reports/">Reports</a></li><li><a class="m" data-nav="nexus" href="../nexus/">Nexus</a></li><li><details class="hw-menu"><summary>Health Workers</summary><div class="dd hw" role="menu"><div class="nv-col"><div class="nv-hd">Report and respond</div><a data-nav2="hw" href="../report-case/"><b>Report or confirm a case</b><small>Case, lab result and weekly forms</small></a><a data-nav2="ems" href="../dispatch/" class="lock"><b><svg width="13" height="14" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="2" y="9.5" width="16" height="11" rx="2.5"/><path d="M5.5 9.5V6.5a4.5 4.5 0 0 1 9 0v3"/></svg>Ambulance and Emergency Board</b><small>Calls, triage, units, response times</small></a><a data-nav2="staff" href="../staff/" class="lock"><b><svg width="13" height="14" viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="2" y="9.5" width="16" height="11" rx="2.5"/><path d="M5.5 9.5V6.5a4.5 4.5 0 0 1 9 0v3"/></svg>Staff Inbox</b><small>Reports, accounts and alerts (sign in)</small></a></div><div class="nv-col"><div class="nv-hd">Resources</div><a data-nav2="kit" href="../toolkit/"><b>Health Worker Toolkit</b><small>When to report, case definitions, IPC, contacts</small></a><a data-nav2="pros" href="../professionals/"><b>Professionals Directory</b><small>Verified doctors, nurses, lab staff and more</small></a><a data-nav2="join" href="../professionals/#join"><b>Create your professional profile</b><small>Register, sign in, update your details</small></a></div></div></details></li><li><a class="m" data-nav="partners" href="../partners/">Partners</a></li><li class="nv-mc"><a class="m" data-nav="report" href="../report/">Report a Concern</a></li></ul><div class="nv-acts"><a class="nv-btn concern" data-nav="report" href="../report/">Report a Concern</a><a class="nv-btn sos" data-nav="emergency" href="../emergency/" aria-label="Emergency: call 112"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg><b>112</b><span>Emergency</span></a><button class="nv-burger" type="button" aria-expanded="false" aria-controls="mainmenu"><i></i><span>Menu</span></button></div></div></nav><button type="button" class="tipfab" id="tipfab" aria-haspopup="dialog" aria-controls="tipsdlg"><span class="hb"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-8-5.3-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.7 12 21 12 21z"/></svg></span><span class="lb">Health Tips</span></button><div class="tipteaser" id="tipteaser" role="status"><b>Health tip</b><span></span><button type="button" class="x" aria-label="Dismiss tip">×</button></div><dialog class="tips" id="tipsdlg" aria-labelledby="tipsttl"><div class="hd"><h2 id="tipsttl">Stay Safe: Health Tips</h2><button type="button" class="close" aria-label="Close">×</button></div><div class="tpchips" role="group" aria-label="Choose a disease"></div><div class="tpstage" aria-live="polite"></div><div class="bar" aria-hidden="true"><i></i></div><div class="ctl"><button type="button" data-k="prev" aria-label="Previous tip">←</button><button type="button" data-k="play" aria-label="Pause slideshow">❚❚</button><button type="button" data-k="next" aria-label="Next tip">→</button><span class="n"></span><a class="wa" target="_blank" rel="noopener">Share</a></div><div class="ft">General health information, not medical advice. Follow guidance from the Ministry of Health and your health worker. Public health hotline <a href="tel:117">117</a> · Emergencies <a href="tel:112">112</a>.</div></dialog>
 <main class="nx" id="nx">
  <div class="bar">
-  <div class="ttl"><h1><b>Nexus</b> · Aajay-Net</h1><p>Every health centre on the model's network: how districts pass disease signals, the hidden links it learned, and where hotspots are forecast.</p></div>
+  <div class="ttl"><h1><b>Nexus</b> · Aajay-Net</h1><p>Every health centre on the model's network, by district or chiefdom: how places pass disease signals, the hidden links it learned, and where hotspots are forecast.</p></div>
   <div class="ctl">
+   <label>Level<span class="seg" id="lvseg" role="group" aria-label="Map level"><button type="button" data-m="d" aria-pressed="true">Districts</button><button type="button" data-m="c" aria-pressed="false">Chiefdoms</button></span></label>
    <label>Disease<select id="dis" aria-label="Disease"></select></label>
    <label>Forecast<span class="seg" id="hz" role="group" aria-label="Weeks ahead"></span></label>
    <button class="ib" id="tour" type="button" title="Walk through the four steps">▶ Tour</button>
@@ -479,7 +481,7 @@ const RADAR = (() => {
   /* Health facilities (MoHS / GRID3 national list): loaded once, used offline for nearest-facility distances */
   let facP = null;
   const facilities = (base = '../') => facP || (facP = fetch(base + 'facilities.json').then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); return d; }));
+    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); if (d.chiefdoms) d.list.forEach(f => { f.chiefdomName = f.chiefdom != null ? d.chiefdoms[f.chiefdom] : ''; }); return d; }));
   const kmBetween = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, x))); };
   function nearest(list, lat, lon, k = 1, test = null) {
     const best = [];
@@ -553,7 +555,12 @@ const STEPS = [
  ['Share signals', 'Districts pass signals to each other along travel links (blue), stronger where more people move. Moving dots show signals flowing from busier districts.'],
  ['Hidden links', 'Aajay-Net adds links it learned from the data (violet, dashed) that a travel map misses. Each disease group has its own learned network.'],
  ['Hotspots', 'The forecast: district areas and their health centres take the risk colour. Rings mark High and Very high. Tap a district for its range.']];
+const STEPS_C = ['Each chiefdom reads its own recent weeks of cases. Bigger circles mean more cases now. Dots are health centres, linked to their chiefdom.',
+ 'Chiefdoms pass signals to neighbours that share a border (blue). Moving dots show signals flowing from busier chiefdoms.',
+ 'District-level learned links (violet) still shape each district\'s total, which the chiefdoms share.',
+ 'The forecast by chiefdom. Each takes its district\'s alert, one step higher where it is forecast to carry at least 15% more than its usual share of the district\'s cases, one step lower at 13% less. Numbers add up to the district forecast.'];
 let D = null, F = null, k = 0, wi = 0, hz = 1, step = 3, sel = null, selF = null, tourT = 0, playT = 0, raf = 0;
+let mode = 'd', CM = null, CD = {}, cLoading = null;
 const lay = { fac: true, spoke: true, ref: false, travel: true, learned: true, flow: true, area: true, labels: true };
 const LAYERS = [['fac', 'Health centres', 'All 1,527 hospitals, CHCs, CHPs, MCHPs and clinics'], ['spoke', 'District membership', 'Thin line from each health centre to its district hub'],
   ['ref', 'Referral links', 'Each health centre to the nearest hospital in its district'], ['travel', '<span class="sw" style="border-color:#2b5a9b"></span>Travel links', 'District travel graph the model uses'],
@@ -581,6 +588,7 @@ const hist = (d, w, n) => D.obs[d][n].slice(w, w + 12);
 const fmt = v => v == null ? '–' : v >= 100 ? Math.round(v).toLocaleString() : v >= 10 ? v.toFixed(0) : v.toFixed(1);
 const wkDate = (w, add = 0) => { const t = new Date(D.weeks[w]); t.setDate(t.getDate() + 7 * add); return t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
 const dis = () => D.diseases[k], grp = () => dis().group;
+const ringPath = rings => { cx.beginPath(); rings.forEach(r => { if (r.length < 3) return; r.forEach(([la, lo], j) => { const [x, y] = P(la, lo); j ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.closePath(); }); };
 let hulls = [], refs = [], hubXY = [], facDist = [], flows = [];
 function hull(pts) { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]); if (pts.length < 3) return pts; const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
   const lo = [], up = []; for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
@@ -588,7 +596,7 @@ function hull(pts) { pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]
 function prep() {
   const idx = Object.fromEntries(D.names.map((n, i) => [n, i]));
   facDist = F.list.map(f => idx[f.district] ?? -1);
-  hulls = D.names.map((n, i) => hull(F.list.filter((f, j) => facDist[j] === i).map(f => [f.lat, f.lon]).concat([[D.lat[i], D.lon[i]]])));
+  hulls = D.names.map((n, i) => CM && CM.dshape && CM.dshape[n] ? CM.dshape[n] : [hull(F.list.filter((f, j) => facDist[j] === i).map(f => [f.lat, f.lon]).concat([[D.lat[i], D.lon[i]]]))]);
   refs = F.list.map((f, j) => { if (f.type === 'Hospital') return -1; let b = -1, bd = 1e9; F.list.forEach((g, m) => { if (g.type === 'Hospital' && facDist[m] === facDist[j]) { const d = (g.lat - f.lat) ** 2 + (g.lon - f.lon) ** 2; if (d < bd) { bd = d; b = m; } } }); return b; });
 }
 
@@ -596,6 +604,7 @@ function prep() {
 const cs = () => getComputedStyle(document.body);
 function draw(ts = performance.now()) {
   if (!D || !F || !base) return;
+  if (mode === 'c') { if (CM && CD[dis().key]) drawC(ts); return; }
   const dark = document.body.classList.contains('wall') || matchMedia('(prefers-color-scheme: dark)').matches && !document.body.classList.contains('light');
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, Hh);
   const d = dis().key, n = N(), vals = D.names.map((_, i) => now(d, wi, i)), mx = Math.max(1e-9, ...vals);
@@ -603,9 +612,9 @@ function draw(ts = performance.now()) {
   hubXY = D.names.map((_, i) => P(D.lat[i], D.lon[i]));
   const focus = sel != null ? sel : selF != null ? facDist[selF] : null, dim = i => focus != null && i !== focus;
   // hotspot areas
-  if (step >= 3 && lay.area) hulls.forEach((h, i) => { if (h.length < 3) return; const lv = fc[i].lv; cx.beginPath(); h.forEach(([la, lo], j) => { const [x, y] = P(la, lo); j ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.closePath();
-    cx.fillStyle = LC[lv] + (lv ? (dim(i) ? '22' : '44') : '18'); cx.fill(); cx.strokeStyle = LC[lv] + (lv ? '99' : '40'); cx.lineWidth = lv >= 2 ? 1.6 : 1; cx.stroke(); });
-  else hulls.forEach(h => { if (h.length < 3) return; cx.beginPath(); h.forEach(([la, lo], j) => { const [x, y] = P(la, lo); j ? cx.lineTo(x, y) : cx.moveTo(x, y); }); cx.closePath(); cx.strokeStyle = dark ? '#ffffff14' : '#0f2a4a14'; cx.lineWidth = 1; cx.stroke(); });
+  if (step >= 3 && lay.area) hulls.forEach((h, i) => { const lv = fc[i].lv; ringPath(h);
+    cx.fillStyle = LC[lv] + (lv ? (dim(i) ? '22' : '55') : '18'); cx.fill(); cx.strokeStyle = LC[lv] + (lv ? 'bb' : '50'); cx.lineWidth = lv >= 2 ? 1.8 : 1.1; cx.stroke(); });
+  else hulls.forEach(h => { ringPath(h); cx.fillStyle = dark ? '#ffffff06' : '#0f2a4a06'; cx.fill(); cx.strokeStyle = dark ? '#ffffff30' : '#0f2a4a30'; cx.lineWidth = 1.1; cx.stroke(); });
   // spokes and referrals
   const fz = Math.min(2.2, Math.max(.8, view.s ** .5));
   if (lay.fac && (lay.spoke || lay.ref)) {
@@ -660,6 +669,7 @@ function draw(ts = performance.now()) {
 
 /* ---------- side panels ---------- */
 function hot() {
+  if (mode === 'c') return hotC();
   const d = dis(), n = N(), rows = D.names.map((nm, i) => ({ i, nm, ...fcRow(d.key, wi, i, hz), now: now(d.key, wi, i), fac: facDist.filter(x => x === i).length, pop: D.pop[i] }))
     .sort((a, b) => b.lv - a.lv || b.mid - a.mid);
   const al = rows.filter(r => r.lv >= 2), facs = al.reduce((s, r) => s + r.fac, 0), pop = al.reduce((s, r) => s + r.pop, 0);
@@ -677,6 +687,7 @@ function spark(arr, f) {
   return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto"><line x1="${X(j0)}" x2="${X(j0)}" y1="4" y2="${h - 4}" stroke="var(--line)" stroke-dasharray="3 3"/><polygon points="${band}" fill="#6d4fc233"/><polyline points="${line}" fill="none" stroke="var(--ink)" stroke-width="2"/><polyline points="${mid}" fill="none" stroke="#6d4fc2" stroke-width="2" stroke-dasharray="5 4"/>${f.map((r, j) => `<circle cx="${X(j0 + 1 + j)}" cy="${Y(r.mid)}" r="3.5" fill="${LC[r.lv]}" stroke="var(--card)"/>`).join('')}<text x="6" y="12" font-size="11" fill="var(--muted)">last 12 weeks</text><text x="${w - 6}" y="12" font-size="11" fill="var(--muted)" text-anchor="end">forecast</text></svg>`;
 }
 function detail() {
+  if (mode === 'c') return detailC();
   const i = sel != null ? sel : selF != null ? facDist[selF] : null; if (i == null) return;
   const d = dis(), f = selF != null ? F.list[selF] : null, fcs = [1, 2, 3, 4].slice(0, H()).map(h => fcRow(d.key, wi, i, h));
   const tl = D.travel.filter(([a, b]) => a === i || b === i).map(([a, b, w]) => [a === i ? b : a, w]).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -708,7 +719,7 @@ function matrix() {
   $('mxp').textContent = `Risk level forecast for the week of ${wkDate(wi, hz)} (${hz} week${hz > 1 ? 's' : ''} ahead). 1 Moderate, 2 High, 3 Very high. Tap a cell to show that disease and district on the network.`;
 }
 function setStep(s) { step = s; $('steps').querySelectorAll('button').forEach((b, i) => i === s ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
-  $('cap').innerHTML = `<b>Step ${s + 1} of 4 · ${STEPS[s][0]}</b>${esc(STEPS[s][1])}`; draw(); }
+  const txt = mode === 'c' ? STEPS_C[s] : STEPS[s][1]; $('cap').innerHTML = `<b>Step ${s + 1} of 4 · ${STEPS[s][0]}${mode === 'c' ? ' · chiefdoms' : ''}</b>${esc(txt)}`; draw(); }
 function all() { hot(); detail(); matrix(); layers(); $('wkl').textContent = `Made ${wkDate(wi)} → week of ${wkDate(wi, hz)}`; draw(); }
 function tab(t) { document.querySelectorAll('.ntabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.t === t))); ['hot', 'sel', 'lay'].forEach(x => $('p-' + x).hidden = x !== t); }
 
@@ -726,16 +737,18 @@ cv.addEventListener('pointermove', e => {
   if (pts.has(e.pointerId)) pts.set(e.pointerId, [e.offsetX, e.offsetY]);
   if (pinch && pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt(pinch.cx, pinch.cy, pinch.s * d / pinch.d, pinch); drag.moved = true; return; }
   if (drag && pts.size === 1) { const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; cv.classList.add('drag'); view.x = drag.vx + dx; view.y = drag.vy + dy; draw(); } return; }
-  const h = pick(e.offsetX, e.offsetY), t = $('tip');
+  const h = mode === 'c' ? pickC(e.offsetX, e.offsetY) : pick(e.offsetX, e.offsetY), t = $('tip');
   if (!h) { t.hidden = true; return; }
   const d = dis().key;
+  if (mode === 'c') { tipC(h, t); t.hidden = false; t.style.left = Math.min(e.offsetX + 14, W - t.offsetWidth - 8) + 'px'; t.style.top = Math.min(e.offsetY + 14, Hh - t.offsetHeight - 8) + 'px'; return; }
   if (h.hub != null) { const r = fcRow(d, wi, h.hub, hz); t.innerHTML = `<b>${esc(D.names[h.hub])}</b>${esc(dis().label)}: ${LV[r.lv]} · ${fmt(r.mid)} (${fmt(r.lo)}–${fmt(r.hi)}) week of ${wkDate(wi, hz)}<br>Now: ${fmt(now(d, wi, h.hub))} a week`; }
   else { const f = F.list[h.fac], i = facDist[h.fac], r = fcRow(d, wi, i, hz); t.innerHTML = `<b>${esc(f.name)}</b>${esc(f.type)} · ${esc(f.district)}<br>District risk: ${LV[r.lv]}`; }
   t.hidden = false; const tx = Math.min(e.offsetX + 14, W - t.offsetWidth - 8), ty = Math.min(e.offsetY + 14, Hh - t.offsetHeight - 8); t.style.left = tx + 'px'; t.style.top = ty + 'px';
 });
 cv.addEventListener('pointerup', e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; cv.classList.remove('drag');
-  if (drag && !drag.moved) { const h = pick(e.offsetX, e.offsetY);
-    if (!h) { sel = null; selF = null; tab('hot'); } else if (h.hub != null) { sel = sel === h.hub ? null : h.hub; selF = null; if (sel != null) tab('sel'); } else { selF = h.fac; sel = null; tab('sel'); }
+  if (drag && !drag.moved) { const h = mode === 'c' ? pickC(e.offsetX, e.offsetY) : pick(e.offsetX, e.offsetY);
+    if (mode === 'c' && h && h.c != null) { sel = sel === h.c ? null : h.c; selF = null; if (sel != null) tab('sel'); }
+    else if (!h) { sel = null; selF = null; tab('hot'); } else if (h.hub != null) { sel = sel === h.hub ? null : h.hub; selF = null; if (sel != null) tab('sel'); } else { selF = h.fac; sel = null; tab('sel'); }
     hot(); detail(); matrix(); draw(); }
   drag = null; });
 cv.addEventListener('pointerleave', () => { $('tip').hidden = true; });
@@ -750,10 +763,10 @@ $('p-hot').onclick = e => { const li = e.target.closest('[data-i]'); if (!li) re
 $('p-sel').onclick = e => { const a = e.target.closest('[data-f]'); if (!a) return; e.preventDefault(); selF = +a.dataset.f; sel = null; detail(); draw(); };
 $('p-lay').onchange = e => { const c = e.target.closest('[data-l]'); if (c) { lay[c.dataset.l] = c.checked; draw(); } };
 document.querySelector('.ntabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) tab(b.dataset.t); };
-$('mx').onclick = e => { const c = e.target.closest('[data-k]'); if (!c) return; k = +c.dataset.k; $('dis').value = k; if (c.dataset.i) { sel = +c.dataset.i; selF = null; tab('sel'); } setStep(3); all(); $('cwrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-$('dis').onchange = () => { k = +$('dis').value; all(); };
+$('mx').onclick = e => { const c = e.target.closest('[data-k]'); if (!c) return; k = +c.dataset.k; $('dis').value = k; if (c.dataset.i) { if (mode === 'c') setMode('d'); sel = +c.dataset.i; selF = null; tab('sel'); } setStep(3); all(); $('cwrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('dis').onchange = () => { k = +$('dis').value; if (mode === 'c') loadC().then(all); else all(); };
 $('wk').oninput = () => { wi = +$('wk').value; all(); };
-$('busy').onclick = () => { const d = dis().key; let b = wi, bs = -1; D.weeks.forEach((_, w) => { const s = D.names.reduce((a, __, i) => { const r = fcRow(d, w, i, hz); return a + (r.lv >= 2 ? 10 + r.lv : 0); }, 0); if (s >= bs) { bs = s; b = w; } }); wi = b; $('wk').value = b; all(); };
+$('busy').onclick = () => { if (mode === 'c' && CD[dis().key] && CD[dis().key].level === 'chiefdom') { const f = CD[dis().key]; let b = wi, bs = -1; D.weeks.forEach((w, i) => { const o = f.origins.indexOf(w); if (o < 0) return; let sc = 0; for (let c = 0; c < CM.names.length; c++) { const v = +f.lvl[o][c * H() + hz - 1]; if (v >= 2) sc += 10 + v; } if (sc >= bs) { bs = sc; b = i; } }); wi = b; $('wk').value = b; all(); return; } const d = dis().key; let b = wi, bs = -1; D.weeks.forEach((_, w) => { const s = D.names.reduce((a, __, i) => { const r = fcRow(d, w, i, hz); return a + (r.lv >= 2 ? 10 + r.lv : 0); }, 0); if (s >= bs) { bs = s; b = w; } }); wi = b; $('wk').value = b; all(); };
 $('play').onclick = () => { if (playT) { clearInterval(playT); playT = 0; $('play').textContent = '▶'; return; } $('play').textContent = '❚❚';
   playT = setInterval(() => { wi = (wi + 1) % D.weeks.length; $('wk').value = wi; all(); }, 1300); };
 const stopTour = () => { clearTimeout(tourT); tourT = 0; $('tour').classList.remove('on'); $('tour').textContent = '▶ Tour'; };
@@ -768,9 +781,127 @@ addEventListener('keydown', e => { if (e.target.closest('input,select,textarea')
   else if (/^[1-4]$/.test(e.key)) { stopTour(); setStep(+e.key - 1); } });
 new ResizeObserver(size).observe(wrap);
 
+
+/* ---------- chiefdom level ---------- */
+const cRow = (c, h) => { const f = CD[dis().key], o = f.origins.indexOf(D.weeks[wi]); if (o < 0) return null; const i = c * H() + h - 1;
+  const lv = f.level === 'chiefdom' ? +f.lvl[o][i] : fcRow(dis().key, wi, cdi[c], h).lv; return { mid: f.exp[o][i], lo: f.lo[o][i], hi: f.hi[o][i], lv }; };
+const cNow = c => { const f = CD[dis().key], s = f.obs[c], i = Math.round((new Date(D.weeks[wi]) - new Date(f.obs_from)) / 6048e5); const v = s.slice(Math.max(0, i - 3), i + 1).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
+const cHist = c => { const f = CD[dis().key], i = Math.round((new Date(D.weeks[wi]) - new Date(f.obs_from)) / 6048e5); return f.obs[c].slice(Math.max(0, i - 11), i + 1); };
+let cdi = [], cFac = [], cXY = [];
+function loadC() {
+  const d = dis().key;
+  const meta = CM ? Promise.resolve(CM) : fetch('chiefdoms.json').then(r => r.json()).then(m => { CM = m; cdi = m.district.map(x => D.names.indexOf(x));
+    cFac = F.list.map(f => f.chiefdom == null ? -1 : f.chiefdom); return m; });
+  return meta.then(() => CD[d] ? CD[d] : fetch('c/' + d + '.json').then(r => r.json()).then(x => (CD[d] = x)))
+    .catch(() => { $('cap').innerHTML = '<b>Could not load</b>The chiefdom data did not load. Check your connection.'; });
+}
+function setMode(m) {
+  mode = m; sel = null; selF = null; $('lvseg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === m)));
+  $('mx').closest('.mx').hidden = false;
+  if (m === 'c') { $('cap').innerHTML = '<b>Loading chiefdoms…</b>'; loadC().then(() => { setStep(step); all(); }); } else { setStep(step); all(); }
+}
+$('lvseg').onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m !== mode) { stopTour(); setMode(b.dataset.m); } };
+function inPoly(x, y, ring) { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; }
+const unP = (x, y) => [((x - view.x) / view.s - base.ox) / (base.c * base.s), (base.oy - (y - view.y) / view.s) / base.s];   // -> [lon, lat]
+function pickC(mx, my) {
+  for (let c = 0; c < cXY.length; c++) { const [x, y] = cXY[c]; if ((x - mx) ** 2 + (y - my) ** 2 < 9 ** 2) return { c }; }
+  if (lay.fac) { let b = -1, bd = 8 ** 2; F.list.forEach((f, j) => { const [x, y] = P(f.lat, f.lon), d = (x - mx) ** 2 + (y - my) ** 2; if (d < bd) { bd = d; b = j; } }); if (b >= 0) return { fac: b }; }
+  const [lon, lat] = unP(mx, my);
+  for (let c = 0; c < CM.names.length; c++) if (CM.shape[c].some(r => inPoly(lon, lat, r))) return { c };
+  return null;
+}
+function tipC(h, t) {
+  if (h.c != null) { const r = cRow(h.c, hz); t.innerHTML = `<b>${esc(CM.names[h.c])}</b>${esc(CM.district[h.c])} · ${esc(dis().label)}<br>${r ? `${LV[r.lv]} · ${fmt(r.mid)} (${fmt(r.lo)}–${fmt(r.hi)}) week of ${wkDate(wi, hz)}` : 'No chiefdom forecast for this week'}<br>Now: ${fmt(cNow(h.c))} a week`; }
+  else { const f = F.list[h.fac], c = cFac[h.fac], r = c >= 0 ? cRow(c, hz) : null; t.innerHTML = `<b>${esc(f.name)}</b>${esc(f.type)} · ${esc(f.chiefdomName || '')}, ${esc(f.district)}${r ? `<br>Chiefdom risk: ${LV[r.lv]}` : ''}`; }
+}
+function drawC(ts) {
+  const dark = document.body.classList.contains('wall') || matchMedia('(prefers-color-scheme: dark)').matches && !document.body.classList.contains('light');
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, Hh);
+  const n = CM.names.length, rows = CM.names.map((_, c) => cRow(c, hz)), vals = CM.names.map((_, c) => cNow(c));
+  const mxv = Math.max(1e-9, ...vals), fmx = Math.max(1e-9, ...rows.map(r => r ? r.mid : 0));
+  cXY = CM.lat.map((a, c) => P(a, CM.lon[c]));
+  const focus = sel != null ? sel : selF != null ? cFac[selF] : null, fd = focus != null ? CM.district[focus] : null;
+  const dim = c => focus != null && c !== focus && !(CM.adj.some(([a, b]) => (a === focus && b === c) || (b === focus && a === c)));
+  // chiefdom areas
+  CM.shape.forEach((rings, c) => { const r = rows[c], lv = r ? r.lv : 0;
+    cx.beginPath(); rings.forEach(ring => ring.forEach(([lo, la], j) => { const [x, y] = P(la, lo); j ? cx.lineTo(x, y) : cx.moveTo(x, y); }));
+    cx.fillStyle = step >= 3 ? LC[lv] + (lv ? (dim(c) ? '30' : 'aa') : (dark ? '22' : '40')) : (dark ? '#1c2a40' : '#ece7dd'); cx.fill('evenodd');
+    cx.strokeStyle = c === focus ? '#6d4fc2' : (dark ? '#0e1726' : '#ffffff'); cx.lineWidth = c === focus ? 3 : 1; cx.stroke(); });
+  // district outlines
+  cx.strokeStyle = dark ? '#ffffff55' : '#0f2a4a66'; cx.lineWidth = 1.6;
+  hulls.forEach(h => { ringPath(h); cx.stroke(); });
+  // links between neighbouring chiefdoms (shared borders) and learned district links
+  if (step >= 1 && lay.travel) { cx.lineCap = 'round'; CM.adj.forEach(([a, b]) => { const same = CM.district[a] === CM.district[b];
+    cx.strokeStyle = '#2b5a9b'; cx.globalAlpha = (focus != null && a !== focus && b !== focus) ? .06 : same ? .35 : .18; cx.lineWidth = same ? 1.4 : 1;
+    cx.beginPath(); cx.moveTo(...cXY[a]); cx.lineTo(...cXY[b]); cx.stroke(); }); cx.globalAlpha = 1; }
+  if (step >= 2 && lay.learned) { const hub = D.names.map((_, i) => P(D.lat[i], D.lon[i])); cx.setLineDash([6, 6]);
+    D.learned[grp()].forEach(([a, b, w]) => { const [x1, y1] = hub[a], [x2, y2] = hub[b], mx2 = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1;
+      cx.strokeStyle = '#6d4fc2'; cx.globalAlpha = .25 + .35 * w; cx.lineWidth = 1 + 3 * w; cx.beginPath(); cx.moveTo(x1, y1); cx.quadraticCurveTo(mx2 - dy * .22, my + dx * .22, x2, y2); cx.stroke(); });
+    cx.setLineDash([]); cx.globalAlpha = 1; }
+  // signal flow along borders, from busier chiefdoms
+  if (step >= 1 && step <= 3 && lay.flow && lay.travel) { const t = ts / 1700, sig = vals.map(v => v / mxv);
+    CM.adj.forEach(([a, b], q) => { const [s0, e0] = sig[a] >= sig[b] ? [a, b] : [b, a], st = sig[s0]; if (st < .25 || (focus != null && s0 !== focus && e0 !== focus)) return;
+      const u = (t * .8 + q / 37) % 1, x = cXY[s0][0] + (cXY[e0][0] - cXY[s0][0]) * u, y = cXY[s0][1] + (cXY[e0][1] - cXY[s0][1]) * u;
+      cx.globalAlpha = Math.sin(u * Math.PI); cx.fillStyle = '#2b5a9b'; cx.beginPath(); cx.arc(x, y, 2.6, 0, 7); cx.fill(); }); cx.globalAlpha = 1; }
+  // health centres and their chiefdom
+  const fz = Math.min(2.2, Math.max(.8, view.s ** .5));
+  if (lay.fac) {
+    if (lay.spoke) { cx.lineWidth = .5; cx.strokeStyle = dark ? '#9fb3cc' : '#5f7590'; F.list.forEach((f, j) => { const c = cFac[j]; if (c < 0) return; cx.globalAlpha = dim(c) ? .04 : .14;
+      const [x, y] = P(f.lat, f.lon); cx.beginPath(); cx.moveTo(x, y); cx.lineTo(...cXY[c]); cx.stroke(); }); cx.globalAlpha = 1; }
+    F.list.forEach((f, j) => { const c = cFac[j], [x, y] = P(f.lat, f.lon); if (x < -10 || y < -10 || x > W + 10 || y > Hh + 10) return; const r = rows[c];
+      cx.globalAlpha = c >= 0 && dim(c) && j !== selF ? .25 : 1; cx.fillStyle = step >= 3 && r ? LC[r.lv] : (f.type === 'Hospital' ? '#c8281f' : dark ? '#c9d4e3' : '#55667d');
+      cx.beginPath(); cx.arc(x, y, (TYPE_R[f.type] || 2.4) * fz * .8 * (j === selF ? 1.8 : 1), 0, 7); cx.fill();
+      if (f.type === 'Hospital' || j === selF || step >= 3) { cx.lineWidth = j === selF ? 2.5 : .8; cx.strokeStyle = j === selF ? '#6d4fc2' : (dark ? '#0e1726' : '#fff'); cx.stroke(); } });
+    cx.globalAlpha = 1; }
+  // chiefdom nodes
+  CM.names.forEach((nm, c) => { const [x, y] = cXY[c], r0 = rows[c], lv = r0 ? r0.lv : 0, v = step < 3 ? vals[c] / mxv : (r0 ? r0.mid : 0) / fmx, r = 2.5 + 9 * Math.sqrt(v);
+    cx.globalAlpha = dim(c) ? .3 : 1;
+    if (step >= 3 && lv >= 2) { const ph = (ts / 1400 + c / 11) % 1; cx.strokeStyle = LC[lv]; cx.lineWidth = 2.5; cx.globalAlpha = (dim(c) ? .15 : .7) * (1 - ph); cx.beginPath(); cx.arc(x, y, r + 3 + 12 * ph, 0, 7); cx.stroke(); cx.globalAlpha = dim(c) ? .3 : 1; }
+    cx.fillStyle = step >= 3 ? LC[lv] : (dark ? '#e6edf7' : '#0f2a4a'); cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.lineWidth = c === sel ? 3 : 1.5; cx.strokeStyle = c === sel ? '#6d4fc2' : (dark ? '#0e1726' : '#fff'); cx.stroke(); });
+  cx.globalAlpha = 1;
+  // labels: district names when zoomed out; chiefdom names when zoomed in, for hotspots, or the selection
+  if (lay.labels) { cx.textAlign = 'center'; cx.lineWidth = 4; cx.strokeStyle = dark ? '#0e1726' : '#f8f6f1'; cx.fillStyle = dark ? '#eef2f8' : '#14233a';
+    if (view.s < 2.2) { cx.font = `800 ${Math.round(13 * Math.min(1.4, fz))}px system-ui,sans-serif`; D.names.forEach((nm, i) => { const [x, y] = P(D.lat[i], D.lon[i]); const l = nm.replace('Western Area ', 'WA ').toUpperCase(); cx.globalAlpha = .55; cx.strokeText(l, x, y - 14); cx.fillText(l, x, y - 14); }); cx.globalAlpha = 1; }
+    cx.font = `700 ${Math.round(11.5 * Math.min(1.5, fz))}px system-ui,sans-serif`;
+    CM.names.forEach((nm, c) => { const r0 = rows[c]; if (!(view.s >= 2.2 || c === focus || (step >= 3 && r0 && r0.lv >= 2))) return; const [x, y] = cXY[c]; cx.strokeText(nm, x, y - 9); cx.fillText(nm, x, y - 9); }); }
+  cancelAnimationFrame(raf);
+  if ((step >= 1 && lay.flow) || step >= 3) raf = requestAnimationFrame(draw);
+}
+function hotC() {
+  const d = dis(), f = CD[d.key], acc = CM.accuracy[d.key] || {};
+  const rows = CM.names.map((nm, c) => ({ c, nm, r: cRow(c, hz), pop: CM.pop[c], fac: cFac.filter(x => x === c).length })).filter(x => x.r)
+    .sort((a, b) => b.r.lv - a.r.lv || b.r.mid / b.pop - a.r.mid / a.pop);
+  const al = rows.filter(x => x.r.lv >= 2), facs = al.reduce((s, x) => s + x.fac, 0), pop = al.reduce((s, x) => s + x.pop, 0);
+  const note = f.level === 'chiefdom'
+    ? `Forecast at <b>chiefdom level</b>. On the test year, the chiefdom split was ${acc.split_gain_vs_population != null ? Math.round(acc.split_gain_vs_population * 100) + '%' : '–'} more accurate than splitting by population${acc.split_gain_vs_longrun != null ? ` and ${Math.round(acc.split_gain_vs_longrun * 100)}% more than each chiefdom's usual share` : ''}.`
+    : `Forecast at <b>district level</b>: too few cases per chiefdom to forecast reliably. Chiefdoms show their district's risk; numbers are the expected split.`;
+  $('p-hot').innerHTML = `<div class="kp"><div><b>${al.length}</b><span>chiefdoms High or above</span></div><div><b>${facs.toLocaleString()}</b><span>health centres in them</span></div><div><b>${pop >= 1e6 ? (pop / 1e6).toFixed(1) + 'M' : Math.round(pop / 1e3) + 'k'}</b><span>people (estimated)</span></div></div>
+   <p class="hint" style="margin:0 0 8px">${esc(d.label)}: week of <b>${wkDate(wi, hz)}</b>. ${note}</p>
+   <ul class="rank">${rows.slice(0, 40).map(x => `<li data-c="${x.c}" class="${sel === x.c ? 'sel' : ''}"><i style="background:${LC[x.r.lv]}"></i><div><b>${esc(x.nm)}</b><small><span class="pill l${x.r.lv}">${LV[x.r.lv]}</span> · ${esc(CM.district[x.c])} · ${x.fac} health centres</small></div>
+     <div class="v">${fmt(x.r.mid)}<small><br>${fmt(x.r.lo)}–${fmt(x.r.hi)}</small></div></li>`).join('')}</ul>
+   <p class="hint" style="font-size:13px;margin-top:10px">Top 40 of ${rows.length} chiefdoms, highest risk and rate first. Chiefdom risk: the district's alert, one step higher where the chiefdom is forecast to carry at least 15% more than its usual share of the district's cases, one step lower at 13% less. ${esc(CM.boundary_note)}</p>`;
+}
+function detailC() {
+  const c = sel != null ? sel : selF != null ? cFac[selF] : null; if (c == null || c < 0) return;
+  const d = dis(), fc = F.list[selF] || null, fcs = [1, 2, 3, 4].slice(0, H()).map(h => cRow(c, h)).filter(Boolean);
+  const nb = CM.adj.filter(([a, b]) => a === c || b === c).map(([a, b]) => a === c ? b : a);
+  const fac = F.list.map((g, j) => [g, j]).filter(([, j]) => cFac[j] === c), cnt = {}; fac.forEach(([g]) => cnt[g.type] = (cnt[g.type] || 0) + 1);
+  $('p-sel').innerHTML = `<div class="det">${fc ? `<h2>${esc(fc.name)}</h2><div class="sub">${esc(fc.type)} · ${esc(fc.owner || '')}${fc.place ? ' · ' + esc(fc.place) : ''}</div>` : ''}
+   <h2 style="${fc ? 'font-size:17px' : ''}">${esc(CM.names[c])} chiefdom</h2><div class="sub">${esc(CM.district[c])} district · ${esc(d.label)} · about ${CM.pop[c].toLocaleString()} people${CM.pop_source[c] === 'estimate' ? ' (estimate)' : ''} · ${fac.length} health centres</div>
+   ${fcs.length ? spark(cHist(c), fcs) : ''}
+   <table><tr><th>Week of</th><th class="n">Forecast</th><th class="n">Likely range</th><th>Risk</th></tr>
+   ${fcs.map((r, h) => `<tr${h + 1 === hz ? ' style="font-weight:700"' : ''}><td>${wkDate(wi, h + 1)}</td><td class="n">${fmt(r.mid)}</td><td class="n">${fmt(r.lo)}–${fmt(r.hi)}</td><td><span class="pill l${r.lv}">${LV[r.lv]}</span></td></tr>`).join('')}</table>
+   <p class="hint" style="font-size:13px">${CD[d.key].level === 'chiefdom' ? 'Chiefdom forecasts add up to the district forecast.' : 'This disease is forecast at district level; risk shown is the district\'s.'}</p>
+   <h3>Neighbouring chiefdoms</h3><div class="links">${nb.map(j => { const r = cRow(j, hz); return `<div><a href="#" data-cj="${j}">${esc(CM.names[j])}</a><span>${r ? `<span class="pill l${r.lv}">${LV[r.lv]}</span>` : ''}</span></div>`; }).join('')}</div>
+   <h3>Health centres</h3><div class="hint" style="margin-bottom:6px">${Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${n} ${esc(t)}`).join(' · ')}</div>
+   <ul class="fl">${fac.slice(0, 25).map(([g, j]) => `<li><a href="#" data-f="${j}">${esc(g.name)}</a><small>${esc(g.type)}</small></li>`).join('')}</ul></div>`;
+}
+$('p-hot').addEventListener('click', e => { const li = e.target.closest('[data-c]'); if (!li) return; e.stopPropagation(); sel = +li.dataset.c; selF = null; tab('sel'); all(); }, true);
+$('p-sel').addEventListener('click', e => { const a = e.target.closest('[data-cj]'); if (!a) return; e.preventDefault(); e.stopPropagation(); sel = +a.dataset.cj; selF = null; all(); }, true);
 /* ---------- load ---------- */
-Promise.all([fetch('data.json').then(r => r.json()), RADAR.facilities('../')]).then(([d, f]) => {
-  D = d; F = f; prep();
+Promise.all([fetch('data.json').then(r => r.json()), RADAR.facilities('../'), fetch('chiefdoms.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, f, cm]) => {
+  D = d; F = f; if (cm) { CM = cm; cdi = cm.district.map(x => D.names.indexOf(x)); cFac = F.list.map(x => x.chiefdom == null ? -1 : x.chiefdom); } else $('lvseg').hidden = true; prep();
   $('dis').innerHTML = ['A', 'B', 'C'].map(g => `<optgroup label="${esc(D.groups[g].name)}">${D.diseases.map((x, i) => x.group === g ? `<option value="${i}">${esc(x.label)}</option>` : '').join('')}</optgroup>`).join('');
   const q = new URLSearchParams(location.hash.slice(1)); k = Math.max(0, D.diseases.findIndex(x => x.key === (q.get('disease') || 'cholera'))); $('dis').value = k;
   $('hz').innerHTML = [1, 2, 3, 4].slice(0, D.horizons).map(h => `<button type="button" aria-pressed="${h === hz}" data-h="${h}">+${h} wk</button>`).join('');
@@ -779,6 +910,7 @@ Promise.all([fetch('data.json').then(r => r.json()), RADAR.facilities('../')]).t
   try { if (localStorage.getItem(W_KEY)) setWall(true); } catch (e) {}
   size(); setStep(3); all();
   if (q.get('district')) { const i = D.names.indexOf(q.get('district')); if (i >= 0) { sel = i; tab('sel'); all(); } }
+  if (q.get('level') === 'chiefdoms') setMode('c');
 }).catch(() => { $('cap').innerHTML = '<b>Could not load</b>The network data did not load. Check your connection and reload the page.'; });
 }
 </script>

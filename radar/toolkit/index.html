@@ -147,6 +147,7 @@ footer.copy{max-width:820px;margin:0 auto;padding:0 max(4vw,16px) 28px;font-size
 .sitenav .nv-burger i{position:relative;width:18px;height:2px;background:currentColor;border-radius:2px}.sitenav .nv-burger i:before,.sitenav .nv-burger i:after{content:"";position:absolute;left:0;width:18px;height:2px;background:currentColor;border-radius:2px}
 .sitenav .nv-burger i:before{top:-6px}.sitenav .nv-burger i:after{top:6px}
 .sitenav.open .nv-burger i{background:transparent}.sitenav.open .nv-burger i:before{top:0;transform:rotate(45deg)}.sitenav.open .nv-burger i:after{top:0;transform:rotate(-45deg)}
+.sitenav button,#tipfab,[id^=tip] button{width:auto}.sitenav .nv-burger{min-height:0;font-size:14.5px}
 .sitenav a:focus-visible,.sitenav summary:focus-visible,.sitenav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sitenav .nv-main .nv-mc{display:none}
 @media(max-width:1499px){.sitenav .logo small{display:none}}
@@ -494,7 +495,7 @@ const RADAR = (() => {
   /* Health facilities (MoHS / GRID3 national list): loaded once, used offline for nearest-facility distances */
   let facP = null;
   const facilities = (base = '../') => facP || (facP = fetch(base + 'facilities.json').then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); return d; }));
+    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); if (d.chiefdoms) d.list.forEach(f => { f.chiefdomName = f.chiefdom != null ? d.chiefdoms[f.chiefdom] : ''; }); return d; }));
   const kmBetween = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, x))); };
   function nearest(list, lat, lon, k = 1, test = null) {
     const best = [];

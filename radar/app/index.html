@@ -320,6 +320,7 @@ label.f{margin-top:14px}
   <p class="sub" id="asof">Loading forecast…</p>
   <div class="loc" id="loc" hidden></div>
   <div id="status"></div>
+  <div class="card" id="chief" hidden style="margin-top:10px"></div>
   <div id="alertAsk"></div>
   <div id="vaxNext"></div>
   <div id="dlist"></div>
@@ -573,7 +574,7 @@ const RADAR = (() => {
   /* Health facilities (MoHS / GRID3 national list): loaded once, used offline for nearest-facility distances */
   let facP = null;
   const facilities = (base = '../') => facP || (facP = fetch(base + 'facilities.json').then(r => r.ok ? r.json() : null).catch(() => null)
-    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); return d; }));
+    .then(d => { if (!d) { facP = null; return null; } d.list = d.facilities.map(a => Object.fromEntries(d.fields.map((f, i) => [f, a[i]]))); if (d.chiefdoms) d.list.forEach(f => { f.chiefdomName = f.chiefdom != null ? d.chiefdoms[f.chiefdom] : ''; }); return d; }));
   const kmBetween = (a1, o1, a2, o2) => { const r = Math.PI / 180, x = Math.sin((a2 - a1) * r / 2) ** 2 + Math.cos(a1 * r) * Math.cos(a2 * r) * Math.sin((o2 - o1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(Math.min(1, x))); };
   function nearest(list, lat, lon, k = 1, test = null) {
     const best = [];
@@ -795,7 +796,7 @@ function renderToday() {
       <button class="mini" type="button" data-share="${k}">Share</button></div></div></details>`;
   }).join('');
   $('todayNote').textContent = 'Risk 2 weeks ahead from Aajay-Net. Low · Moderate · High · Very high compare forecast cases with the usual level for this district. ' + (D.simulated ? 'Demonstration data.' : '');
-  renderAlertAsk(); renderVaxNext();
+  renderAlertAsk(); renderVaxNext(); renderChief();
 }
 $('dlist').addEventListener('click', e => {
   const t = e.target.closest('[data-tips]'), s = e.target.closest('[data-share]');
@@ -1271,6 +1272,28 @@ RADAR.gpsAttach($('rf'));
 findMe();                     // exact position on opening (the phone asks permission the first time)
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { if (store.get('alerts', false)) r.active?.postMessage('check-risk'); }).catch(() => {});
 /* anonymous daily usage signal: lets the team count users; no name, phone or location */
+
+/* In your chiefdom: chiefdom-level forecasts (2 weeks ahead) for the chiefdom of the nearest health centre to the phone, or the
+   chiefdom the person chose. Only diseases with enough cases are forecast below the district. */
+async function renderChief() {
+  const C = D && D.chiefdoms, box = $('chief'); if (!C || dist == null) { box.hidden = true; return; }
+  const dname = D.districts[dist].name, inD = C.names.map((n, i) => i).filter(i => C.district[i] === dname);
+  let c = store.get('chiefdom', null);
+  if (c != null && C.district[c] !== dname) c = null;
+  if (c == null && RADAR.geo.pos) { const F = await RADAR.facilities('../').catch(() => null); const n = F ? RADAR.nearest(F.list.filter(f => f.district === dname), RADAR.geo.pos.lat, RADAR.geo.pos.lon, 1)[0] : null; if (n && n.f.chiefdom != null && n.km < 25) c = n.f.chiefdom; }
+  const pick = `<select id="chiefSel" aria-label="Your chiefdom" style="min-height:40px;border:1px solid var(--line);border-radius:9px;padding:0 8px;font:inherit;background:var(--card);color:var(--ink);max-width:100%"><option value="">Choose your chiefdom…</option>${inD.map(i => `<option value="${i}" ${i === c ? 'selected' : ''}>${esc(C.names[i])}</option>`).join('')}</select>`;
+  if (c == null) { box.innerHTML = `<h2 style="font-size:16px;margin:0 0 6px">In Your Chiefdom</h2><p class="fine" style="margin:0 0 8px">See the forecast for your chiefdom in ${esc(dname)}.</p>${pick.replace('max-width:100%', 'width:100%')}`; }
+  else {
+    const rows = C.diseases.map((d, j) => ({ d, lv: C.lvl[c][j], e: C.exp[c][j], label: (D.diseases.find(x => x.key === d) || {}).label || d })).sort((a, b) => b.lv - a.lv || b.e - a.e);
+    const up = rows.filter(r => r.lv >= 1);
+    box.innerHTML = `<h2 style="font-size:16px;margin:0 0 6px">In ${esc(C.names[c])} Chiefdom</h2>${pick.replace('max-width:100%', 'width:100%').replace('Choose your chiefdom…', 'Change chiefdom…')}
+      <p class="fine" style="margin:6px 0 8px">${up.length ? `Above usual in the week of ${dTxt(D.target)}:` : `No disease forecast above usual in the week of ${dTxt(D.target)}.`}</p>
+      ${up.slice(0, 5).map(r => `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>${esc(r.label)} <small class="fine">· about ${fmt(r.e)} cases</small></span><span class="pill" style="background:${COL[r.lv]};color:${INK[r.lv]}">${LV[r.lv]}</span></div>`).join('')}
+      <p class="fine" style="margin:8px 0 0;font-size:12.5px">Forecast for ${C.diseases.length} common diseases by chiefdom. Others are forecast for the whole district (below).</p>`;
+  }
+  box.hidden = false;
+  $('chiefSel').onchange = e => { store.set('chiefdom', e.target.value === '' ? null : +e.target.value); renderChief(); };
+}
 /* Usage signal: sent when the app is opened, at most every 6 hours per phone. Location (GPS, nearest health centre, district) only
    if the person said yes on the Today screen; otherwise just the district they chose. Never their name or phone number. */
 const HELLO_GAP = 6 * 36e5;
