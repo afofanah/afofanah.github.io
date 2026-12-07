@@ -1,17 +1,121 @@
 {
  "live": true,
  "source": "demo",
- "as_of": "2026-11-23",
- "this_week": "2026-11-30",
- "updated": "2026-12-03 20:13 UTC",
- "next_update": "2026-12-07",
+ "as_of": "2026-11-30",
+ "this_week": "2026-12-07",
+ "updated": "2026-12-07 17:19 UTC",
+ "next_update": "2026-12-14",
  "first_live_forecast": "2026-11-23",
- "weeks_published": 1,
+ "weeks_published": 2,
  "scores": {
   "overall": {
-   "n": 0
+   "n": 277,
+   "inside_80": 0.852,
+   "mae": 21.92
   },
-  "by_horizon": {},
-  "by_disease": {}
+  "by_horizon": {
+   "1": {
+    "n": 277,
+    "inside_80": 0.852,
+    "mae": 21.92
+   }
+  },
+  "by_disease": {
+   "cholera": {
+    "n": 16,
+    "inside_80": 0.812,
+    "mae": 0.14
+   },
+   "diabetes": {
+    "n": 15,
+    "inside_80": 0.867,
+    "mae": 4.17
+   },
+   "diarrhoea": {
+    "n": 15,
+    "inside_80": 0.667,
+    "mae": 48.28
+   },
+   "emerging": {
+    "n": 15,
+    "inside_80": 1.0,
+    "mae": 0.0
+   },
+   "hepae": {
+    "n": 15,
+    "inside_80": 0.933,
+    "mae": 0.8
+   },
+   "hepb": {
+    "n": 15,
+    "inside_80": 0.8,
+    "mae": 3.95
+   },
+   "hepc": {
+    "n": 14,
+    "inside_80": 0.786,
+    "mae": 1.49
+   },
+   "hiv": {
+    "n": 14,
+    "inside_80": 0.714,
+    "mae": 3.84
+   },
+   "hypertension": {
+    "n": 15,
+    "inside_80": 0.8,
+    "mae": 9.14
+   },
+   "lassa": {
+    "n": 16,
+    "inside_80": 0.875,
+    "mae": 0.0
+   },
+   "malaria": {
+    "n": 13,
+    "inside_80": 0.846,
+    "mae": 268.04
+   },
+   "malnutrition": {
+    "n": 14,
+    "inside_80": 0.786,
+    "mae": 6.77
+   },
+   "measles": {
+    "n": 15,
+    "inside_80": 0.933,
+    "mae": 0.2
+   },
+   "meningitis": {
+    "n": 14,
+    "inside_80": 1.0,
+    "mae": 0.11
+   },
+   "mpox": {
+    "n": 12,
+    "inside_80": 1.0,
+    "mae": 0.0
+   },
+   "pneumonia": {
+    "n": 14,
+    "inside_80": 0.786,
+    "mae": 75.37
+   },
+   "tuberculosis": {
+    "n": 14,
+    "inside_80": 0.714,
+    "mae": 6.44
+   },
+   "typhoid": {
+    "n": 15,
+    "inside_80": 0.933,
+    "mae": 18.1
+   },
+   "yellowfever": {
+    "n": 16,
+    "inside_80": 0.938,
+    "mae": 0.0
+   }
+  }
  }
 }
