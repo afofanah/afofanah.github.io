@@ -193,6 +193,18 @@ label.f{margin-top:14px}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:36px;padding:0 13px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
 .chips button[aria-pressed=true]{background:#1e7d45;border-color:#1e7d45;color:#fff}
+.topics{margin:0 0 12px}
+.tsum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.tsum span{font-size:14.5px;line-height:1.35}.tsum small{display:block;color:var(--muted);font-size:12.5px}
+.tsum button{flex:none;border:none;border-radius:10px;background:var(--ink);color:var(--card);font:inherit;font-size:14px;font-weight:700;min-height:38px;padding:0 14px;cursor:pointer}
+.tpick{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.tpick .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.tpick .hd b{font-size:15px}
+.tpick .hd button{border:none;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:36px;padding:0 4px}
+.tpick h4{margin:10px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tpick .tw{display:flex;flex-wrap:wrap;gap:6px}
+.tpick .tw button{border:1.5px solid var(--line);background:var(--bg,transparent);border-radius:999px;min-height:36px;padding:0 6px 0 12px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tpick .tw button i.n{font-style:normal;font-size:12px;font-weight:700;min-width:20px;height:20px;border-radius:10px;display:inline-grid;place-items:center;background:var(--l0);color:var(--muted);padding:0 5px}
+.tpick .tw button[aria-pressed=true]{background:#1e7d45;border-color:#1e7d45;color:#fff}.tpick .tw button[aria-pressed=true] i.n{background:rgba(255,255,255,.25);color:#fff}
 .tip{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:start}
 .tip .art{width:76px;height:76px;border-radius:18px;background:radial-gradient(circle at 30% 25%,#e3f3e9,#c5e7d2);color:#14532d;display:grid;place-items:center}
 .tip svg{width:56px;height:56px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
@@ -382,7 +394,7 @@ label.f{margin-top:14px}
  <section class="scr" id="s-learn" aria-labelledby="h-learn">
   <h1 id="h-learn">Stay Safe</h1>
   <div class="seg" role="group"><button type="button" data-l="tips" aria-pressed="true">Health tips</button><button type="button" data-l="seasons" aria-pressed="false">Seasons</button><button type="button" data-l="vax" aria-pressed="false">Vaccines</button></div>
-  <div id="learnTips"><div class="lang"><span>Read tips in</span><div class="seg2" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="kri">Krio</button></div></div><p class="fine" id="kriNote" hidden>Krio text is a draft being checked by Krio speakers. Krio listening uses the closest voice on your phone until recordings are added.</p><div class="chips" id="tipChips"></div><div id="tipList"></div></div>
+  <div id="learnTips"><div class="lang"><span>Read tips in</span><div class="seg2" role="group" aria-label="Language"><button type="button" data-lang="en">English</button><button type="button" data-lang="kri">Krio</button></div></div><p class="fine" id="kriNote" hidden>Krio text is a draft being checked by Krio speakers. Krio listening uses the closest voice on your phone until recordings are added.</p><div class="topics" id="tipChips"></div><div id="tipList"></div></div>
   <div id="learnSeasons" hidden></div>
   <div id="learnVax" hidden></div>
  </section>
@@ -1000,13 +1012,29 @@ function say(n, l, btn) {
   a.play().then(() => toast(l === 'kri' ? 'Playing Krio recording…' : 'Playing recording…')).catch(() => { if (player === a) { player = null; tts(); } });
 }
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+const TOPIC_SETS = [['Common illnesses', ['Malaria', 'Cholera & Diarrhoea', 'Pneumonia', 'Typhoid Fever', 'Malnutrition', 'Measles']],
+  ['Outbreaks', ['Lassa Fever', 'Emerging Outbreaks', 'Mpox', 'Meningitis', 'Yellow Fever', 'Tuberculosis']],
+  ['Long-term conditions', ['Diabetes', 'Hypertension', 'HIV/AIDS', 'Hepatitis B', 'Hepatitis C', 'Hepatitis A and E']]];
+let tipOpen = false;
+function renderTopics() {
+  const cnt = g => g === 'All' ? TIPS.length : TIPS.filter(t => t.g === g).length, n = cnt(tipG);
+  if (!tipOpen) { $('tipChips').innerHTML = `<div class="tsum"><span>Showing: <b>${tipG === 'All' ? 'All topics' : esc(tipG)}</b><small>${n} tip${n === 1 ? '' : 's'} · ${groups.length - 1} topics in all</small></span><button type="button" data-open>${tipG === 'All' ? 'Choose a topic' : 'Change topic'}</button></div>`; return; }
+  const known = new Set(TOPIC_SETS.flatMap(x => x[1])), other = groups.filter(g => g !== 'All' && !known.has(g));
+  const sets = [...TOPIC_SETS.map(([h, l]) => [h, l.filter(g => groups.includes(g))]), ...(other.length ? [['Other', other]] : [])].filter(x => x[1].length);
+  const chip = g => `<button type="button" data-g="${esc(g)}" aria-pressed="${g === tipG}">${esc(g === 'All' ? 'All topics' : g)}<i class="n">${cnt(g)}</i></button>`;
+  $('tipChips').innerHTML = `<div class="tpick"><div class="hd"><b>Choose a topic</b><button type="button" data-close>Close</button></div><div class="tw">${chip('All')}</div>` +
+    sets.map(([h, l]) => `<h4>${h}</h4><div class="tw">${l.map(chip).join('')}</div>`).join('') + '</div>';
+}
 function setTipGroup(g) { tipG = groups.includes(g) ? g : 'All';
-  $('tipChips').innerHTML = groups.map(x => `<button type="button" aria-pressed="${x === tipG}">${esc(x)}</button>`).join('');
+  renderTopics();
   $('tipList').innerHTML = TIPS.filter(t => tipG === 'All' || t.g === tipG).map(t => { const n = TIPS.indexOf(t), x = txt(t);
     return `<div class="card tip"><div class="art" aria-hidden="true"><svg viewBox="0 0 96 96">${t.i}</svg></div><div>
     <span class="g">${esc(t.g)}</span><h3 ${lang === 'kri' ? 'lang="kri"' : ''}>${esc(x[0])}</h3><p ${lang === 'kri' ? 'lang="kri"' : ''}>${esc(x[1])}</p><div class="act">${esc(x[2])}</div>
     <div class="row2"><button class="mini" type="button" data-say="${n}" data-l="en"><i class=ic-speaker></i> English</button><button class="mini" type="button" data-say="${n}" data-l="kri"><i class=ic-speaker></i> Krio</button><button class="mini" type="button" data-tshare="${n}">Share</button></div></div></div>`; }).join(''); }
-$('tipChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTipGroup(b.textContent); });
+$('tipChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if ('open' in b.dataset) { tipOpen = true; renderTopics(); return; }
+  if ('close' in b.dataset) { tipOpen = false; renderTopics(); return; }
+  if (b.dataset.g) { tipOpen = false; setTipGroup(b.dataset.g); $('tipChips').scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
 $('tipList').addEventListener('click', e => {
   const s = e.target.closest('[data-say]'), h = e.target.closest('[data-tshare]');
   if (s) say(+s.dataset.say, s.dataset.l, s);
