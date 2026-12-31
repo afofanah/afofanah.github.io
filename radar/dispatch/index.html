@@ -335,7 +335,9 @@ ol.tl small{display:block;color:var(--muted)}
 @keyframes blink{50%{opacity:.25}}@media(prefers-reduced-motion:reduce){.calls h3 i{animation:none}}
 .ping{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}
 .ping.fresh{border-color:#2b5a9b;box-shadow:0 0 0 3px rgba(43,90,155,.18)}.ping b{font-size:16px}.ping .cd{font:700 14px ui-monospace,Menlo,monospace}
-.ping small{display:block;color:var(--muted);font-size:13.5px}.ping .act{justify-content:flex-end}
+.ping small{display:block;color:var(--muted);font-size:13.5px}
+.nearl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nearl span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13.5px;background:var(--card)}.nearl span b{font-size:13.5px}.nearl em{font-style:normal;color:var(--muted)}
+.nearl .h{border-color:#2b5a9b}.ping .act{justify-content:flex-end}
 .legend div{border-left:5px solid;padding:4px 10px;background:var(--bg);border-radius:0 8px 8px 0}
 </style>
 <script src="../config.js"></script>
@@ -618,7 +620,14 @@ const STEPS = [['new', 'Call'], ['assigned', 'Assigned'], ['en_route', 'En route
 const OUT = { transported: 'Transported to facility', treated_on_scene: 'Treated on scene', refused: 'Patient refused', not_found: 'Patient not found', died: 'Died', duplicate: 'Duplicate call', other: 'Other' };
 const UT = { ambulance: 'Ambulance', ambulance_als: 'Ambulance (ALS)', motorbike: 'Motorbike', tricycle: 'Tricycle', boat: 'Boat', vehicle: 'Vehicle' };
 const TRI = Object.fromEntries(E.triage);
-let INC = [], UNITS = [], HOSP = [], CLOSED = [];
+let INC = [], UNITS = [], HOSP = [], CLOSED = [], ALLF = [];
+/* nearest hospitals and health centres to a GPS point, with straight-line distance and rough motorbike time */
+function nearHtml(lat, lon) {
+  if (lat == null || !ALLF.length) return '';
+  const hs = RADAR.nearest(ALLF, lat, lon, 2, f => f.type === 'Hospital'), cs = RADAR.nearest(ALLF, lat, lon, 2, f => f.type !== 'Hospital');
+  const one = (x, h) => `<span class="${h ? 'h' : ''}" title="${esc(x.f.type)} · ${esc(x.f.district)}"><i class=ic-${h ? 'hospital' : 'medical'}></i><b>${esc(x.f.name)}</b> ${RADAR.kmTxt(x.km)} <em>· ~${RADAR.travel(x.km).moto} by motorbike</em></span>`;
+  return `<div class="nearl" aria-label="Nearest facilities">${hs.map(x => one(x, 1)).join('')}${cs.map(x => one(x, 0)).join('')}</div>`;
+}
 
 async function call(path, { method = 'GET', body } = {}) {
   const r = await fetch(API + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token }, body: body ? JSON.stringify(body) : undefined });
@@ -683,6 +692,7 @@ function card(x) {
     ${x.caller_phone ? `<span><i class=ic-phone></i> <a href="tel:${esc(x.caller_phone)}">${esc(x.caller_phone)}</a></span>` : ''}
     <span>${x.patients > 1 ? `<b>${x.patients}</b> patients` : '1 patient'}${x.age_group ? ' · ' + esc(x.age_group) : ''}${x.sex ? ' · ' + (x.sex === 'f' ? 'female' : 'male') : ''}</span>
     ${x.complaint ? `<span>${esc(x.complaint)}</span>` : ''}</div>
+   ${nearHtml(x.lat, x.lon)}
    ${x.flags.length ? `<div class="flagl">${x.flags.map(f => esc(TRI[f] || f)).join(' · ')}</div>` : ''}
    <div class="steps">${STEPS.slice(0, 6).map(([k, l], i) => `<span class="${i <= si ? 'on' : ''} ${i === si ? 'cur' : ''}" title="${x.times[k] ? hhmm(x.times[k]) : ''}">${l}${x.times[k] && i ? ' ' + mm(mins(x.created_at, x.times[k])) : ''}</span>`).join('')}</div>
    <div class="act">
@@ -760,7 +770,7 @@ function drawPings() {
   $('calls').hidden = !l.length; $('callN').textContent = l.length;
   $('pings').innerHTML = l.map(p => `<div class="ping ${seen.has(p.id) ? '' : 'fresh'}" data-p="${p.id}"><div>
      <b><i class=ic-phone></i> ${esc(p.called)} call${p.district ? ' · ' + esc(p.district) : ''}</b> <span class="sub" style="font-size:13.5px">${ago(p.first_at)}${p.at !== p.first_at ? ', updated ' + ago(p.at) : ''} · ${p.source === 'app' ? 'app' : 'website'}</span>
-     <small>${p.near ? 'Near <b>' + esc(p.near) + '</b> · ' : ''}<span class="cd">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</span> (±${Math.round(p.acc || 0)} m)${p.phone ? ` · caller <a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>` : ' · no phone number given'}</small></div>
+     <small>${p.near ? 'Near <b>' + esc(p.near) + '</b> · ' : ''}<span class="cd">${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</span> (±${Math.round(p.acc || 0)} m)${p.phone ? ` · caller <a href="tel:${esc(p.phone)}">${esc(p.phone)}</a>` : ' · no phone number given'}</small>${nearHtml(p.lat, p.lon)}</div>
      <div class="act"><a class="b sm" href="https://www.google.com/maps?q=${p.lat},${p.lon}" target="_blank" rel="noopener">Map</a><button class="b sm dark" data-pa="use">Create incident</button><button class="b sm" data-pa="dismiss">Dismiss</button></div></div>`).join('');
   const fresh = l.filter(p => !seen.has(p.id));
   if (fresh.length) { document.title = `(${fresh.length}) Caller location · Ambulance Board`; try { const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + .25); } catch (e) {} }
@@ -831,7 +841,7 @@ if (S && S.token && !S.mustChange && API) {
   $('wName').textContent = S.user.name; $('wScope').textContent = S.kind === 'owner' ? '· System Admin · all districts' : '· ' + (S.user.district || 'all districts');
   if (S.user.district) for (const id of ['nDist', 'uDist', 'bDist']) { $(id).value = S.user.district; $(id).disabled = true; }
   suggest(); poke();
-  RADAR.facilities('../').then(d => { if (d) HOSP = d.list.filter(f => f.type === 'Hospital' || f.type === 'CHC'); draw(); });
+  RADAR.facilities('../').then(d => { if (d) { ALLF = d.list; HOSP = d.list.filter(f => f.type === 'Hospital' || f.type === 'CHC'); } draw(); drawPings(); });
   loadBoard().then(loadStats).catch(() => {}); loadPings().catch(() => {});
   setInterval(() => { if (S && !document.querySelector('.inc :focus')) loadPings().catch(() => {}); }, 15000);
   setInterval(() => { if (S && !document.hidden && !document.querySelector('.inc :focus')) loadBoard().catch(() => {}); }, 30000);
